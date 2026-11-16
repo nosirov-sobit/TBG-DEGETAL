@@ -1,7 +1,7 @@
 {
-  "name": "TBG DIGITAL 2.7 — Toshkent Botanika bog‘i",
+  "name": "TBG DIGITAL 2.8 — Toshkent Botanika bog‘i",
   "short_name": "TBG DIGITAL",
-  "description": "GIS elektron pasport, monitoring, ko‘chatlar katalogi va POWO/IUCN ilmiy manbalar (sinov)",
+  "description": "GIS elektron pasport, monitoring, ko‘chatlar katalogi POWO/IUCN hamda to‘liq zaxiralash (sinov)",
   "lang": "uz",
   "start_url": "./",
   "scope": "./",

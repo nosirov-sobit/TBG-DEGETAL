@@ -1,9 +1,9 @@
-<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TBG DIGITAL 2.7 — Toshkent Botanika bog‘i</title><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><style>
+<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TBG DIGITAL 2.8 — Toshkent Botanika bog‘i</title><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><style>
 :root{--green:#145b40;--dark:#103b2d;--pale:#eaf5ed;--line:#dce8df;--muted:#63786d}*{box-sizing:border-box}body{margin:0;background:#f3f7f4;color:#17382b;font:14px system-ui,-apple-system,Arial}header{background:linear-gradient(110deg,#0c4934,#197550);color:white;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}h1{margin:0;font-size:21px}header small{opacity:.85}button,input,select,textarea{font:inherit}button{border:0;border-radius:9px;padding:10px 13px;cursor:pointer;background:var(--green);color:white;font-weight:650}button:disabled{opacity:.5}button.secondary{background:#e4f1e8;color:var(--green)}button.danger{background:#a53b35}button.tiny{padding:6px 9px;font-size:12px}nav{display:flex;gap:6px;overflow:auto;padding:10px;background:white;border-bottom:1px solid var(--line)}nav button{white-space:nowrap;background:#edf3ef;color:#2c5e43}nav button.active{background:var(--green);color:white}.wrap{display:grid;grid-template-columns:minmax(330px,440px) minmax(0,1fr);gap:12px;padding:12px}.panel,.mapbox{background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden}.panel{padding:15px;max-height:calc(100vh - 154px);overflow:auto}#map{height:calc(100vh - 154px);min-height:470px}.view{display:none}.view.active{display:block}h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:15px 0 7px}p{line-height:1.55}.muted{color:var(--muted);font-size:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.stat{background:var(--pale);padding:12px 7px;border-radius:11px;text-align:center;font-size:12px}.stat b{display:block;font-size:22px;color:var(--green)}label{display:block;font-weight:600;margin:10px 0 0}input,select,textarea{width:100%;padding:10px;margin-top:5px;border:1px solid #bfd0c4;border-radius:8px;background:white;color:#153b2b}textarea{min-height:65px}.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}.card{border:1px solid var(--line);padding:11px;border-radius:10px;margin:8px 0;background:#fff}.card b{font-size:15px}.card .actions{margin-top:7px}.badge{display:inline-block;border-radius:20px;padding:3px 8px;font-size:11px;background:var(--pale);color:var(--green);margin:4px 4px 0 0}.warn{background:#fff5df;color:#8d5b10;padding:10px;border-radius:9px;font-size:12px}.success{background:var(--pale);padding:10px;border-radius:9px;font-size:12px}.passport{border:1px solid var(--line);border-radius:12px;padding:13px}.passport dl{display:grid;grid-template-columns:120px 1fr;gap:7px;margin:0}.passport dt{color:var(--muted)}.passport dd{margin:0;overflow-wrap:anywhere}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:12px}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{background:#eaf5ed;position:sticky;top:0}tr:hover{background:#f5f9f6}.notice{font-size:12px;color:#8d5b10}.hidden{display:none!important}#gpsState{margin:8px 0}#routeInfo{padding:10px;border-radius:10px;background:var(--pale);margin:10px 0}#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#163c2c;color:white;padding:12px 18px;border-radius:10px;z-index:9999;display:none;max-width:90vw}footer{padding:8px 16px;color:var(--muted);font-size:11px} @media(max-width:800px){header{align-items:flex-start}h1{font-size:17px}.wrap{display:flex;flex-direction:column;padding:8px}.panel{max-height:none;order:2}#map{height:48vh;min-height:320px}.mapbox{order:1}nav{position:sticky;top:0;z-index:999} .passport dl{grid-template-columns:100px 1fr}}
 
 .modeBox{min-width:310px;text-align:right}.modeLabel{font-size:11px;opacity:.83;margin-bottom:5px}.modeBtns{display:flex;gap:6px;justify-content:flex-end}.modeBtn{font-size:12px;padding:7px 10px;border:1px solid #8ec4aa;background:rgba(255,255,255,.13);color:#fff;white-space:nowrap}.modeBtn.chosen{background:#fff;color:#145b40;border-color:#fff}.modeBtn:focus-visible{outline:3px solid #e1d979}nav button[data-editor="1"]{display:none}.publicIntro{background:#f1f8f2;border:1px solid #cce2d2;border-radius:10px;padding:12px;margin-bottom:14px}.publicIntro p{margin:6px 0 0}.eyebrow{font-size:11px;font-weight:750;color:#2b7f58;letter-spacing:.8px}.dashboardStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:15px 0}.metric{background:#edf6ef;border:1px solid #d4e9d9;border-radius:11px;padding:13px}.metric strong{display:block;font-size:24px;color:#155a3e}.metric span{font-size:12px;color:#426552}.qualityList{display:grid;gap:8px}.qualityRow{border:1px solid #e0e9e2;border-radius:10px;padding:10px 12px;background:#fbfcfb;display:flex;align-items:center;justify-content:space-between;gap:10px}.qualityRow b{font-size:15px;color:#995d1e}.qualityRow p{margin:2px 0;font-size:12px;color:#567264}.dashboardActions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}.securityNotice{background:#fff8eb;border:1px solid #f1ddb4;color:#77521c;border-radius:10px;padding:12px;font-size:12px;line-height:1.5;margin:12px 0}.panel.editorActive{border-color:#9bbeb0}#editorMode[aria-pressed="true"],#visitorMode[aria-pressed="true"]{font-weight:800}.view h2{line-height:1.3}@media(max-width:750px){header{flex-direction:column;align-items:flex-start}.modeBox{text-align:left;min-width:0;width:100%}.modeBtns{justify-content:flex-start}.modeBtn{flex:1}.dashboardStats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-/* TBG DIGITAL 2.7: structured scientific monitoring */
+/* TBG DIGITAL 2.8: structured scientific monitoring */
 .monitorGroup{border:1px solid #d7e6dc;border-radius:12px;background:#fbfdfb;margin:12px 0;overflow:hidden}
 .monitorGroup>summary{font-weight:750;color:#15543b;padding:12px 13px;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between}
 .monitorGroup>summary::-webkit-details-marker{display:none}
@@ -31,7 +31,7 @@
   @page{size:A4 landscape;margin:11mm}
 }
 
-/* TBG DIGITAL 2.7: multi-date tree passport gallery */
+/* TBG DIGITAL 2.8: multi-date tree passport gallery */
 .photoGalleryPanel{margin-top:18px;border-top:2px solid #e4eee5;padding-top:12px}
 .photoGalleryPanel h3{margin:7px 0 10px;color:#165b42}
 .photoGalleryHint{padding:9px 11px;background:#eef6f1;color:#416254;border-radius:9px;font-size:12px;line-height:1.5}
@@ -109,7 +109,7 @@ nav button[data-tab="shop"].active{background:#145b40;color:#fff}
 @media(max-width:650px){.shopCards{grid-template-columns:1fr}.shopHero{padding:19px}.shopHero h2{font-size:23px}.shopHeroIcon{font-size:45px}.shopToolbar{grid-template-columns:1fr}.wrap.shop-layout .panel{max-height:none}.shopEditLayout .row{grid-template-columns:1fr}}
 
 
-/* POWO & IUCN research references — TBG DIGITAL 2.7 */
+/* POWO & IUCN research references — TBG DIGITAL 2.8 */
 .wrap.shop-layout #view-science{max-width:1000px;margin:0 auto}
 .scienceIntro{background:linear-gradient(125deg,#e8f6ef,#f6fbf7);border:1px solid #cfe6d8;border-radius:12px;padding:14px;margin-bottom:12px}
 .scienceIntro p{font-size:12px;line-height:1.55;margin:6px 0}
@@ -131,7 +131,7 @@ nav button[data-tab="shop"].active{background:#145b40;color:#fff}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="./icon-192.png">
-</head><body><header><div><h1>🌳 TBG DIGITAL 2.7</h1><small>Toshkent Botanika bog‘i · “Raqamli tabiat” · GIS prototip</small></div><div class="modeBox"><div class="modeLabel">Foydalanish ko‘rinishi · Sinov versiyasi</div><div class="modeBtns"><button type="button" id="visitorMode" class="modeBtn">🌿 Tashrifchi</button><button type="button" id="editorMode" class="modeBtn">🔬 Ilmiy xodim (demo)</button></div></div></header><nav id="tabs"><button data-tab="home" class="active">🏠 Bosh sahifa</button><button data-tab="registry">📋 Reyestr</button><button data-tab="passport">🌳 Pasport</button><button data-tab="nav">🧭 Navigator</button><button data-tab="shop">🛒 O‘simliklar savdosi</button><button data-tab="shop-admin" data-editor="1">📦 Sotuvni boshqarish</button><button data-tab="dashboard" data-editor="1">📊 Ilmiy panel</button><button data-tab="science" data-editor="1">🌍 POWO / IUCN</button><button data-tab="monitor" data-editor="1">🔬 Monitoring</button><button data-tab="manage" data-editor="1">➕ Kiritish</button><button data-tab="data" data-editor="1">💾 Ma’lumot</button><button data-tab="project">ℹ️ Loyiha haqida</button></nav><div class="wrap"><div class="panel">
+</head><body><header><div><h1>🌳 TBG DIGITAL 2.8</h1><small>Toshkent Botanika bog‘i · “Raqamli tabiat” · GIS prototip</small></div><div class="modeBox"><div class="modeLabel">Foydalanish ko‘rinishi · Sinov versiyasi</div><div class="modeBtns"><button type="button" id="visitorMode" class="modeBtn">🌿 Tashrifchi</button><button type="button" id="editorMode" class="modeBtn">🔬 Ilmiy xodim (demo)</button></div></div></header><nav id="tabs"><button data-tab="home" class="active">🏠 Bosh sahifa</button><button data-tab="registry">📋 Reyestr</button><button data-tab="passport">🌳 Pasport</button><button data-tab="nav">🧭 Navigator</button><button data-tab="shop">🛒 O‘simliklar savdosi</button><button data-tab="shop-admin" data-editor="1">📦 Sotuvni boshqarish</button><button data-tab="dashboard" data-editor="1">📊 Ilmiy panel</button><button data-tab="science" data-editor="1">🌍 POWO / IUCN</button><button data-tab="monitor" data-editor="1">🔬 Monitoring</button><button data-tab="manage" data-editor="1">➕ Kiritish</button><button data-tab="data" data-editor="1">💾 Ma’lumot</button><button data-tab="project">ℹ️ Loyiha haqida</button></nav><div class="wrap"><div class="panel">
 <section class="view active" id="view-home"><div class="publicIntro"><strong>🌿 Botanika bog‘ining raqamli xaritasiga xush kelibsiz!</strong><p>Daraxt va butalarni xaritadan izlang, o‘simlik pasportlarini ko‘ring va GPS yordamida yo‘nalishni aniqlang.</p><p class="muted">Platformadagi 4 ta daraxt — sinov yozuvlari. Joylashuv koordinatalari ilmiy tekshiruvdan o‘tmagan.</p></div><div class="actions"><button type="button" data-go="shop">🛒 Sotuvdagi ko‘chatlarni ko‘rish</button></div><h2>Umumiy ko‘rsatkichlar</h2><div class="stats"><div class="stat"><b id="total">0</b>Obyekt</div><div class="stat"><b id="plants">0</b>O‘simlik</div><div class="stat"><b id="needs">0</b>Nazoratda</div></div><p class="muted">Xaritadagi belgini bossangiz, obyektning elektron pasporti ochiladi.</p><h3>Tezkor qidiruv</h3><input id="homeSearch" placeholder="Daraxt nomi yoki inventar raqami"><div id="homeList"></div><div class="warn">Demo: 4 ta dastlabki yozuv zaxiradan yuklangan. Ularning koordinatalari bir xil; takroriy yozuvlar tekshiruvsiz o‘chirilmagan.</div></section>
 <section class="view" id="view-registry"><h2>Elektron reyestr</h2><input id="search" placeholder="Nomi, inventar raqami, sektor..."><div class="row"><label>Obyekt turi<select id="filter"><option value="">Barchasi</option><option>Daraxt</option><option>Buta</option><option>Bino</option><option>Yo‘lak</option><option>Boshqa</option></select></label><label>Holati<select id="healthFilter"><option value="">Barchasi</option><option>Yaxshi</option><option>Qoniqarli</option><option>Nazorat talab</option><option>Qurigan</option><option>Tegishli emas</option></select></label></div><p class="muted" id="resultCount"></p><p class="muted">⚠ Belgilar inventar, nom va koordinatani tekshirish zarurligini bildiradi. Hech qanday obyekt avtomatik o‘chirilmaydi.</p><div class="tablewrap"><table><thead><tr><th>№</th><th>Tur / nom</th><th>Inventar</th><th>Yosh</th><th>Holat</th><th>Sektor</th><th>Tekshiruv</th><th>Amal</th></tr></thead><tbody id="registryBody"></tbody></table></div></section>
 <section class="view" id="view-passport"><h2>Daraxtning elektron pasporti</h2><p class="muted">Fotosuratlarni turli sanalar bo‘yicha jamlang; ilmiy rejimda qo‘shing, tashrifchiga ko‘rsatiladiganlarini alohida belgilang.</p><label>Obyektni tanlang<select id="passportSelect"></select></label><div id="passportBox" style="margin-top:12px"></div><div id="passportGallery" class="photoGalleryPanel"></div></section>
@@ -149,7 +149,7 @@ nav button[data-tab="shop"].active{background:#145b40;color:#fff}
 </section>
 <section class="view" id="view-shop-admin">
   <div class="shopContainer">
-    <div class="shopAdminHeader"><div><div class="eyebrow">MAHALLIY DEMO · 2.7</div><h2>📦 O‘simliklar savdosini boshqarish</h2></div><button type="button" class="secondary" id="shopPreviewBtn">👁️ Ommaviy katalogni ko‘rish</button></div>
+    <div class="shopAdminHeader"><div><div class="eyebrow">MAHALLIY DEMO · 2.8</div><h2>📦 O‘simliklar savdosini boshqarish</h2></div><button type="button" class="secondary" id="shopPreviewBtn">👁️ Ommaviy katalogni ko‘rish</button></div>
     <div class="securityNotice"><b>Muhim:</b> bu sahifa haqiqiy login-parol bilan himoyalanmagan. Mahsulotlarni bu yerda tahrirlash <b>faqat shu brauzerda qoralama yaratadi</b>. Barcha tashrifchilar yangi mahsulotlarni ko‘rishi uchun <b>shop-catalog.json</b> faylini eksport qilib, GitHub repozitoriyasiga yuklash kerak. Haqiqiy buyurtmalar saqlanmaydi va avtomatik yuborilmaydi.</div>
     <div class="shopEditLayout">
       <div class="shopEditorCard"><h3 id="shopFormHeading">➕ Mahsulot qo‘shish</h3>
@@ -183,7 +183,7 @@ nav button[data-tab="shop"].active{background:#145b40;color:#fff}
 
 <section class="view" id="view-science">
   <div class="scienceIntro">
-    <div class="eyebrow">ILMIY XODIM UCHUN · TBG DIGITAL 2.7</div>
+    <div class="eyebrow">ILMIY XODIM UCHUN · TBG DIGITAL 2.8</div>
     <h2 style="margin:5px 0 7px">🌍 POWO va IUCN Qizil ro‘yxati</h2>
     <p>Reyestrdagi daraxt va butalarni hamda savdo katalogiga kiritilgan o‘simliklarni xalqaro ma’lumotlar bazalarida <b>qidirish, natijani tekshirish va pasportga qayd etish</b>.</p>
     <p><b>Diqqat:</b> qidiruv boshqa sahifada ochiladi. Maqom va taksonomik nom <b>avtomatik olinmaydi yoki tasdiqlanmaydi</b>. Ma’lumot ilmiy xodim tekshirib kiritgandan keyingina qayd etiladi.</p>
@@ -216,7 +216,7 @@ nav button[data-tab="shop"].active{background:#145b40;color:#fff}
   <div id="scienceSavedStatus" class="scienceRecord">Hozircha tanlangan o‘simlik bo‘yicha ilmiy qayd yo‘q.</div>
 </section>
 <section class="view" id="view-dashboard">
-  <div class="sectionTop"><div><div class="eyebrow">ILMIY BOSHQARUV PANELI · MAHALLIY DEMO · 2.7</div><h2 style="margin:5px 0 2px">Kolleksiyalar monitoringi</h2><p class="muted">Faqat shu brauzerda saqlangan ma’lumotlar bo‘yicha avtomatik ko‘rsatkichlar.</p></div></div>
+  <div class="sectionTop"><div><div class="eyebrow">ILMIY BOSHQARUV PANELI · MAHALLIY DEMO · 2.8</div><h2 style="margin:5px 0 2px">Kolleksiyalar monitoringi</h2><p class="muted">Faqat shu brauzerda saqlangan ma’lumotlar bo‘yicha avtomatik ko‘rsatkichlar.</p></div></div>
   <div class="dashboardStats" id="dashboardStats"></div>
   <h3>Ma’lumotlar sifati va tekshirish ro‘yxati</h3>
   <div id="qualityChecks" class="qualityList"></div>
@@ -225,7 +225,7 @@ nav button[data-tab="shop"].active{background:#145b40;color:#fff}
   <div class="securityNotice"><b>🔐 Eslatma:</b> bu sinov paneli va bu rejim uchun haqiqiy autentifikatsiya yo‘q. Har kim o‘z brauzerida muharrir rejimini tanlashi mumkin; o‘zgarishlar markaziy bazaga yuborilmaydi. Maxfiy va shaxsiy ma’lumotlarni kiritmang.</div>
 </section>
 <section class="view" id="view-project"><h2>Loyiha haqida</h2>
- <p><b>TBG DIGITAL 2.7</b> — Toshkent Botanika bog‘ining daraxt-buta kolleksiyalarini raqamlashtirish, elektron pasportlashtirish va GIS monitoringiga bag‘ishlangan <b>sinov platformasi</b>.</p>
+ <p><b>TBG DIGITAL 2.8</b> — Toshkent Botanika bog‘ining daraxt-buta kolleksiyalarini raqamlashtirish, elektron pasportlashtirish va GIS monitoringiga bag‘ishlangan <b>sinov platformasi</b>.</p>
  <div class="card"><b>Ilmiy tashabbus</b><p>Tashabbuskor va dastlabki ishlab chiquvchi: <b>Nosirov S.S., PhD</b>, Dendrologiya laboratoriyasi mudiri.</p><p class="muted">Tashkilotning rasmiy axborot tizimi sifatida tasdiqlanganligi ko‘rsatilmaydi. «Raqamli tabiat» yo‘nalishida rivojlantirish uchun taklif etilayotgan loyiha.</p></div>
  <h3>Foydalanish</h3><p>🌿 <b>Tashrifchi:</b> o‘simliklar ro‘yxati, elektron pasport, GPS xaritasi va narxlari tasdiqlangan ko‘chatlar katalogi.</p><p>🔬 <b>Ilmiy xodim (demo):</b> yangi yozuvlar, kuzatuvlar, POWO/IUCN ilmiy manbalarni qo‘lda tekshirish, statistika, import va eksport. Hozirgi rejimlar faqat interfeysni ajratadi — kirish huquqlarini himoyalamaydi. Savdo katalogi faqat tasdiqlanib e’lon qilingan ochiq JSON fayli orqali umumiy ko‘rinadi.</p>
  <div class="securityNotice">Internetda joylashtirilgan GitHub repozitoriyasi ochiq. Ilova ichiga yozilgan dastlabki ma’lumotlar va kod boshqalarga ko‘rinadi. Haqiqiy xodim akkauntlari, ruxsatlar va markaziy ma’lumotlar bazasi keyingi bosqichda ishlab chiqiladi.</div>
@@ -255,11 +255,17 @@ nav button[data-tab="shop"].active{background:#145b40;color:#fff}
 <p class="scienceHint">Har bir kuzatuvga bitta foto. Xotira hajmini tejash uchun avtomatik siqiladi. Rasm faqat shu brauzerda va JSON zaxira faylida saqlanadi.</p>
 </div></details><label>Kuzatuvchi<input id="monBy" placeholder="F.I.Sh."></label><label>Ilmiy izoh<textarea id="monNote" placeholder="Zararlanish, o‘sish, tavsiyalar..."></textarea></label><div id="monitorEditNotice" class="success hidden" style="margin-top:12px">✏️ Siz mavjud kuzatuvni tahrirlayapsiz. O‘zgarishlar saqlangunga qadar oldingi yozuv o‘zgarmaydi.</div><button id="monSave" style="margin-top:12px;width:100%">🔬 Kuzatuvni saqlash</button><button id="monCancelEdit" class="secondary hidden" style="margin-top:7px;width:100%">Bekor qilish — yangi kuzatuvga qaytish</button><h3>Kuzatuvlar tarixi</h3><p class="muted">Har bir kuzatuvni alohida tahrirlash yoki tasdiqlab o‘chirish mumkin. O‘chirilgan yozuvni tiklash uchun oldingi JSON zaxira nusxasi kerak.</p><div id="monitorHistory"></div></section>
 <section class="view" id="view-manage"><h2 id="formTitle">Yangi obyekt kiritish</h2><p class="muted">Xaritadagi nuqtani bosish orqali koordinata tanlang. Ilmiy nom va koordinatani tekshiring.</p><form id="form"><input id="id" type="hidden"><label>Obyekt turi<select id="kind"><option>Daraxt</option><option>Buta</option><option>Bino</option><option>Yo‘lak</option><option>Boshqa</option></select></label><label>Ilmiy nomi / obyekt nomi<input id="name" required placeholder="Masalan: Quercus robur"></label><label>O‘zbekcha nomi<input id="uzName" placeholder="Masalan: Eman"></label><div class="row"><label>Inventar raqami<input id="inv" placeholder="TBG-0001"></label><label>Yoshi (yil)<input id="age" type="number" min="0"></label></div><label>Biologik holati<select id="health"><option>Yaxshi</option><option>Qoniqarli</option><option>Nazorat talab</option><option>Qurigan</option><option>Tegishli emas</option></select></label><div class="row"><label>Kenglik<input id="lat" type="number" step="any" required></label><label>Uzunlik<input id="lng" type="number" step="any" required></label></div><button class="secondary" type="button" id="formGPS" style="margin-top:9px">📍 Mening GPS nuqtamni olish</button><label>Ekilgan sana<input id="planted" type="date"></label><label>Kim tomonidan ekilgan<input id="by"></label><label>Ekspozitsiya / sektor<input id="sector" list="sectorChoices" autocomplete="off" placeholder="Ro‘yxatdan tanlang yoki o‘zingiz yozing"><datalist id="sectorChoices"><option value="Shimoliy Amerika"><option value="Markaziy Osiyo"><option value="Sharqiy Osiyo"><option value="Uzoq Sharq"><option value="Yevropa–Qrim–Kavkaz"><option value="Dorivor o‘simliklar kolleksiyasi"></datalist></label><p class="muted">Ro‘yxat namunaviy. Ekspozitsiyani daladagi hisob ma’lumotiga moslab tanlang, boshqasini yozish ham mumkin.</p><label>Daraxtning balandligi (m)<input id="height" type="number" min="0" step="any"></label><label>Diametri (1,3 m balandlikda, sm)<input id="dbh" type="number" min="0" step="any" placeholder="O‘lchanmagan bo‘lsa bo‘sh qoldiring"></label><label>Fotosurat (fayl tanlash)<input id="photoInput" type="file" accept="image/*"></label><p class="muted">Foto brauzer xotirasida saqlanadi. Juda katta rasm avtomatik kichraytiriladi.</p><div id="photoPreview"></div><label>Izoh<textarea id="note"></textarea></label><div class="dataValidation" id="formValidation" role="status" aria-live="polite"></div><div class="actions"><button type="submit">💾 Saqlash</button><button class="secondary" type="button" id="reset">Tozalash</button><button class="danger" type="button" id="remove">O‘chirish</button></div></form></section>
-<section class="view" id="view-data"><h2>Ma’lumotlar va zaxira</h2><div class="securityNotice">Bu sahifadagi ma’lumotlar faqat shu brauzerga tegishli. JSON faylni xodimlar bilan maxfiy kanalda baham ko‘ring; ommaviy GitHub’ga shaxsiy ma’lumotlar bazasini yuklamang.</div><div class="success">Ma’lumotlar ushbu qurilmaning brauzer xotirasida saqlanadi. Jamoaviy server, akkaunt va markaziy baza hozircha yo‘q.</div><h3>Eksport</h3><div class="actions"><button id="export">💾 JSON eksport</button><button id="csvExport" class="secondary">📊 Reyestr CSV</button></div>
+<section class="view" id="view-data"><h2>Ma’lumotlar va zaxira</h2><div class="securityNotice">Bu sahifadagi ma’lumotlar faqat shu brauzerga tegishli. JSON faylni xodimlar bilan maxfiy kanalda baham ko‘ring; ommaviy GitHub’ga shaxsiy ma’lumotlar bazasini yuklamang.</div><div class="success">Ma’lumotlar ushbu qurilmaning brauzer xotirasida saqlanadi. Jamoaviy server, akkaunt va markaziy baza hozircha yo‘q.</div><h3>2.8 — Barcha ma’lumotlarni zaxiralash</h3>
+<div class="sectionHighlight"><b>MUHIM:</b> Yangi to‘liq JSON zaxira: daraxt pasportlari, monitoring, fotosuratlar, POWO/IUCN, savdo qoralamalari va mavjud e’lon katalogining nusxasini qamrab oladi. Brauzeringizni tozalashdan OLDIN zaxirani fleshkaga ko‘chiring. Zaxira fayli parol bilan shifrlanmaydi; uni ommaga yoki GitHub’ga yuklamang.</div>
+<div class="actions"><button id="export">💾 TO‘LIQ JSON zaxira (2.8)</button><button id="csvExport" class="secondary">📊 Reyestr CSV</button><button id="backupPublicCatalog" type="button" class="secondary">🌿 Ommaviy katalog JSON nusxasi</button></div>
+<div id="backupStatus" class="success" role="status">Zaxira holati hisoblanmoqda…</div>
+<h3>Zaxirani tekshirish (hech narsa o‘zgarmaydi)</h3>
+<label>Tekshiriladigan JSON faylni tanlang<input id="backupInspect" type="file" accept=".json,application/json"></label>
+<div id="backupInspectResult" class="sectionHighlight" role="status">Faylni tanlasangiz, yozuvlar soni va mavjud bo‘lsa SHA-256 yaxlitlik nazorati tekshiriladi. Tekshiruvda ma’lumotlar almashtirilmaydi.</div>
 <h3>Ilmiy monitoring hisoboti</h3><div class="reportButtons"><button id="monitorCsv" class="secondary">📊 Monitoring CSV</button><button id="monitorPrint">🖨 PDF / Chop etish</button></div>
-<p class="muted">Monitoring CSV: fenologiya, biometrik va fitosanitar ko‘rsatkichlar bilan. PDF uchun ochilgan chop etish oynasida «Save as PDF» ni tanlang. JSON: barcha obyektlar, monitoring, fotosuratlar, galereya va POWO/IUCN ilmiy qaydlari.</p>
-<div class="sectionHighlight">📌 Oldingi 2.3 kuzatuvlari yo‘qolmaydi. Yangi o‘lchovlar bo‘sh bo‘lishi — ular hali kiritilmaganini bildiradi.</div><h3>Import</h3><label>JSON faylni tanlang<input id="import" type="file" accept=".json,application/json"></label><p class="notice">Import qilishdan oldin zaxira nusxa oling. Importdagi ma’lumotlar mavjud obyektlar ro‘yxatini almashtiradi.</p><h3>Ma’lumot xavfsizligi</h3><p class="muted">Brauzer xotirasini tozalash yoki boshqa manzildan HTML ochish avvalgi yozuvlarni ko‘rsatmasligi mumkin. JSON eksport/importdan foydalaning. Bu sinov platformasi, rasmiy markazlashgan ma’lumotlar bazasi emas.</p></section>
-</div><div class="mapbox"><div id="map"></div></div></div><div id="galleryLightbox" class="galleryLightbox" role="dialog" aria-modal="true" aria-label="Fotosurat ko‘rish" hidden><div class="galleryLightboxBox"><button type="button" class="galleryClose" id="galleryClose" aria-label="Yopish">✕</button><img id="galleryLarge" alt="Fotosuratning kattalashtirilgan ko‘rinishi"><p id="galleryLightboxCaption"></p></div></div><div id="toast"></div><div id="reportPrintArea"></div><footer>© TBG DIGITAL 2.7 · Nosirov S.S., PhD — loyiha tashabbuskori · OpenStreetMap xaritasi internet orqali yuklanadi · Sinov versiyasi</footer><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
+<p class="muted">Monitoring CSV: fenologiya, biometrik va fitosanitar ko‘rsatkichlar bilan. PDF uchun ochilgan chop etish oynasida «Save as PDF» ni tanlang. JSON 2.8: reyestr, monitoring, pasport fotosuratlari, POWO/IUCN, mahalliy sotuv qoralamalari va ommaviy katalog nusxasi.</p>
+<div class="sectionHighlight">📌 Oldingi 2.3 kuzatuvlari yo‘qolmaydi. Yangi o‘lchovlar bo‘sh bo‘lishi — ular hali kiritilmaganini bildiradi.</div><h3>Zaxiradan tiklash (qayta import)</h3><label>JSON zaxira faylini tanlang<input id="import" type="file" accept=".json,application/json"></label><p class="notice"><b>Diqqat:</b> Import avval faylni tekshiradi va mavjud ma’lumotlarni ALMASHTIRISHDAN OLDIN roziligingizni so‘raydi. Birinchi navbatda hozirgi holatni ham zaxiraga oling. 2.7 va undan oldingi JSONlar qo‘llab-quvvatlanadi; eski zaxirada yo‘q bo‘lgan qo‘shimcha bo‘limlar saqlanadi.</p><h3>Ma’lumot xavfsizligi</h3><p class="muted">Brauzer xotirasini tozalash yoki boshqa manzildan HTML ochish avvalgi yozuvlarni ko‘rsatmasligi mumkin. JSON eksport/importdan foydalaning. Bu sinov platformasi, rasmiy markazlashgan ma’lumotlar bazasi emas.</p></section>
+</div><div class="mapbox"><div id="map"></div></div></div><div id="galleryLightbox" class="galleryLightbox" role="dialog" aria-modal="true" aria-label="Fotosurat ko‘rish" hidden><div class="galleryLightboxBox"><button type="button" class="galleryClose" id="galleryClose" aria-label="Yopish">✕</button><img id="galleryLarge" alt="Fotosuratning kattalashtirilgan ko‘rinishi"><p id="galleryLightboxCaption"></p></div></div><div id="toast"></div><div id="reportPrintArea"></div><footer>© TBG DIGITAL 2.8 · Nosirov S.S., PhD — loyiha tashabbuskori · OpenStreetMap xaritasi internet orqali yuklanadi · Sinov versiyasi</footer><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
 const seed=[{"id": "88082dda-d2ea-4b30-86b8-f35860b05cbb", "kind": "Daraxt", "name": "Quercus rober", "inv": "", "age": "25", "health": "Yaxshi", "lat": "41.343621", "lng": "69.313729", "planted": "2001-11-25", "by": "Raxmatullayev M.", "sector": "", "note": "Vergenil davr"}, {"id": "b53cedf4-202c-4bc9-a314-e8c984202346", "kind": "Daraxt", "name": "Quercus rober", "inv": "", "age": "25", "health": "Yaxshi", "lat": "41.343621", "lng": "69.313729", "planted": "2001-11-25", "by": "Raxmatullayev M.", "sector": "", "note": "Vergenil davr"}, {"id": "52ac2835-6428-4f6a-b4ae-061305aa2342", "kind": "Daraxt", "name": "Quercus rober", "inv": "", "age": "25", "health": "Yaxshi", "lat": "41.343621", "lng": "69.313729", "planted": "2001-11-25", "by": "Raxmatullayev M.", "sector": "", "note": "Vergenil davr"}, {"id": "34c83b05-ab3a-4604-ad9d-b4390dec2c44", "kind": "Daraxt", "name": "Quercus rober", "inv": "", "age": "25", "health": "Yaxshi", "lat": "41.343621", "lng": "69.313729", "planted": "2001-11-25", "by": "Raxmatullayev M.", "sector": "Shimoliy Amerika", "note": "Vergenil davr"}];const SCIENCE_KEY='tbg-gis-research-powo-iucn-v27';const KEY='tbg-gis-v1',MKEY='tbg-gis-monitor-v2',PHOTO_KEY='tbg-gis-photos-v2',GALLERY_KEY='tbg-gis-passport-gallery-v24';let data=[],history=[],photos={},gallery={},scienceLinks={},selectedId='',userPoint=null,visitIds=[],userMarker=null,routeLine=null;let editorView=localStorage.getItem('tbg-ux-mode-v21')==='editor';const privateTabs=new Set(['dashboard','monitor','manage','data','shop-admin','science']);function editorRequired(){if(editorView)return true;alert('Bu amal ilmiy xodimning sinov ko‘rinishida. Yuqoridan «Ilmiy xodim (demo)» ni tanlang. Bu haqiqiy login emas.');return false;}const $=id=>document.getElementById(id);function load(k,fallback){try{const a=JSON.parse(localStorage.getItem(k));return a===null?fallback:a}catch{return fallback}}data=load(KEY,seed);if(!Array.isArray(data))data=seed;history=load(MKEY,[]);if(!Array.isArray(history))history=[];photos=load(PHOTO_KEY,{});if(!photos||typeof photos!=='object')photos={};gallery=load(GALLERY_KEY,{});if(!gallery||typeof gallery!=='object'||Array.isArray(gallery))gallery={};scienceLinks=load(SCIENCE_KEY,{});if(!scienceLinks||typeof scienceLinks!=='object'||Array.isArray(scienceLinks))scienceLinks={};function persist(){try{localStorage.setItem(KEY,JSON.stringify(data));localStorage.setItem(MKEY,JSON.stringify(history));localStorage.setItem(PHOTO_KEY,JSON.stringify(photos));return true}catch(e){alert('Xotira to‘ldi. JSON eksport qiling yoki fotosurat hajmini kamaytiring. '+e.message);return false}}function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2700)}function uuid(){return globalThis.crypto&&crypto.randomUUID?crypto.randomUUID():'tbg-'+Date.now()+'-'+Math.random().toString(36).slice(2)}const fields=['id','kind','name','uzName','inv','age','health','lat','lng','planted','by','sector','height','dbh','note'];
 
 const SECTOR_SAMPLE=['Shimoliy Amerika','Markaziy Osiyo','Sharqiy Osiyo','Uzoq Sharq','Yevropa–Qrim–Kavkaz','Dorivor o‘simliklar kolleksiyasi'];
@@ -655,7 +661,7 @@ function printMonitoringReport(){
       '</td><td>'+safe(v.pestStatus||'—')+(v.damagePct!==undefined&&v.damagePct!==''?' · '+safe(v.damagePct)+'%':'')+
       '</td><td>'+safe(v.by||'—')+'<br>'+safe(v.note||'')+'</td></tr>';
   }).join('');
-  area.innerHTML='<h1>TBG DIGITAL 2.7 · Ilmiy monitoring hisoboti</h1><p>Yaratilgan sana: '+safe(new Date().toLocaleDateString('uz-UZ'))+
+  area.innerHTML='<h1>TBG DIGITAL 2.8 · Ilmiy monitoring hisoboti</h1><p>Yaratilgan sana: '+safe(new Date().toLocaleDateString('uz-UZ'))+
     ' · Jami obyektlar: '+data.length+' · Monitoring yozuvlari: '+history.length+
     '</p><table><thead><tr>'+cols.map(col=>'<th>'+safe(col)+'</th>').join('')+
     '</tr></thead><tbody>'+rows+'</tbody></table><p>Sinov platformasi. Natijalar dala materiallari bilan tekshirilishi va ilmiy xodim tomonidan tasdiqlanishi lozim.</p>';
@@ -718,7 +724,7 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>tab(b.dataset.go
 setEditorMode(editorView,false);
 
 
-/* TBG DIGITAL 2.7 — public katalog e'lon qilingan JSON manbasidan o'qiladi.
+/* TBG DIGITAL 2.8 — public katalog e'lon qilingan JSON manbasidan o'qiladi.
  * Tahrirlar browser-local, eksport + GitHub upload bilan chop etiladi. */
 const SHOP_DRAFT_KEY='tbg-shop-local-draft-v26';
 const SHOP_EMPTY={version:'2.6',publishedAt:'',settings:{phone:'',telegram:''},products:[]};
@@ -831,6 +837,133 @@ $('shopExport').onclick=()=>{if(!editorRequired())return;const draft=getShopDraf
  }
  pub.publishedAt=new Date().toISOString();download('shop-catalog.json',JSON.stringify(pub,null,2),'application/json;charset=utf-8');toast('shop-catalog.json eksport qilindi. Uni GitHub’ga yuklang.');
 };
+
+/* TBG DIGITAL 2.8 — unified portable backup. This is NOT server authentication. */
+let restoredPublicCatalog=null;
+function backupPlainObj(v){return v && typeof v==='object' && !Array.isArray(v)}
+function backupCounts(o){
+ const items=Array.isArray(o)?o:o.objects||[];
+ return {objects:items.length, monitoring:Array.isArray(o.monitoring)?o.monitoring.length:0,
+  objectPhotos:backupPlainObj(o.photos)?Object.keys(o.photos).length:0,
+  galleries:backupPlainObj(o.gallery)?Object.keys(o.gallery).length:0,
+  science:backupPlainObj(o.scienceLinks)?Object.keys(o.scienceLinks).length:0,
+  shopDraft:backupPlainObj(o.shopDraft)&&Array.isArray(o.shopDraft.products)?o.shopDraft.products.length:0,
+  publicShop:backupPlainObj(o.shopPublished)&&Array.isArray(o.shopPublished.products)?o.shopPublished.products.length:0};
+}
+function backupSummary(c){return 'Obyektlar: '+c.objects+' | Monitoring: '+c.monitoring+' | Fotosurat yozuvlari: '+c.objectPhotos+' | Galereyalar: '+c.galleries+' | POWO/IUCN: '+c.science+' | Savdo qoralamalari: '+c.shopDraft+' | Ommaviy katalog: '+c.publicShop;}
+function backupStatus(){const c=backupCounts({objects:data,monitoring:history,photos,gallery,scienceLinks,shopDraft,shopPublished});$('backupStatus').textContent='Ushbu brauzerdagi ma’lumotlar — '+backupSummary(c);}
+function backupPayload(){return {
+ version:'2.8',schema:'tbg-digital-portable-backup-v28', exportedAt:new Date().toISOString(),
+ origin:location.origin,objects:data,monitoring:history,photos,gallery,scienceLinks,
+ shopDraft:shopDraft===null?null:shopDraft,
+ shopPublished:backupPlainObj(shopPublished)&&shopPublished.products?.length?shopPublished:null,
+ notice:'Brauzerda saqlangan ma’lumotlar. GitHub uchun ommaviy fayl emas. Parol bilan shifrlanmagan.'
+};}
+async function backupDigest(s){
+ if(!globalThis.crypto?.subtle)return null;
+ const b=await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));
+ return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+async function backupJson(){
+ const payload=backupPayload(),digest=await backupDigest(JSON.stringify(payload));
+ return JSON.stringify({...payload,integrity:digest?{algorithm:'SHA-256',digest,method:'Accidental corruption only; not authentication'}:null},null,2);
+}
+async function backupDownload(prefix='tbg-digital-2-8-toliq-zaxira'){
+ const content=await backupJson();
+ const time=new Date().toISOString().replace(/[-:]/g,'').slice(0,13).replace('T','-');
+ download(prefix+'-'+time+'.json',content,'application/json;charset=utf-8');
+ return content.length;
+}
+async function backupParse(text){
+ if(text.length>50*1024*1024)throw Error('Fayl 50 MB dan katta. Uni qismlarga ajratish kerak.');
+ const o=JSON.parse(text);
+ if(!backupPlainObj(o)&&!Array.isArray(o))throw Error('JSON obyekt yoki ro‘yxat bo‘lishi kerak.');
+ const objects=Array.isArray(o)?o:o.objects;
+ if(!Array.isArray(objects))throw Error('Bu TBG DIGITAL reyestri uchun zaxira emas: objects ro‘yxati topilmadi.');
+ if(objects.length>300000)throw Error('Obyektlar soni kutilgan chegaradan oshdi.');
+ if(!objects.every(x=>backupPlainObj(x)&&typeof x.id==='string'&&x.id&&typeof x.name==='string'&&x.name&&valid(x)))throw Error('Obyektlar ichida ID, ilmiy nom yoki GPS koordinatalari noto‘g‘ri.');
+ if(backupPlainObj(o)){
+  if(o.monitoring!==undefined&&!Array.isArray(o.monitoring))throw Error('Monitoring ro‘yxat bo‘lishi kerak.');
+  for(const k of ['photos','gallery','scienceLinks'])if(o[k]!==undefined&&!backupPlainObj(o[k]))throw Error(k+' bo‘limining tuzilishi xato.');
+  for(const k of ['shopDraft','shopPublished'])if(o[k]!==undefined&&o[k]!==null&&(!backupPlainObj(o[k])||!Array.isArray(o[k].products)))throw Error(k+' tuzilishi noto‘g‘ri.');
+ }
+ let proof='Ushbu JSON faylda SHA-256 nazorat yig‘indisi yo‘q; faqat tuzilishi tekshirildi.';
+ if(backupPlainObj(o)&&o.integrity!==undefined&&o.integrity!==null){
+  if(!backupPlainObj(o.integrity)||o.integrity.algorithm!=='SHA-256'||!/^([a-f0-9]{64})$/.test(o.integrity.digest||''))throw Error('SHA-256 nazorat ma’lumoti noto‘g‘ri.');
+  const copy={...o};delete copy.integrity;
+  const actual=await backupDigest(JSON.stringify(copy));
+  if(!actual)throw Error('Ushbu brauzer SHA-256 tekshiruvini qo‘llamaydi. HTTPS sahifasida ochib sinang.');
+  if(actual!==o.integrity.digest)throw Error('XAVF: faylning SHA-256 nazorat yig‘indisi mos kelmadi. Tiklamang.');
+  proof='SHA-256 mos keldi — fayl tasodifan o‘zgarmagan. Bu raqamli imzo yoki xavfsizlik kafolati emas.';
+ }
+ return {object:o,objects,counts:backupCounts(o),proof};
+}
+$('export').onclick=async()=>{
+ if(!editorRequired())return;
+ try{await backupDownload();backupStatus();toast('To‘liq 2.8 zaxira yuklandi. Uni fleshkaga ham saqlang.');}
+ catch(e){alert('Zaxiralash bajarilmadi: '+e.message)}
+};
+$('backupInspect').onchange=async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ const el=$('backupInspectResult');el.textContent='JSON zaxira tekshirilmoqda…';
+ try{if(file.size>50*1024*1024)throw Error('Fayl 50 MB dan katta.');
+  const r=await backupParse(await file.text());
+  el.textContent='✅ Zaxira tuzilishi to‘g‘ri. '+backupSummary(r.counts)+' | '+r.proof+' Hozirgi ma’lumotlarga tegilmadi.';
+ }catch(err){el.textContent='❌ Zaxira tekshirilmadi: '+err.message+' | Hech bir ma’lumot o‘zgarmadi.';}
+ finally{e.target.value=''};
+};
+$('backupPublicCatalog').onclick=()=>{
+ const catalog=restoredPublicCatalog||shopPublished;
+ if(!backupPlainObj(catalog)||!Array.isArray(catalog.products)||!catalog.products.length){alert('Ommaviy katalog mavjud emas. Internet va GitHub katalogini tekshiring.');return;}
+ if(!confirm('Bu GitHub’da e’lon qilinadigan katalog JSON fayli. Uni ommaviy yuklashdan oldin narxlar, son va aloqa ma’lumotlarini tekshirdingizmi?'))return;
+ download('shop-catalog.json',JSON.stringify(catalog,null,2),'application/json;charset=utf-8');
+};
+$('import').onchange=async e=>{
+ if(!editorRequired())return;
+ const file=e.target.files?.[0];if(!file)return;
+ try{
+  if(file.size>50*1024*1024)throw Error('Fayl 50 MB dan katta.');
+  const r=await backupParse(await file.text()),p=r.object;
+  let warning='Tekshirildi: '+backupSummary(r.counts)+'\n'+r.proof+'\n\n';
+  if(p.shopDraft===undefined)warning+='Bu eski zaxirada savdo qoralamasi yo‘q; hozirgisi saqlanadi.\n';
+  if(p.gallery===undefined||p.scienceLinks===undefined)warning+='Eski zaxirada ayrim ilmiy bo‘limlar yo‘q, ularning joriy nusxasi saqlanadi.\n';
+  warning+='\nUSHBU ZAXIRADAN MA’LUMOTLAR TIKLANSINMI? Joriy reyestr va monitoring ALMASHTIRILADI. Hozirgilarni zaxiralab oling.';
+  if(!confirm(warning))return;
+  if(!confirm('SO‘NGGI TASDIQ: eski ma’lumotlarni almashtirishni davom ettirasizmi?'))return;
+  // Save before modifying anything, to make accidental restoration reversible.
+  await backupDownload('tbg-2-8-importdan-oldingi-zaxira');
+  const changes={
+   [KEY]:JSON.stringify(r.objects),
+   [MKEY]:JSON.stringify(Array.isArray(p.monitoring)?p.monitoring:[]),
+   [PHOTO_KEY]:JSON.stringify(backupPlainObj(p.photos)?p.photos:{})
+  };
+  if(backupPlainObj(p.gallery))changes[GALLERY_KEY]=JSON.stringify(p.gallery);
+  if(backupPlainObj(p.scienceLinks))changes[SCIENCE_KEY]=JSON.stringify(p.scienceLinks);
+  if(Object.prototype.hasOwnProperty.call(p,'shopDraft'))changes[SHOP_DRAFT_KEY]=p.shopDraft===null?null:JSON.stringify(cleanShop(p.shopDraft));
+  const previous={};for(const k of Object.keys(changes))previous[k]=localStorage.getItem(k);
+  try{
+   for(const [k,v] of Object.entries(changes)){
+    if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);
+   }
+  }catch(err){
+    let rollbackErrors=[];
+    for(const [k,v] of Object.entries(previous)){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e2){rollbackErrors.push(k)}}
+    throw Error('Brauzer xotirasiga yozib bo‘lmadi: '+err.message+(rollbackErrors.length?'. Qaytarishda ham xato: '+rollbackErrors.join(', '):'. Oldingi holat tiklandi.'));
+  }
+  data=r.objects;history=Array.isArray(p.monitoring)?p.monitoring:[];
+  photos=backupPlainObj(p.photos)?p.photos:{};
+  if(backupPlainObj(p.gallery))gallery=p.gallery;
+  if(backupPlainObj(p.scienceLinks))scienceLinks=p.scienceLinks;
+  if(Object.prototype.hasOwnProperty.call(p,'shopDraft'))shopDraft=p.shopDraft===null?null:cleanShop(p.shopDraft);
+  if(backupPlainObj(p.shopPublished))restoredPublicCatalog=p.shopPublished;
+  selectedId='';
+  render();renderMonitor();renderScienceForm();renderShopAdmin();backupStatus();
+  toast('Zaxira tiklandi: '+data.length+' obyekt. Importdan oldingi nusxa ham yuklandi.');
+ }catch(err){alert('Zaxiradan tiklash bajarilmadi: '+err.message)}
+ finally{e.target.value=''};
+};
+backupStatus();
+
 loadShopPublished();
 
 render();renderMonitor()
