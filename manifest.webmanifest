@@ -1,7 +1,7 @@
 {
-  "name": "TBG DIGITAL 3.0 BETA — Toshkent Botanika bog‘i",
-  "short_name": "TBG DIGITAL",
-  "description": "GIS, ilmiy monitoring, xavfsiz Supabase login va markaziy boshqaruvning birinchi sinov bosqichi",
+  "name": "Tashkent Botanical Garden",
+  "short_name": "Tashkent Botanical Garden",
+  "description": "Toshkent Botanika bog‘ining raqamli xaritasi, o‘simliklar reyestri va ilmiy monitoringi.",
   "lang": "uz",
   "start_url": "./",
   "scope": "./",
@@ -10,13 +10,13 @@
   "theme_color": "#145b40",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "./icon-192.png?v=2",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "./icon-512.png",
+      "src": "./icon-512.png?v=2",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

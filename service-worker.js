@@ -1,7 +1,7 @@
 /* TBG DIGITAL PWA: Local shell + optional external Leaflet assets. OSM map tiles are not promised offline. */
-const CACHE_VERSION = 'tbg-digital-pwa-v3-0-beta-20261116';
-const RUNTIME_CACHE = 'tbg-digital-pwa-runtime-v3-0-beta-20261116';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './shop-catalog.json'];
+const CACHE_VERSION = 'tbg-digital-pwa-v3-0-beta-garden-20261203-logo2';
+const RUNTIME_CACHE = 'tbg-digital-pwa-runtime-v3-0-beta-garden-20261203-logo2';
+const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png?v=2', './icon-512.png?v=2', './shop-catalog.json', './garden.css', './garden-logo.png?v=2', './garden-pond.webp'];
 const LEAFLET = [
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'
