@@ -1,5 +1,8 @@
 /* Garden identity. Keep the map, form controls and access modes independent. */
-.garden-cover {display:none}
+.garden-cover {display:none;--lake:url('./garden-swans.gif')}
+@media (prefers-reduced-motion:reduce) {
+  .garden-cover {--lake:url('./garden-still.webp')}
+}
 @media screen {
   body {background:#f5f6ef;color:#173b2f;--green:#145b40;--muted:#50665c;--gutter:clamp(14px,3vw,60px)}
   body>header {background:#fff;color:#123d30;padding:16px var(--gutter)}
@@ -17,7 +20,7 @@
   :focus-visible {outline:3px solid #ba8127;outline-offset:-3px}
   body:has(#view-home.active) .garden-cover {
     display:block;padding:clamp(24px,3vw,45px) var(--gutter);color:white;
-    background:linear-gradient(90deg,#072f26 24%,#0a342be8 33%,#0e382c80 51%,transparent 80%),url('./garden-pond.webp') right 56% / 76% auto no-repeat,#103d30;
+    background:linear-gradient(90deg,#072f26 24%,#0a342be8 33%,#0e382cba 45%,transparent 58%),var(--lake) right 84% / 76% auto no-repeat,#103d30;
   }
   .garden-cover span {display:flex;align-items:center;gap:12px;color:#f5d890;text-transform:uppercase;font-size:11px;font-weight:750;letter-spacing:.17em}
   .garden-cover span:before {content:'';width:34px;height:2px;background:currentColor}
@@ -44,7 +47,8 @@
   .wrap {gap:12px;padding-block:14px}
   #tabs {position:static;flex-wrap:wrap;gap:0;padding:3px 6px}
   #tabs button {padding:10px 8px;font-size:12px}
-  body:has(#view-home.active) .garden-cover {background-size:cover;background-position:center 55%;background-image:linear-gradient(90deg,#092f26f7,#092f26ad 65%,#092f263b),url('./garden-pond.webp')}
+  body:has(#view-home.active) .garden-cover {background:#103d30;padding-bottom:0}
+  .garden-cover::after {content:"";display:block;margin:12px calc(-1 * var(--gutter)) 0;height:clamp(150px,45vw,260px);background:linear-gradient(#103d30,transparent 22%),var(--lake) center 85% / 155% auto no-repeat}
   .garden-cover p {max-width:420px;font-size:14px}
   #view-home h2 {font-size:22px}
   .panel {padding:15px}
