@@ -86,7 +86,7 @@ nav button[data-tab="shop"].active{background:#145b40;color:#fff}
 .shopProduct p{font-size:12px;color:#567464;margin:3px 0 0;line-height:1.55;flex:1}
 .shopPrice{font-weight:800;font-size:20px;color:#15543b;margin:8px 0 1px}
 .shopStock{font-size:12px;font-weight:700;color:#216546}
-.shopStock.out{color:#aa5a23}.shopContactLine{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:9px;padding:9px 11px;background:#edf6ee;border:1px solid #d4e7da;border-radius:9px;font-size:13px;color:#194b34}.shopContactLine strong{font-size:14px;letter-spacing:.01em;overflow-wrap:anywhere}.shopBtns{
+.shopStock.out{color:#aa5a23}.shopContactLine{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:9px;padding:9px 11px;background:#edf6ee;border:1px solid #d4e7da;border-radius:9px;font-size:13px;color:#194b34}.shopContactLine strong{font-size:14px;letter-spacing:.01em;overflow-wrap:anywhere}
 .shopBtns{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
 .shopBtns button{flex:1;min-width:95px}
 .shopBtns button.secondary{background:#edf4ee}
@@ -151,11 +151,12 @@ nav button[data-tab="shop"].active{background:#145b40;color:#fff}
 <meta name="theme-color" content="#145b40">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="apple-touch-icon" href="./icon-192.png?v=2">
+<link rel="apple-touch-icon" href="./icon-192.png?v=31">
 <link rel="icon" href="./garden-logo.png?v=2">
 <meta name="apple-mobile-web-app-title" content="Tashkent Botanical Garden">
 <link rel="stylesheet" href="./garden.css">
-</head><body><header><div class="brand"><img src="./garden-logo.png?v=2" width="60" height="65" alt=""><div><h1 lang="en">Tashkent Botanical Garden</h1><small>Toshkent Botanika bog‘i</small></div></div><div class="modeBox"><div class="modeLabel">Foydalanish rejimi · Sinov versiyasi</div><div class="modeBtns"><button type="button" id="visitorMode" class="modeBtn">Tashrifchi</button><button type="button" id="editorMode" class="modeBtn">Ilmiy xodim (lokal demo)</button></div></div></header><nav id="tabs" aria-label="Asosiy bo‘limlar"><button data-tab="home" class="active">Bosh sahifa</button><button data-tab="registry">Reyestr</button><button data-tab="passport">Pasport</button><button data-tab="nav">Navigator</button><button data-tab="shop">O‘simliklar savdosi</button><button data-tab="shop-admin" data-editor="1">Sotuvni boshqarish</button><button data-tab="dashboard" data-editor="1">Ilmiy panel</button><button data-tab="science" data-editor="1">POWO / IUCN</button><button data-tab="monitor" data-editor="1">Monitoring</button><button data-tab="manage" data-editor="1">Kiritish</button><button data-tab="data" data-editor="1">Ma’lumot</button><button data-tab="cloud">Markaziy boshqaruv 3.0</button><button data-tab="project">Loyiha haqida</button></nav>
+<link rel="stylesheet" href="./staff-31.css">
+</head><body><header><div class="brand"><img src="./garden-logo.png?v=2" width="60" height="65" alt=""><div><h1 lang="en">Tashkent Botanical Garden</h1><small>Toshkent Botanika bog‘i</small></div></div><div class="modeBox"><div class="modeLabel">Foydalanish rejimi · Sinov versiyasi</div><div class="modeBtns"><button type="button" id="visitorMode" class="modeBtn">Tashrifchi</button><button type="button" id="editorMode" class="modeBtn">Mahalliy demo</button><button id="cloudOpen" class="modeBtn" type="button" data-go="cloud">Xodim kabineti</button></div></div></header><nav id="tabs" aria-label="Asosiy bo‘limlar"><button data-tab="home" class="active">Bosh sahifa</button><button data-tab="registry">Reyestr</button><button data-tab="passport">Pasport</button><button data-tab="nav">Navigator</button><button data-tab="shop">O‘simliklar savdosi</button><button data-tab="shop-admin" data-editor="1">Sotuvni boshqarish</button><button data-tab="dashboard" data-editor="1">Ilmiy panel</button><button data-tab="science" data-editor="1">POWO / IUCN</button><button data-tab="monitor" data-editor="1">Monitoring</button><button data-tab="manage" data-editor="1">Kiritish</button><button data-tab="data" data-editor="1">Ma’lumot</button><button data-tab="cloud">Markaziy boshqaruv</button><button data-tab="project">Loyiha haqida</button></nav>
 <section class="garden-cover" aria-labelledby="garden-title">
 <span>O‘simliklar kolleksiyasi</span>
 <h2 id="garden-title">Bog‘ning raqamli xaritasi</h2>
@@ -255,65 +256,114 @@ nav button[data-tab="shop"].active{background:#145b40;color:#fff}
   <div class="securityNotice"><b>🔐 Eslatma:</b> bu sinov paneli va bu rejim uchun haqiqiy autentifikatsiya yo‘q. Har kim o‘z brauzerida muharrir rejimini tanlashi mumkin; o‘zgarishlar markaziy bazaga yuborilmaydi. Maxfiy va shaxsiy ma’lumotlarni kiritmang.</div>
 </section>
 
-<section class="view" id="view-cloud">
-  <div class="eyebrow">Tashkent Botanical Garden · SUPABASE AUTH + RLS</div>
-  <h2>🔐 Markaziy boshqaruv va xavfsiz kirish</h2>
-  <div class="cloudWarn"><b>O‘tish bosqichi.</b> Ushbu bo‘limda haqiqiy akkaunt bilan serverga kiriladi. Avvalgi <b>«Ilmiy xodim (demo)»</b>, eski monitoring, surat va savdo qoralamalari hali <b>faqat shu brauzerda</b> ishlaydi; ular avtomatik ravishda Supabase serveriga yuborilmaydi. Maxfiy ilmiy ma’lumotlar uchun demo rejimdan foydalanmang. Zaxira JSONingizni saqlang.</div>
-  <div id="cloudMessage" role="status" aria-live="polite">Supabase ulanishi sozlanmoqda…</div>
-  <div class="cloudGrid">
-    <div class="cloudBox">
-      <h3>1. Supabase ulanish sozlamasi</h3>
-      <label>Supabase Project URL<input id="cloudProjectUrl" type="url" spellcheck="false" placeholder="https://...supabase.co"></label>
-      <label>Publishable / anon key (ommaviy kalit)<input id="cloudPublicKey" type="password" autocomplete="off" spellcheck="false" placeholder="sb_publishable_... yoki eyJ..."></label>
-      <div class="cloudFinePrint">Supabase Dashboard → Project Settings → API Keys. <b>Faqat publishable yoki anon key</b>. <b>secret / service_role kalitini hech qachon joylashtirmang.</b> Bu sozlama hozircha aynan shu brauzerda saqlanadi.</div>
-      <button id="cloudConnectButton" type="button">🔗 Ulanish</button><button id="cloudResetConfig" class="secondary hidden" type="button">Ulanishni almashtirish</button>
-    </div>
-    <div class="cloudBox">
-      <h3>2. Xodim sifatida kirish</h3>
-      <div id="cloudLoginBox">
-        <label>Elektron pochta<input id="cloudEmail" type="email" autocomplete="username" placeholder="xodim@..." maxlength="254"></label>
-        <label>Parol<input id="cloudPassword" type="password" autocomplete="current-password"></label>
-        <button id="cloudLoginButton" type="button">🔐 Kirish</button>
-        <p class="cloudFinePrint">Erkin ro‘yxatdan o‘tish o‘chirilgan. Taklifnomalarni Supabase Dashboard → Authentication → Users orqali administrator yuboradi.</p>
+<section class="view" id="view-cloud" aria-labelledby="cloudTitle">
+  <div class="cloudHeading">
+    <div><div class="eyebrow">Toshkent Botanika bog‘i · Markaziy boshqaruv 3.1</div>
+    <h2 id="cloudTitle">Xodim kabineti</h2></div>
+    <button type="button" class="secondary hidden" id="cloudSignOut">Chiqish</button>
+  </div>
+  <div id="cloudMessage" role="status" aria-live="polite">Ulanish tekshirilmoqda…</div>
+
+  <div class="cloudGrid" id="cloudAccess">
+    <details class="cloudBox" id="cloudSettings" open>
+      <summary>Serverga ulanish</summary>
+      <p class="cloudFinePrint">Birinchi marta kirayotgan bo‘lsangiz, administrator bergan ulanish havolasini shu brauzerda oching yoki ommaviy kalitni quyida kiriting.</p>
+      <label>Supabase loyihasi<input id="cloudProjectUrl" type="url" readonly spellcheck="false"></label>
+      <label>Ommaviy kalit<input id="cloudPublicKey" type="password" autocomplete="off" spellcheck="false" placeholder="sb_publishable_… yoki anon JWT" maxlength="2048"></label>
+      <p class="cloudFinePrint">Faqat publishable yoki anon kalitidan foydalaning. Maxfiy kalit va parol kiritmang.</p>
+      <button id="cloudConnectButton" type="button">Ulanish</button>
+      <button id="cloudResetConfig" class="secondary hidden" type="button">Ulanishni almashtirish</button>
+    </details>
+    <form class="cloudBox" id="cloudLoginBox" method="post" autocomplete="on">
+      <h3>Xodim sifatida kirish</h3>
+      <label>Elektron pochta<input id="cloudEmail" type="email" autocomplete="username" placeholder="Elektron pochta manzilingiz" maxlength="254" required disabled></label>
+      <label>Parol<input id="cloudPassword" type="password" autocomplete="current-password" required disabled></label>
+      <button id="cloudLoginButton" type="submit" disabled>Kirish</button>
+      <p class="cloudFinePrint">Taklifni qabul qilish uchun elektron pochtangizdagi havolani shu brauzerda oching va o‘z parolingizni belgilang.</p>
+    </form>
+    <div id="cloudAccountBox" class="cloudBox hidden">
+      <div class="cloudHeading">
+        <div><strong id="cloudWho"></strong><span id="cloudRoleStatus"></span><small id="cloudLabStatus"></small></div>
+        <button type="button" class="secondary" id="cloudReload">Huquqlarni tekshirish</button>
       </div>
-      <div id="cloudAccountBox" class="hidden">
-        <b id="cloudWho">—</b>
-        <p>Serverdagi rol: <b id="cloudRoleStatus">—</b></p>
-        <p class="cloudFinePrint">Foydalanuvchi UID: <span id="cloudUserId">—</span></p>
-        <label>Yangi parol (kamida 12 belgi)<input id="cloudNewPassword" type="password" autocomplete="new-password"></label>
-        <label>Yangi parolni takrorlang<input id="cloudNewPassword2" type="password" autocomplete="new-password"></label>
-        <button type="button" id="cloudSetPasswordButton">🔑 Parolni o‘rnatish / yangilash</button>
-        <button type="button" class="secondary" id="cloudReload">🔄 Huquqlarni tekshirish</button>
-        <button type="button" class="secondary" id="cloudSignOut">Chiqish</button>
-      </div>
+      <details id="cloudPasswordArea">
+        <summary>Parolni o‘rnatish yoki yangilash</summary>
+        <form id="cloudPasswordForm" method="post">
+          <div class="cloudGrid">
+            <label>Yangi parol (kamida 12 belgi)<input id="cloudNewPassword" type="password" autocomplete="new-password" required minlength="12"></label>
+            <label>Yangi parolni takrorlang<input id="cloudNewPassword2" type="password" autocomplete="new-password" required minlength="12"></label>
+          </div>
+          <button type="submit" id="cloudSetPasswordButton">Parolni saqlash</button>
+        </form>
+      </details>
     </div>
   </div>
-  <div id="cloudAdminBox" class="cloudBox hidden">
-    <h3>🛡️ Bosh administrator — xodimlar va laboratoriyalar</h3>
-    <div class="cloudWarn">Rol va faollik faqat serverdagi RLS bo‘yicha bosh administratorga ruxsat etilgan. Xodimni taklif qilish <b>Supabase Dashboard</b> orqali bajariladi; secret kalit brauzerda ishlatilmaydi.</div>
-    <label>Yangi laboratoriya nomi<input id="cloudLabName" maxlength="200" placeholder="Masalan, Dendrologiya laboratoriyasi"></label>
-    <button type="button" id="cloudCreateLab">➕ Laboratoriya qo‘shish</button>
-    <h3>Taklif qilingan xodimlar</h3>
-    <div id="cloudStaffTable"></div>
-  </div>
-  <div id="cloudPlantBox" class="cloudBox hidden">
-    <h3>🌳 Markaziy serverdagi o‘simliklar reyestri (dastlabki sinov)</h3>
-    <p class="cloudFinePrint">Bu forma <b>yangi yozuvni</b> Supabase’dagi <code>tbg_plants</code> jadvaliga <b>draft</b> sifatida saqlaydi. Ilgari brauzerda yaratilgan pasportlar bu yerga avtomatik ko‘chmaydi. Xavfsiz migratsiya keyingi bosqichda.</p>
-    <div class="cloudGrid">
-      <label>Ilmiy nom<input id="cloudScientific" maxlength="220" placeholder="Quercus robur L."></label>
-      <label>O‘zbekcha nom<input id="cloudUz" maxlength="180" placeholder="Oddiy eman"></label>
+
+  <div id="cloudPlantBox" class="hidden">
+    <div class="cloudToolbar">
+      <button id="cloudRegistryTab" type="button" aria-pressed="true">Markaziy reyestr</button>
+      <button id="cloudStaffTab" type="button" class="hidden" aria-pressed="false">Xodimlar va laboratoriyalar</button>
     </div>
-    <label>Inventar raqami (ixtiyoriy)<input id="cloudInv" maxlength="100" placeholder="TBG-00001"></label>
-    <button type="button" id="cloudNewPlant">💾 Serverga qoralama saqlash</button>
-    <h3>Ko‘rinadigan yozuvlar <small id="cloudPlantCount"></small></h3>
-    <div id="cloudPlantsList"></div>
+    <div id="cloudRegistry">
+      <div class="cloudWorkspace">
+        <section class="cloudBox" id="cloudEditor">
+          <h3 id="cloudEditTitle">Yangi o‘simlik pasporti</h3>
+          <p class="cloudFinePrint" id="cloudLabHint"></p>
+          <form id="cloudPlantForm" method="post">
+            <fieldset id="cloudFields" disabled>
+              <label>Ilmiy nom<input id="cloudScientific" required minlength="3" maxlength="220" placeholder="Quercus robur L." autocomplete="off" spellcheck="false"></label>
+              <label>O‘zbekcha nom<input id="cloudUz" maxlength="180" placeholder="Oddiy eman" autocomplete="off"></label>
+              <label>Inventar raqami (ixtiyoriy)<input id="cloudInv" maxlength="100" placeholder="TBG-00001" autocomplete="off"></label>
+              <button type="submit" id="cloudNewPlant">Qoralamani saqlash</button>
+              <button type="button" class="secondary hidden" id="cloudCancelEdit">Bekor qilish</button>
+            </fieldset>
+          </form>
+          <p class="cloudFinePrint">Uchala maydon markaziy bazaga saqlanadi. Yozuvni tekshirib, keyin «Tekshiruvga yuborish» tugmasini bosing.</p>
+        </section>
+        <section class="cloudBox" id="cloudRecordPanel">
+          <div class="cloudHeading"><h3>O‘simliklar reyestri</h3><button type="button" class="secondary" id="cloudRefreshList">Yangilash</button></div>
+          <div class="cloudFilters">
+            <label>Yozuvlar<select id="cloudScope"><option value="all">Ruxsat etilgan barcha yozuvlar</option><option value="own">Mening yozuvlarim</option><option value="lab">Laboratoriyam</option></select></label>
+            <label>Holati<select id="cloudStatus"><option value="">Barcha holatlar</option><option value="draft">Qoralama</option><option value="submitted">Tekshiruvda</option><option value="approved">Tasdiqlangan</option><option value="published">E’lon qilingan</option></select></label>
+          </div>
+          <div id="cloudPlantCount" class="cloudFinePrint"></div>
+          <div id="cloudPlantsList" aria-live="polite"></div>
+          <div id="cloudPages" class="hidden">
+            <button id="cloudPrev" type="button" class="secondary">Oldingi</button>
+            <button id="cloudNext" type="button" class="secondary">Keyingi</button>
+          </div>
+        </section>
+      </div>
+      <p class="cloudFinePrint">Mahalliy demo, kuzatuvlar va suratlar brauzerda qoladi. Serverda e’lon qilingan yozuvlar hozircha tashrifchilar xaritasiga avtomatik chiqmaydi.</p>
+    </div>
+    <section id="cloudAdminBox" class="hidden">
+      <div class="cloudGrid">
+        <div class="cloudBox">
+          <h3>Xodimning birinchi kirishi</h3>
+          <p class="cloudFinePrint">Avval xodimga ulanish havolasini bering. U «Ulanish»ni bosgach, Supabase orqali yuborilgan taklifni shu brauzerda ochib, o‘z parolini belgilaydi.</p>
+          <button type="button" id="cloudCopyLink">Ulanish havolasini nusxalash</button>
+          <label id="cloudLinkFallback" class="hidden">Havolani nusxalang<input readonly id="cloudSetupLink"></label>
+          <p class="cloudFinePrint">Havolada faqat ommaviy ulanish kaliti bor. U xodimga kirish huquqini bermaydi.</p>
+        </div>
+        <form class="cloudBox" id="cloudLabForm" method="post">
+          <h3>Laboratoriyalar</h3>
+          <label>Yangi laboratoriya nomi<input id="cloudLabName" maxlength="200" minlength="3" required placeholder="Laboratoriya nomi"></label>
+          <button type="submit" id="cloudCreateLab">Laboratoriya qo‘shish</button>
+        </form>
+      </div>
+      <div class="cloudBox">
+        <h3>Taklif qilingan xodimlar</h3>
+        <p class="cloudFinePrint">Xodimning roli va laboratoriyasini belgilang. «Faol» katagiga belgi qo‘yib, shu qatordagi «Saqlash»ni bosing. Xodim kirgach, o‘z kabinetida huquqlarini tekshiradi.</p>
+        <div id="cloudStaffTable"></div>
+      </div>
+    </section>
   </div>
 </section>
 <section class="view" id="view-project"><h2>Loyiha haqida</h2>
  <p><b>Tashkent Botanical Garden</b> — Toshkent Botanika bog‘ining daraxt-buta kolleksiyalarini raqamlashtirish, elektron pasportlashtirish va GIS monitoringiga bag‘ishlangan <b>sinov platformasi</b>.</p>
  <div class="card"><b>Ilmiy tashabbus</b><p>Tashabbuskor va dastlabki ishlab chiquvchi: <b>Nosirov S.S., PhD</b>, Dendrologiya laboratoriyasi mudiri.</p><p class="muted">Tashkilotning rasmiy axborot tizimi sifatida tasdiqlanganligi ko‘rsatilmaydi. «Raqamli tabiat» yo‘nalishida rivojlantirish uchun taklif etilayotgan loyiha.</p></div>
- <h3>Foydalanish</h3><p>🌿 <b>Tashrifchi:</b> o‘simliklar ro‘yxati, elektron pasport, GPS xaritasi va narxlari tasdiqlangan ko‘chatlar katalogi.</p><p>🔬 <b>Ilmiy xodim (demo):</b> yangi yozuvlar, kuzatuvlar, POWO/IUCN ilmiy manbalarni qo‘lda tekshirish, statistika, import va eksport. Hozirgi rejimlar faqat interfeysni ajratadi — kirish huquqlarini himoyalamaydi. Savdo katalogi faqat tasdiqlanib e’lon qilingan ochiq JSON fayli orqali umumiy ko‘rinadi.</p>
- <div class="securityNotice">Internetda joylashtirilgan GitHub repozitoriyasi ochiq. Ilova ichiga yozilgan dastlabki ma’lumotlar va kod boshqalarga ko‘rinadi. Haqiqiy xodim akkauntlari, ruxsatlar va markaziy ma’lumotlar bazasi keyingi bosqichda ishlab chiqiladi.</div>
+ <h3>Foydalanish</h3><p>🌿 <b>Tashrifchi:</b> o‘simliklar ro‘yxati, elektron pasport, GPS xaritasi va narxlari tasdiqlangan ko‘chatlar katalogi.</p><p>🔬 <b>Mahalliy demo:</b> yangi yozuvlar, kuzatuvlar, POWO/IUCN ilmiy manbalarni qo‘lda tekshirish, statistika, import va eksport. Hozirgi rejimlar faqat interfeysni ajratadi — kirish huquqlarini himoyalamaydi. Savdo katalogi faqat tasdiqlanib e’lon qilingan ochiq JSON fayli orqali umumiy ko‘rinadi.</p>
+ <div class="securityNotice">Internetda joylashtirilgan GitHub repozitoriyasi ochiq. Ilova ichiga yozilgan dastlabki ma’lumotlar va kod boshqalarga ko‘rinadi. «Xodim kabineti» bo‘limida shaxsiy akkaunt bilan kirib, markaziy bazada qoralama saqlash va tekshiruvga yuborish mumkin. Mahalliy demo alohida ishlaydi.</div>
 </section>
 <section class="view" id="view-monitor"><h2>Ilmiy monitoring</h2><label>Kuzatiladigan obyekt<select id="monitorSelect"></select></label><div id="monitorInfo"></div><label>Kuzatuv sanasi<input id="monDate" type="date"></label><label>Biologik holati<select id="monHealth"><option>Yaxshi</option><option>Qoniqarli</option><option>Nazorat talab</option><option>Qurigan</option><option>Tegishli emas</option></select></label><details class="monitorGroup" open><summary>🌱 Fenologik kuzatuv</summary><div>
 <label>Fenofaza (standart tanlov)<select id="monStage"><option value="">— Tanlanmagan —</option><option>Kurtaklarning bo‘rtishi</option><option>Kurtak yozilishi</option><option>Barg chiqarish</option><option>Vegetatsiya</option><option>Gullash boshlanishi</option><option>Yalpi gullash</option><option>Gullash yakuni</option><option>Mevalarning shakllanishi</option><option>Mevalarning pishishi</option><option>Barg rangining o‘zgarishi</option><option>Barg to‘kilishi</option><option>Tinim davri</option><option>Boshqa</option></select></label>
@@ -340,7 +390,7 @@ nav button[data-tab="shop"].active{background:#145b40;color:#fff}
 <p class="scienceHint">Har bir kuzatuvga bitta foto. Xotira hajmini tejash uchun avtomatik siqiladi. Rasm faqat shu brauzerda va JSON zaxira faylida saqlanadi.</p>
 </div></details><label>Kuzatuvchi<input id="monBy" placeholder="F.I.Sh."></label><label>Ilmiy izoh<textarea id="monNote" placeholder="Zararlanish, o‘sish, tavsiyalar..."></textarea></label><div id="monitorEditNotice" class="success hidden" style="margin-top:12px">✏️ Siz mavjud kuzatuvni tahrirlayapsiz. O‘zgarishlar saqlangunga qadar oldingi yozuv o‘zgarmaydi.</div><button id="monSave" style="margin-top:12px;width:100%">🔬 Kuzatuvni saqlash</button><button id="monCancelEdit" class="secondary hidden" style="margin-top:7px;width:100%">Bekor qilish — yangi kuzatuvga qaytish</button><h3>Kuzatuvlar tarixi</h3><p class="muted">Har bir kuzatuvni alohida tahrirlash yoki tasdiqlab o‘chirish mumkin. O‘chirilgan yozuvni tiklash uchun oldingi JSON zaxira nusxasi kerak.</p><div id="monitorHistory"></div></section>
 <section class="view" id="view-manage"><h2 id="formTitle">Yangi obyekt kiritish</h2><p class="muted">Xaritadagi nuqtani bosish orqali koordinata tanlang. Ilmiy nom va koordinatani tekshiring.</p><form id="form"><input id="id" type="hidden"><label>Obyekt turi<select id="kind"><option>Daraxt</option><option>Buta</option><option>Bino</option><option>Yo‘lak</option><option>Boshqa</option></select></label><label>Ilmiy nomi / obyekt nomi<input id="name" required placeholder="Masalan: Quercus robur"></label><label>O‘zbekcha nomi<input id="uzName" placeholder="Masalan: Eman"></label><div class="row"><label>Inventar raqami<input id="inv" placeholder="TBG-0001"></label><label>Yoshi (yil)<input id="age" type="number" min="0"></label></div><label>Biologik holati<select id="health"><option>Yaxshi</option><option>Qoniqarli</option><option>Nazorat talab</option><option>Qurigan</option><option>Tegishli emas</option></select></label><div class="row"><label>Kenglik<input id="lat" type="number" step="any" required></label><label>Uzunlik<input id="lng" type="number" step="any" required></label></div><button class="secondary" type="button" id="formGPS" style="margin-top:9px">📍 Mening GPS nuqtamni olish</button><label>Ekilgan sana<input id="planted" type="date"></label><label>Kim tomonidan ekilgan<input id="by"></label><label>Ekspozitsiya / sektor<input id="sector" list="sectorChoices" autocomplete="off" placeholder="Ro‘yxatdan tanlang yoki o‘zingiz yozing"><datalist id="sectorChoices"><option value="Shimoliy Amerika"><option value="Markaziy Osiyo"><option value="Sharqiy Osiyo"><option value="Uzoq Sharq"><option value="Yevropa–Qrim–Kavkaz"><option value="Dorivor o‘simliklar kolleksiyasi"></datalist></label><p class="muted">Ro‘yxat namunaviy. Ekspozitsiyani daladagi hisob ma’lumotiga moslab tanlang, boshqasini yozish ham mumkin.</p><label>Daraxtning balandligi (m)<input id="height" type="number" min="0" step="any"></label><label>Diametri (1,3 m balandlikda, sm)<input id="dbh" type="number" min="0" step="any" placeholder="O‘lchanmagan bo‘lsa bo‘sh qoldiring"></label><label>Fotosurat (fayl tanlash)<input id="photoInput" type="file" accept="image/*"></label><p class="muted">Foto brauzer xotirasida saqlanadi. Juda katta rasm avtomatik kichraytiriladi.</p><div id="photoPreview"></div><label>Izoh<textarea id="note"></textarea></label><div class="dataValidation" id="formValidation" role="status" aria-live="polite"></div><div class="actions"><button type="submit">💾 Saqlash</button><button class="secondary" type="button" id="reset">Tozalash</button><button class="danger" type="button" id="remove">O‘chirish</button></div></form></section>
-<section class="view" id="view-data"><h2>Ma’lumotlar va zaxira</h2><div class="securityNotice">Bu sahifadagi ma’lumotlar faqat shu brauzerga tegishli. JSON faylni xodimlar bilan maxfiy kanalda baham ko‘ring; ommaviy GitHub’ga shaxsiy ma’lumotlar bazasini yuklamang.</div><div class="success">Ma’lumotlar ushbu qurilmaning brauzer xotirasida saqlanadi. Markaziy server 3.0 beta bo‘limida ALohida sinovdan o‘tmoqda; mahalliy ma’lumotlar avtomatik ko‘chirilmaydi.</div><h3>2.8 — Barcha ma’lumotlarni zaxiralash</h3>
+<section class="view" id="view-data"><h2>Ma’lumotlar va zaxira</h2><div class="securityNotice">Bu sahifadagi ma’lumotlar faqat shu brauzerga tegishli. JSON faylni xodimlar bilan maxfiy kanalda baham ko‘ring; ommaviy GitHub’ga shaxsiy ma’lumotlar bazasini yuklamang.</div><div class="success">Ma’lumotlar ushbu qurilmaning brauzer xotirasida saqlanadi. «Xodim kabineti»dagi server yozuvlari bu zaxiraga kirmaydi. Mahalliy ma’lumotlar avtomatik ko‘chirilmaydi.</div><h3>2.8 — Barcha ma’lumotlarni zaxiralash</h3>
 <div class="sectionHighlight"><b>MUHIM:</b> Yangi to‘liq JSON zaxira: daraxt pasportlari, monitoring, fotosuratlar, POWO/IUCN, savdo qoralamalari va mavjud e’lon katalogining nusxasini qamrab oladi. Brauzeringizni tozalashdan OLDIN zaxirani fleshkaga ko‘chiring. Zaxira fayli parol bilan shifrlanmaydi; uni ommaga yoki GitHub’ga yuklamang.</div>
 <div class="actions"><button id="export">💾 TO‘LIQ JSON zaxira (2.8)</button><button id="csvExport" class="secondary">📊 Reyestr CSV</button><button id="backupPublicCatalog" type="button" class="secondary">🌿 Ommaviy katalog JSON nusxasi</button></div>
 <div id="backupStatus" class="success" role="status">Zaxira holati hisoblanmoqda…</div>
@@ -350,8 +400,8 @@ nav button[data-tab="shop"].active{background:#145b40;color:#fff}
 <h3>Ilmiy monitoring hisoboti</h3><div class="reportButtons"><button id="monitorCsv" class="secondary">📊 Monitoring CSV</button><button id="monitorPrint">🖨 PDF / Chop etish</button></div>
 <p class="muted">Monitoring CSV: fenologiya, biometrik va fitosanitar ko‘rsatkichlar bilan. PDF uchun ochilgan chop etish oynasida «Save as PDF» ni tanlang. JSON 2.8: reyestr, monitoring, pasport fotosuratlari, POWO/IUCN, mahalliy sotuv qoralamalari va ommaviy katalog nusxasi.</p>
 <div class="sectionHighlight">📌 Oldingi 2.3 kuzatuvlari yo‘qolmaydi. Yangi o‘lchovlar bo‘sh bo‘lishi — ular hali kiritilmaganini bildiradi.</div><h3>Zaxiradan tiklash (qayta import)</h3><label>JSON zaxira faylini tanlang<input id="import" type="file" accept=".json,application/json"></label><p class="notice"><b>Diqqat:</b> Import avval faylni tekshiradi va mavjud ma’lumotlarni ALMASHTIRISHDAN OLDIN roziligingizni so‘raydi. Birinchi navbatda hozirgi holatni ham zaxiraga oling. 2.7 va undan oldingi JSONlar qo‘llab-quvvatlanadi; eski zaxirada yo‘q bo‘lgan qo‘shimcha bo‘limlar saqlanadi.</p><h3>Ma’lumot xavfsizligi</h3><p class="muted">Brauzer xotirasini tozalash yoki boshqa manzildan HTML ochish avvalgi yozuvlarni ko‘rsatmasligi mumkin. JSON eksport/importdan foydalaning. Bu sinov platformasi, rasmiy markazlashgan ma’lumotlar bazasi emas.</p></section>
-</div><div class="mapbox"><div id="map"></div></div></div><div id="galleryLightbox" class="galleryLightbox" role="dialog" aria-modal="true" aria-label="Fotosurat ko‘rish" hidden><div class="galleryLightboxBox"><button type="button" class="galleryClose" id="galleryClose" aria-label="Yopish">✕</button><img id="galleryLarge" alt="Fotosuratning kattalashtirilgan ko‘rinishi"><p id="galleryLightboxCaption"></p></div></div><div id="toast"></div><div id="reportPrintArea"></div><footer>© Tashkent Botanical Garden · Nosirov S.S., PhD — loyiha tashabbuskori · OpenStreetMap xaritasi internet orqali yuklanadi · 3.0 · Sinov versiyasi</footer><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
-const seed=[{"id": "88082dda-d2ea-4b30-86b8-f35860b05cbb", "kind": "Daraxt", "name": "Quercus rober", "inv": "", "age": "25", "health": "Yaxshi", "lat": "41.343621", "lng": "69.313729", "planted": "2001-11-25", "by": "Raxmatullayev M.", "sector": "", "note": "Vergenil davr"}, {"id": "b53cedf4-202c-4bc9-a314-e8c984202346", "kind": "Daraxt", "name": "Quercus rober", "inv": "", "age": "25", "health": "Yaxshi", "lat": "41.343621", "lng": "69.313729", "planted": "2001-11-25", "by": "Raxmatullayev M.", "sector": "", "note": "Vergenil davr"}, {"id": "52ac2835-6428-4f6a-b4ae-061305aa2342", "kind": "Daraxt", "name": "Quercus rober", "inv": "", "age": "25", "health": "Yaxshi", "lat": "41.343621", "lng": "69.313729", "planted": "2001-11-25", "by": "Raxmatullayev M.", "sector": "", "note": "Vergenil davr"}, {"id": "34c83b05-ab3a-4604-ad9d-b4390dec2c44", "kind": "Daraxt", "name": "Quercus rober", "inv": "", "age": "25", "health": "Yaxshi", "lat": "41.343621", "lng": "69.313729", "planted": "2001-11-25", "by": "Raxmatullayev M.", "sector": "Shimoliy Amerika", "note": "Vergenil davr"}];const SCIENCE_KEY='tbg-gis-research-powo-iucn-v27';const KEY='tbg-gis-v1',MKEY='tbg-gis-monitor-v2',PHOTO_KEY='tbg-gis-photos-v2',GALLERY_KEY='tbg-gis-passport-gallery-v24';let data=[],history=[],photos={},gallery={},scienceLinks={},selectedId='',userPoint=null,visitIds=[],userMarker=null,routeLine=null;let editorView=localStorage.getItem('tbg-ux-mode-v21')==='editor';const privateTabs=new Set(['dashboard','monitor','manage','data','shop-admin','science']);function editorRequired(){if(editorView)return true;alert('Bu amal ilmiy xodimning sinov ko‘rinishida. Yuqoridan «Ilmiy xodim (demo)» ni tanlang. Bu haqiqiy login emas.');return false;}const $=id=>document.getElementById(id);function load(k,fallback){try{const a=JSON.parse(localStorage.getItem(k));return a===null?fallback:a}catch{return fallback}}data=load(KEY,seed);if(!Array.isArray(data))data=seed;history=load(MKEY,[]);if(!Array.isArray(history))history=[];photos=load(PHOTO_KEY,{});if(!photos||typeof photos!=='object')photos={};gallery=load(GALLERY_KEY,{});if(!gallery||typeof gallery!=='object'||Array.isArray(gallery))gallery={};scienceLinks=load(SCIENCE_KEY,{});if(!scienceLinks||typeof scienceLinks!=='object'||Array.isArray(scienceLinks))scienceLinks={};function persist(){try{localStorage.setItem(KEY,JSON.stringify(data));localStorage.setItem(MKEY,JSON.stringify(history));localStorage.setItem(PHOTO_KEY,JSON.stringify(photos));return true}catch(e){alert('Xotira to‘ldi. JSON eksport qiling yoki fotosurat hajmini kamaytiring. '+e.message);return false}}function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2700)}function uuid(){return globalThis.crypto&&crypto.randomUUID?crypto.randomUUID():'tbg-'+Date.now()+'-'+Math.random().toString(36).slice(2)}const fields=['id','kind','name','uzName','inv','age','health','lat','lng','planted','by','sector','height','dbh','note'];
+</div><div class="mapbox"><div id="map"></div></div></div><div id="galleryLightbox" class="galleryLightbox" role="dialog" aria-modal="true" aria-label="Fotosurat ko‘rish" hidden><div class="galleryLightboxBox"><button type="button" class="galleryClose" id="galleryClose" aria-label="Yopish">✕</button><img id="galleryLarge" alt="Fotosuratning kattalashtirilgan ko‘rinishi"><p id="galleryLightboxCaption"></p></div></div><div id="toast"></div><div id="reportPrintArea"></div><footer>© Tashkent Botanical Garden · Nosirov S.S., PhD — loyiha tashabbuskori · OpenStreetMap xaritasi internet orqali yuklanadi · 3.1 · Sinov versiyasi</footer><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
+const seed=[{"id": "88082dda-d2ea-4b30-86b8-f35860b05cbb", "kind": "Daraxt", "name": "Quercus rober", "inv": "", "age": "25", "health": "Yaxshi", "lat": "41.343621", "lng": "69.313729", "planted": "2001-11-25", "by": "Raxmatullayev M.", "sector": "", "note": "Vergenil davr"}, {"id": "b53cedf4-202c-4bc9-a314-e8c984202346", "kind": "Daraxt", "name": "Quercus rober", "inv": "", "age": "25", "health": "Yaxshi", "lat": "41.343621", "lng": "69.313729", "planted": "2001-11-25", "by": "Raxmatullayev M.", "sector": "", "note": "Vergenil davr"}, {"id": "52ac2835-6428-4f6a-b4ae-061305aa2342", "kind": "Daraxt", "name": "Quercus rober", "inv": "", "age": "25", "health": "Yaxshi", "lat": "41.343621", "lng": "69.313729", "planted": "2001-11-25", "by": "Raxmatullayev M.", "sector": "", "note": "Vergenil davr"}, {"id": "34c83b05-ab3a-4604-ad9d-b4390dec2c44", "kind": "Daraxt", "name": "Quercus rober", "inv": "", "age": "25", "health": "Yaxshi", "lat": "41.343621", "lng": "69.313729", "planted": "2001-11-25", "by": "Raxmatullayev M.", "sector": "Shimoliy Amerika", "note": "Vergenil davr"}];const SCIENCE_KEY='tbg-gis-research-powo-iucn-v27';const KEY='tbg-gis-v1',MKEY='tbg-gis-monitor-v2',PHOTO_KEY='tbg-gis-photos-v2',GALLERY_KEY='tbg-gis-passport-gallery-v24';let data=[],history=[],photos={},gallery={},scienceLinks={},selectedId='',userPoint=null,visitIds=[],userMarker=null,routeLine=null;let editorView=localStorage.getItem('tbg-ux-mode-v21')==='editor';const privateTabs=new Set(['dashboard','monitor','manage','data','shop-admin','science']);function editorRequired(){if(editorView)return true;alert('Bu amal ilmiy xodimning sinov ko‘rinishida. Yuqoridan «Mahalliy demo» ni tanlang. Bu haqiqiy login emas.');return false;}const $=id=>document.getElementById(id);function load(k,fallback){try{const a=JSON.parse(localStorage.getItem(k));return a===null?fallback:a}catch{return fallback}}data=load(KEY,seed);if(!Array.isArray(data))data=seed;history=load(MKEY,[]);if(!Array.isArray(history))history=[];photos=load(PHOTO_KEY,{});if(!photos||typeof photos!=='object')photos={};gallery=load(GALLERY_KEY,{});if(!gallery||typeof gallery!=='object'||Array.isArray(gallery))gallery={};scienceLinks=load(SCIENCE_KEY,{});if(!scienceLinks||typeof scienceLinks!=='object'||Array.isArray(scienceLinks))scienceLinks={};function persist(){try{localStorage.setItem(KEY,JSON.stringify(data));localStorage.setItem(MKEY,JSON.stringify(history));localStorage.setItem(PHOTO_KEY,JSON.stringify(photos));return true}catch(e){alert('Xotira to‘ldi. JSON eksport qiling yoki fotosurat hajmini kamaytiring. '+e.message);return false}}function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2700)}function uuid(){return globalThis.crypto&&crypto.randomUUID?crypto.randomUUID():'tbg-'+Date.now()+'-'+Math.random().toString(36).slice(2)}const fields=['id','kind','name','uzName','inv','age','health','lat','lng','planted','by','sector','height','dbh','note'];
 
 const SECTOR_SAMPLE=['Shimoliy Amerika','Markaziy Osiyo','Sharqiy Osiyo','Uzoq Sharq','Yevropa–Qrim–Kavkaz','Dorivor o‘simliklar kolleksiyasi'];
 const normalizeInv=v=>String(v||'').trim().replace(/\s+/g,' ').toLocaleUpperCase('uz');
@@ -401,7 +451,7 @@ function checkBeforeSave(x){
  if(nearby.length&&!confirm('GPS koordinatalari '+nearby.length+' ta boshqa yozuvga juda yaqin. Bu alohida obyekt ekanini tekshirdingizmi?\n\nBaribir saqlaysizmi?'))return false;
  return true;
 }
-const map=L.map('map').setView([41.344,69.315],16);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);const markers=L.layerGroup().addTo(map);function tab(id){if(privateTabs.has(id)&&!editorView){editorRequired();return}document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+id));if(id==='monitor')renderMonitor();document.querySelector('.wrap').classList.toggle('shop-layout',id==='shop'||id==='shop-admin'||id==='science'||id==='cloud');if(id==='shop')renderShop();if(id==='shop-admin')renderShopAdmin();if(id==='science')renderScienceChooser();setTimeout(()=>map.invalidateSize(),130)}document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));function byId(id){return data.find(x=>x.id===id)}function coords(x){return [+x.lat,+x.lng]}function valid(x){return Number.isFinite(+x.lat)&&Number.isFinite(+x.lng)&&String(x.lat).trim()!==''&&String(x.lng).trim()!==''&&Math.abs(+x.lat)<=90&&Math.abs(+x.lng)<=180}function focus(x){if(valid(x))map.setView(coords(x),19)}function select(x,view='passport'){selectedId=x.id;tab(view);if(view==='passport')$('passportSelect').value=x.id;if(view==='nav')$('navSelect').value=x.id;if(view==='monitor')$('monitorSelect').value=x.id;focus(x);renderDetail()}function options(id){const s=$(id),prev=s.value;s.innerHTML=data.map(x=>'<option value="'+safe(x.id)+'">'+safe(x.name)+' · '+safe(x.inv||x.id.slice(0,8))+'</option>').join('');if(data.some(x=>x.id===prev))s.value=prev;else if(data.some(x=>x.id===selectedId))s.value=selectedId}function render(){markers.clearLayers();$('total').textContent=data.length;$('plants').textContent=data.filter(x=>['Daraxt','Buta'].includes(x.kind)).length;$('needs').textContent=data.filter(x=>['Nazorat talab','Qurigan'].includes(x.health)).length;data.forEach(x=>{if(!valid(x))return;let color=x.health==='Qurigan'?'#a7352b':x.health==='Nazorat talab'?'#dc9b18':x.kind==='Bino'?'#436fba':'#168252';L.circleMarker(coords(x),{radius:9,color:'white',weight:2,fillColor:color,fillOpacity:.93}).bindPopup('<b>'+safe(x.name)+'</b><br>'+safe(x.health)+'<br><button class="tiny" onclick="openPassport(\''+safe(x.id)+'\')">Pasportni ochish</button>').addTo(markers)});let q=$('search').value.toLowerCase(),f=$('filter').value,h=$('healthFilter').value;let filtered=data.filter(x=>(!f||x.kind===f)&&(!h||x.health===h)&&[x.name,x.uzName,x.inv,x.sector].join(' ').toLowerCase().includes(q));$('resultCount').textContent=filtered.length+' ta yozuv';$('registryBody').innerHTML=filtered.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+safe(x.name)+'</td><td>'+(editorView?safe(x.inv||'—'):'—')+'</td><td>'+safe(x.age||'—')+'</td><td>'+safe(x.health)+'</td><td>'+safe(x.sector||'—')+'</td><td>'+(problemsFor(x).length?'<span class="regIssue">⚠ '+safe(problemsFor(x).join(' · '))+'</span>':'<span class="regOk">✓</span>')+'</td><td><button class="tiny" data-open="'+safe(x.id)+'">Ochish</button></td></tr>').join('');document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>select(byId(b.dataset.open)));let hq=$('homeSearch').value.toLowerCase();$('homeList').innerHTML=data.filter(x=>[x.name,x.inv,x.sector].join(' ').toLowerCase().includes(hq)).slice(0,15).map(x=>'<div class="card"><b>'+safe(x.name)+'</b><br><span class="badge">'+safe(x.kind)+'</span><span class="badge">'+safe(x.health)+'</span><div class="actions"><button class="tiny" data-home="'+safe(x.id)+'">Pasport / xarita</button><button class="tiny secondary" data-visit="'+safe(x.id)+'">+ Tashrif</button></div></div>').join('');document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>select(byId(b.dataset.home)));document.querySelectorAll('[data-visit]').forEach(b=>b.onclick=()=>{if(!visitIds.includes(b.dataset.visit))visitIds.push(b.dataset.visit);renderVisits();toast('Tashrif ro‘yxatiga qo‘shildi')});['passportSelect','navSelect','monitorSelect'].forEach(options);renderDetail();renderVisits();renderDashboard()};window.openPassport=id=>{let x=byId(id);if(x)select(x)};
+const map=L.map('map').setView([41.344,69.315],16);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);const markers=L.layerGroup().addTo(map);function tab(id){if(privateTabs.has(id)&&!editorView){editorRequired();return}document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+id));if(id==='monitor')renderMonitor();document.querySelector('.wrap').classList.toggle('shop-layout',id==='shop'||id==='shop-admin'||id==='science'||id==='cloud');if(id==='shop')renderShop();if(id==='shop-admin')renderShopAdmin();if(id==='science')renderScienceChooser();if(id==='cloud')document.querySelector('.panel').scrollTop=0;setTimeout(()=>map.invalidateSize(),130)}document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));function byId(id){return data.find(x=>x.id===id)}function coords(x){return [+x.lat,+x.lng]}function valid(x){return Number.isFinite(+x.lat)&&Number.isFinite(+x.lng)&&String(x.lat).trim()!==''&&String(x.lng).trim()!==''&&Math.abs(+x.lat)<=90&&Math.abs(+x.lng)<=180}function focus(x){if(valid(x))map.setView(coords(x),19)}function select(x,view='passport'){selectedId=x.id;tab(view);if(view==='passport')$('passportSelect').value=x.id;if(view==='nav')$('navSelect').value=x.id;if(view==='monitor')$('monitorSelect').value=x.id;focus(x);renderDetail()}function options(id){const s=$(id),prev=s.value;s.innerHTML=data.map(x=>'<option value="'+safe(x.id)+'">'+safe(x.name)+' · '+safe(x.inv||x.id.slice(0,8))+'</option>').join('');if(data.some(x=>x.id===prev))s.value=prev;else if(data.some(x=>x.id===selectedId))s.value=selectedId}function render(){markers.clearLayers();$('total').textContent=data.length;$('plants').textContent=data.filter(x=>['Daraxt','Buta'].includes(x.kind)).length;$('needs').textContent=data.filter(x=>['Nazorat talab','Qurigan'].includes(x.health)).length;data.forEach(x=>{if(!valid(x))return;let color=x.health==='Qurigan'?'#a7352b':x.health==='Nazorat talab'?'#dc9b18':x.kind==='Bino'?'#436fba':'#168252';L.circleMarker(coords(x),{radius:9,color:'white',weight:2,fillColor:color,fillOpacity:.93}).bindPopup('<b>'+safe(x.name)+'</b><br>'+safe(x.health)+'<br><button class="tiny" onclick="openPassport(\''+safe(x.id)+'\')">Pasportni ochish</button>').addTo(markers)});let q=$('search').value.toLowerCase(),f=$('filter').value,h=$('healthFilter').value;let filtered=data.filter(x=>(!f||x.kind===f)&&(!h||x.health===h)&&[x.name,x.uzName,x.inv,x.sector].join(' ').toLowerCase().includes(q));$('resultCount').textContent=filtered.length+' ta yozuv';$('registryBody').innerHTML=filtered.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+safe(x.name)+'</td><td>'+(editorView?safe(x.inv||'—'):'—')+'</td><td>'+safe(x.age||'—')+'</td><td>'+safe(x.health)+'</td><td>'+safe(x.sector||'—')+'</td><td>'+(problemsFor(x).length?'<span class="regIssue">⚠ '+safe(problemsFor(x).join(' · '))+'</span>':'<span class="regOk">✓</span>')+'</td><td><button class="tiny" data-open="'+safe(x.id)+'">Ochish</button></td></tr>').join('');document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>select(byId(b.dataset.open)));let hq=$('homeSearch').value.toLowerCase();$('homeList').innerHTML=data.filter(x=>[x.name,x.inv,x.sector].join(' ').toLowerCase().includes(hq)).slice(0,15).map(x=>'<div class="card"><b>'+safe(x.name)+'</b><br><span class="badge">'+safe(x.kind)+'</span><span class="badge">'+safe(x.health)+'</span><div class="actions"><button class="tiny" data-home="'+safe(x.id)+'">Pasport / xarita</button><button class="tiny secondary" data-visit="'+safe(x.id)+'">+ Tashrif</button></div></div>').join('');document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>select(byId(b.dataset.home)));document.querySelectorAll('[data-visit]').forEach(b=>b.onclick=()=>{if(!visitIds.includes(b.dataset.visit))visitIds.push(b.dataset.visit);renderVisits();toast('Tashrif ro‘yxatiga qo‘shildi')});['passportSelect','navSelect','monitorSelect'].forEach(options);renderDetail();renderVisits();renderDashboard()};window.openPassport=id=>{let x=byId(id);if(x)select(x)};
 // Tree passport gallery (photos remain in this browser until JSON export/import).
 function isGalleryImage(value){return typeof value==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(value)}
 function galleryCommit(next){
@@ -1062,178 +1112,5 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
-<script>
-/* Tashkent Botanical Garden — authenticated Supabase operations.
-   IMPORTANT: browser gets ONLY sb_publishable_ / legacy anon key. Never service_role.
-   Existing 2.8 local draft/editor stays separate and is NOT synced automatically.
-*/
-(() => {
-  'use strict';
-  const $c = (id) => document.getElementById(id);
-  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const CONFIG_KEY = 'tbg-v30-supabase-public-config';
-  let client = null, user = null, staff = null, staffRows = [], labs = [], plants = [];
-  let eventHandled = false;
-  const notice = (s, err=false) => { const x=$c('cloudMessage'); x.textContent=s; x.classList.toggle('cloudError',err); };
-  const show = (id,on) => $c(id).classList.toggle('hidden', !on);
-  const roles = {'super_admin':'Bosh administrator','lab_head':'Laboratoriya mudiri','researcher':'Ilmiy xodim','sales_manager':'Savdo mas’uli'};
-  const isAdmin = () => staff && staff.active===true && staff.role==='super_admin';
-  const isActive = () => staff && staff.active===true;
-  const errorText = (e) => (e && (e.message || e.error_description)) || 'Noma’lum xato';
-
-  function readConfig() {
-    try { return JSON.parse(localStorage.getItem(CONFIG_KEY)||'{}'); } catch { return {}; }
-  }
-  async function connect() {
-    const url=$c('cloudProjectUrl').value.trim().replace(/\/$/,'');
-    const key=$c('cloudPublicKey').value.trim();
-    if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)) return notice('Supabase loyiha URL manzili noto‘g‘ri. https://...supabase.co ko‘rinishida kiriting.',true);
-    if(!key || key.startsWith('sb_secret_') || key.includes('service_role') || key.length < 20) return notice('Faqat PUBLIC publishable yoki eski anon kalitini kiriting. Secret/service_role kalitlarini bu yerga KIRITMANG.',true);
-    if(!key.startsWith('sb_publishable_') && !key.startsWith('eyJ')) return notice('Kalit turini tekshiring: sb_publishable_ yoki legacy anon JWT kerak.',true);
-    if(key.startsWith('eyJ')){
-      try {
-        const payload=JSON.parse(atob(key.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
-        if(payload.role!=='anon') return notice('JWT ichidagi rol anon emas. service_role va boshqa maxfiy kalitlarni bu yerga kiritmang!',true);
-      }catch {return notice('Legacy anon kalitning JWT formati noto‘g‘ri.',true)}
-    }
-    if(!window.supabase || typeof window.supabase.createClient !== 'function') return notice('Supabase JS yuklanmadi. Internetni yoki CDN yuklanishini tekshiring.',true);
-    // A publishable/anon key is public by design; stored only as an app configuration, NOT a secret.
-    localStorage.setItem(CONFIG_KEY, JSON.stringify({url,key}));
-    client=window.supabase.createClient(url,key,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
-    $c('cloudProjectUrl').disabled=true;$c('cloudPublicKey').disabled=true;
-    show('cloudConnectButton',false);show('cloudResetConfig',true);
-    notice('Supabase ulanishi sozlandi. Foydalanuvchi holati tekshirilmoqda…');
-    client.auth.onAuthStateChange((_event,_session)=>{if(eventHandled) return;eventHandled=true;setTimeout(async()=>{eventHandled=false;await refreshAccount();},0);});
-    await refreshAccount();
-  }
-  async function refreshAccount() {
-    if(!client) return;
-    try {
-      const state=await client.auth.getSession();
-      if(state.error) throw state.error;
-      let verifiedUser=null;
-      if(state.data && state.data.session){
-        const {data,error}=await client.auth.getUser();
-        if(error)throw error;
-        verifiedUser=data && data.user || null;
-      }
-      user=verifiedUser;
-      staff=null;
-      show('cloudLoginBox',!user);
-      show('cloudAccountBox',!!user);
-      show('cloudAdminBox',false);
-      show('cloudPlantBox',false);
-      if(!user){
-        $c('cloudWho').textContent='Kirish amalga oshirilmagan';
-        notice('Haqiqiy email va parol orqali kiring. Taklif havolasi bilan kelsangiz, parol o‘rnatish bo‘limi ochiladi.');
-        return;
-      }
-      $c('cloudWho').textContent=user.email||user.id;
-      const query=await client.from('tbg_staff').select('id,full_name,role,active,laboratory_id').eq('id',user.id).maybeSingle();
-      if(query.error) throw new Error('Xodim profilini olish imkonsiz: '+query.error.message+' 01_XAVFSIZ_SCHEMA_VA_RLS.sql bajarilganini tekshiring.');
-      staff=query.data;
-      $c('cloudUserId').textContent=user.id;
-      $c('cloudRoleStatus').textContent=staff ? (roles[staff.role]||staff.role) + (staff.active?' — faol':' — tasdiqlanishi kutilmoqda') : 'Profil hali yaratilmagan (SQL migratsiyani bajaring)';
-      if(!staff || !staff.active){notice('Taklif qabul qilingan bo‘lishi mumkin, lekin xodim profili hali tasdiqlanmagan. Bosh administrator tasdiqlashi kerak.');return;}
-      notice('Serverdagi xodim huquqi tekshirildi. Endi faqat RLS ruxsat etgan amallar bajariladi.');
-      show('cloudPlantBox',true);
-      show('cloudAdminBox',isAdmin());
-      await loadCloudData();
-    } catch(e) {notice('Ulanish yoki huquqlar tekshiruvi xatosi: '+errorText(e),true);}
-  }
-  async function loadCloudData(){
-    if(!client||!isActive())return;
-    const tasks=[client.from('tbg_laboratories').select('id,name').order('name'),
-      client.from('tbg_plants').select('id,scientific_name,uzbek_name,inventory_code,status,created_by,laboratory_id,created_at').order('created_at',{ascending:false}).limit(30)];
-    if(isAdmin())tasks.push(client.from('tbg_staff').select('id,full_name,role,active,laboratory_id').order('created_at',{ascending:false}).limit(100));
-    const answers=await Promise.all(tasks);
-    for(const r of answers) if(r.error) { notice('Server ma’lumoti olinmadi: '+r.error.message,true); return; }
-    labs=answers[0].data||[];plants=answers[1].data||[];
-    staffRows=isAdmin()?(answers[2].data||[]):[];
-    renderCloudPlants();renderCloudAdmin();
-  }
-  function labOptions(selected=''){
-    return '<option value="">— laboratoriya tanlanmagan —</option>'+labs.map(l=>'<option value="'+esc(l.id)+'"'+(l.id===selected?' selected':'')+'>'+esc(l.name)+'</option>').join('');
-  }
-  function renderCloudAdmin(){
-    if(!isAdmin())return;
-    $c('cloudStaffTable').innerHTML=staffRows.length ? staffRows.map(s=>{
-      const opts=Object.entries(roles).map(([v,t])=>'<option value="'+v+'"'+(s.role===v?' selected':'')+'>'+esc(t)+'</option>').join('');
-      return '<div class="cloudStaffRow" data-staff="'+esc(s.id)+'"><div><b>'+esc(s.full_name||'Nomi kiritilmagan')+'</b><small>'+esc(s.id)+'</small></div><label>F.I.Sh.<input data-field="name" value="'+esc(s.full_name)+'" maxlength="180"></label><label>Rol<select data-field="role">'+opts+'</select></label><label>Laboratoriya<select data-field="lab">'+labOptions(s.laboratory_id)+'</select></label><label><input type="checkbox" data-field="active" '+(s.active?'checked':'')+'> Faol</label><button type="button" data-save-staff="'+esc(s.id)+'">Saqlash</button></div>';
-    }).join(''):'Hozircha xodim profillari yo‘q';
-  }
-  function renderCloudPlants(){
-    $c('cloudPlantCount').textContent=plants.length+' ta ko‘rinadigan server yozuvi';
-    if(!plants.length){$c('cloudPlantsList').textContent='Serverda ruxsat etilgan o‘simlik qaydlari hozircha yo‘q.';return;}
-    $c('cloudPlantsList').innerHTML=plants.map(p=>'<div class="cloudPlantRow"><div><b><i>'+esc(p.scientific_name)+'</i></b> · '+esc(p.uzbek_name||'')+'<small>Inventar: '+esc(p.inventory_code||'—')+' · '+esc(p.status)+' · '+esc(p.id.slice(0,8))+'</small></div>'+(isAdmin()&&p.status!=='published'?'<button type="button" data-publish="'+esc(p.id)+'" data-current="'+esc(p.status)+'">'+(p.status==='approved'?'E’lon qilish':'Tasdiqlash')+'</button>':'')+'</div>').join('');
-  }
-  $c('cloudConnectButton').onclick=connect;
-  $c('cloudResetConfig').onclick=async()=>{
-    if(!confirm('Bu brauzerdagi Supabase ulanish sozlamasi o‘chiriladi. Asosiy server bazasiga tegilmaydi. Davom etilsinmi?'))return;
-    try{if(client)await client.auth.signOut()}catch{}
-    localStorage.removeItem(CONFIG_KEY);location.reload();
-  };
-  $c('cloudLoginButton').onclick=async()=>{
-    if(!client)return notice('Avval Supabase ulanishini sozlang.',true);
-    const email=$c('cloudEmail').value.trim(),password=$c('cloudPassword').value;
-    if(!email||!password)return notice('Email va parolni kiriting.',true);
-    $c('cloudLoginButton').disabled=true;
-    try{const {error}=await client.auth.signInWithPassword({email,password});if(error)throw error;$c('cloudPassword').value='';await refreshAccount();}
-    catch(e){notice('Kirish bajarilmadi: '+errorText(e),true)}finally{$c('cloudLoginButton').disabled=false}
-  };
-  $c('cloudSetPasswordButton').onclick=async()=>{
-    if(!client || !user)return notice('Parol o‘rnatish uchun avval tasdiqlangan taklifnoma orqali kirish sessiyasi kerak.',true);
-    const a=$c('cloudNewPassword').value,b=$c('cloudNewPassword2').value;
-    if(a.length<12)return notice('Yangi parol kamida 12 belgidan iborat bo‘lsin.',true);
-    if(a!==b)return notice('Parollar bir xil emas.',true);
-    try{const {error}=await client.auth.updateUser({password:a});if(error)throw error;$c('cloudNewPassword').value='';$c('cloudNewPassword2').value='';notice('Parol o‘rnatildi. Akkaunt huquqlari tekshirilmoqda…');await refreshAccount();}
-    catch(e){notice('Parol o‘rnatish xatosi: '+errorText(e),true)}
-  };
-  $c('cloudSignOut').onclick=async()=>{if(client){await client.auth.signOut();user=null;staff=null;await refreshAccount();}};
-  $c('cloudReload').onclick=async()=>{await refreshAccount();};
-  $c('cloudCreateLab').onclick=async()=>{
-    if(!isAdmin())return;
-    const name=$c('cloudLabName').value.trim();if(name.length<3)return notice('Laboratoriya nomi kamida 3 belgi bo‘lsin.',true);
-    const {error}=await client.from('tbg_laboratories').insert({name});
-    if(error)return notice('Laboratoriya saqlanmadi: '+error.message,true);
-    $c('cloudLabName').value='';await loadCloudData();notice('Laboratoriya saqlandi.');
-  };
-  $c('cloudStaffTable').onclick=async e=>{
-    const btn=e.target.closest('[data-save-staff]');if(!btn||!isAdmin())return;
-    const id=btn.dataset.saveStaff,row=btn.closest('[data-staff]');
-    const next={full_name:row.querySelector('[data-field="name"]').value.trim(),role:row.querySelector('[data-field="role"]').value,active:row.querySelector('[data-field="active"]').checked,laboratory_id:row.querySelector('[data-field="lab"]').value||null};
-    if(id===user.id && (!next.active||next.role!=='super_admin'))return notice('O‘zingizning bosh administrator huquqingizni bu oynadan o‘chira olmaysiz.',true);
-    if(!confirm('Xodimning serverdagi vakolatini yangilaysizmi?'))return;
-    btn.disabled=true;
-    try{const {error}=await client.from('tbg_staff').update(next).eq('id',id);if(error)throw error;await loadCloudData();notice('Xodim huquqlari yangilandi.');}
-    catch(err){notice('Vakolat saqlanmadi: '+errorText(err),true)}finally{btn.disabled=false}
-  };
-  $c('cloudNewPlant').onclick=async()=>{
-    if(!client||!isActive())return notice('Avval tasdiqlangan xodim akkaunti bilan kiring.',true);
-    const scientific_name=$c('cloudScientific').value.trim(),inv=$c('cloudInv').value.trim(),uz=$c('cloudUz').value.trim();
-    if(scientific_name.length<3)return notice('Ilmiy nomni kiriting.',true);
-    const record={scientific_name,uzbek_name:uz||null,inventory_code:inv||null,
-      laboratory_id:staff.laboratory_id||null,created_by:user.id,status:'draft'};
-    const {error}=await client.from('tbg_plants').insert(record);
-    if(error)return notice('Serverga yozilmadi: '+error.message,true);
-    $c('cloudScientific').value='';$c('cloudInv').value='';$c('cloudUz').value='';await loadCloudData();notice('Yangi qoralama Supabase markaziy bazasiga yozildi. Ommaga e’lon qilinmagan.');
-  };
-  $c('cloudPlantsList').onclick=async e=>{
-    const btn=e.target.closest('[data-publish]');if(!btn||!isAdmin())return;
-    const next=btn.dataset.current==='approved'?'published':'approved';
-    if(!confirm(next==='published'?'Serverdagi yozuvni nashr etilgan deb belgilaysizmi? Hozir ommaviy 2.8 katalogga avtomatik chiqmaydi.':'Ilmiy yozuvni tasdiqlaysizmi?'))return;
-    btn.disabled=true;
-    const {error}=await client.from('tbg_plants').update({status:next}).eq('id',btn.dataset.publish);
-    if(error)notice('Status yangilanmadi: '+error.message,true);
-    else{await loadCloudData();notice(next==='published'?'Yozuv serverda published holatiga o‘tdi. Ommaviy katalog bilan avtomatik sinxronlash hali yo‘q.':'Yozuv tasdiqlandi.');}
-    btn.disabled=false;
-  };
-  const config=readConfig();
-  $c('cloudProjectUrl').value=config.url||'https://kiravyopkjjtxqkioyes.supabase.co';
-  $c('cloudPublicKey').value=config.key||'';
-  if(config.key&&config.url)connect();
-  else notice('Supabase loyiha URL va ommaviy publishable key ni kiriting. Maxfiy secret/service_role kalitlarini kiritmang.');
-})();
-
-</script>
+<script src="./staff-31.js"></script>
 </body></html>

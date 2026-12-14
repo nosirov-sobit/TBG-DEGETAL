@@ -1,7 +1,7 @@
 /* TBG DIGITAL PWA: Local shell + optional external Leaflet assets. OSM map tiles are not promised offline. */
-const CACHE_VERSION = 'tbg-digital-pwa-v3-0-beta-garden-20261203-swans1';
-const RUNTIME_CACHE = 'tbg-digital-pwa-runtime-v3-0-beta-garden-20261203-swans1';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png?v=2', './icon-512.png?v=2', './shop-catalog.json', './garden.css', './garden-logo.png?v=2', './garden-swans.gif', './garden-still.webp'];
+const CACHE_VERSION = 'tbg-digital-pwa-v3-1-staff-1';
+const RUNTIME_CACHE = 'tbg-digital-pwa-runtime-v3-1-staff-1';
+const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png?v=31', './icon-512.png?v=31', './shop-catalog.json', './garden.css', './garden-logo.png?v=2', './garden-swans.gif', './garden-still.webp', './staff-31.css', './staff-31.js'];
 const LEAFLET = [
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'
@@ -41,7 +41,7 @@ self.addEventListener('fetch', event => {
     })());
     return;
   }
-  if (url.origin === self.location.origin && url.pathname.endsWith('/shop-catalog.json')) {
+  if (url.origin === self.location.origin && (url.pathname.endsWith('/shop-catalog.json') || url.pathname.endsWith('/manifest.webmanifest'))) {
     event.respondWith((async () => {
       try { const response = await fetch(request, {cache: 'no-store'}); if (response.ok) { const cache=await caches.open(CACHE_VERSION); await cache.put(request,response.clone()); } return response; }
       catch { return (await caches.match(request)) || Response.error(); }

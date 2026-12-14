@@ -1,0 +1,79 @@
+/* Employee workspace. The visitor map and the local editor keep their own layout. */
+@media screen {
+  .modeBtns {flex-wrap:wrap}
+  .modeBtns #cloudOpen {background:#145b40;color:white;border-color:#145b40}
+  .modeBtns #editorMode:not(.chosen) {background:#f2f5ef;color:#486155;border-color:#d4e1d5}
+  .wrap:has(#view-cloud.active) .panel {max-height:none;overflow:visible}
+  #view-cloud {max-width:1230px;margin:0 auto;padding:8px 10px;color:#163f31}
+  #view-cloud h2 {font:600 clamp(25px,3vw,34px)/1.2 Georgia,serif;margin:6px 0 0}
+  #view-cloud h3 {font:600 21px/1.2 Georgia,serif;margin:2px 0 9px;color:#103f32}
+  #view-cloud .cloudHeading,#view-cloud .cloudToolbar,#cloudPages {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  #view-cloud .cloudHeading>* {min-width:0;overflow-wrap:anywhere}
+  #view-cloud .eyebrow {font-size:12px;letter-spacing:.065em;color:#476b58}
+  #view-cloud .cloudFinePrint {font-size:13px;color:#466458;line-height:1.55;margin:8px 0}
+  #view-cloud .cloudBox {min-width:0;background:white;border:1px solid #d7e6da;border-radius:10px;padding:18px}
+  #view-cloud .cloudGrid {align-items:start;min-width:0;gap:15px}
+  #cloudAccess {grid-template-columns:minmax(250px,0.85fr) minmax(0,1.15fr)}
+  #cloudAccess.connected {grid-template-columns:minmax(0,1fr);gap:0}
+  #cloudAccess.connected #cloudSettings {order:1;padding:8px 0;margin:0 0 12px;border:none}
+  #cloudAccess.connected #cloudSettings summary {font-size:13px;color:#426655;font-weight:500}
+  #cloudAccess.connected #cloudLoginBox {grid-row:1;margin:16px auto;width:min(100%,500px)}
+  #view-cloud summary {cursor:pointer;color:#19563e;font-size:16px;font-weight:650}
+  #view-cloud summary:focus-visible {outline-offset:2px}
+  #cloudAccountBox {background:#f3f7f1!important}
+  #cloudWho {display:block;font:600 18px/1.4 system-ui,sans-serif}
+  #cloudRoleStatus {display:block;margin-top:3px;font-size:14px;color:#165b41}
+  #view-cloud small {line-height:1.45;font-size:12px;color:#52695e}
+  #cloudPasswordArea {margin-top:10px}
+  #cloudPasswordArea summary {font-size:14px}
+  #cloudMessage {padding:10px 13px;border:0;border-left:3px solid #3c8865;border-radius:3px;line-height:1.5}
+  #cloudMessage.cloudError {border-left-color:#bd5326}
+  #view-cloud .cloudToolbar {justify-content:flex-start;gap:4px;border-bottom:1px solid #c9dbce;margin:4px 0 10px}
+  #view-cloud .cloudToolbar button {background:none;border-radius:0;color:#466456;padding:11px 15px;border-bottom:3px solid transparent;margin:0}
+  #view-cloud .cloudToolbar button[aria-pressed=true] {color:#115536;border-color:#176740}
+  #view-cloud .cloudToolbar button:hover {background:#edf5ee}
+  #view-cloud .cloudWorkspace {display:grid;grid-template-columns:minmax(260px,0.8fr) minmax(0,1.6fr);align-items:start;gap:18px}
+  #cloudEditor {background:#f8faf6!important}
+  #cloudFields {padding:0;margin:0;border:0;min-width:0}
+  #view-cloud input:disabled,#view-cloud input[readonly],#view-cloud select:disabled {color:#476153;background:#f1f4f0}
+  #view-cloud input:focus,#view-cloud select:focus {outline:2px solid #357456;outline-offset:1px}
+  #view-cloud button:disabled {cursor:default}
+  #view-cloud label {font-size:13px;font-weight:600;line-height:1.45}
+  #view-cloud input,#view-cloud select {display:block;font-weight:400;font-size:14px;margin:4px 0 0;min-width:0}
+  #view-cloud select {text-overflow:ellipsis}
+  #view-cloud .cloudFilters {display:grid;grid-template-columns:1.2fr 1fr;gap:12px}
+  #view-cloud .cloudFilters label {min-width:0}
+  #view-cloud .cloudPlantRow {padding:15px 0;display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap;border-top:1px solid #d7e6da;border-bottom:0}
+  #view-cloud .cloudInfo {flex:1 1 185px;overflow-wrap:anywhere;line-height:1.5}
+  #view-cloud .cloudInfo strong {font:italic 600 18px/1.25 Georgia,serif}
+  #view-cloud .cloudCommands {display:flex;align-items:center;flex-wrap:wrap;gap:7px;max-width:100%}
+  #view-cloud .cloudCommands button,#cloudPages button {font-size:13px;margin:0;padding:9px 11px}
+  #view-cloud .cloudState {display:inline-block;color:#4c615d;background:#ebefeb;border-radius:5px;font-size:12px;padding:5px 8px;font-weight:600}
+  #view-cloud .cloudState[data-status=submitted] {color:#77500a;background:#fff2cd}
+  #view-cloud .cloudState[data-status=approved],#view-cloud .cloudState[data-status=published] {color:#105738;background:#daf0e0}
+  #view-cloud .cloudStaffRow {grid-template-columns:minmax(130px,1fr) minmax(120px,1fr) minmax(136px,1.1fr) minmax(145px,1.2fr) auto auto;gap:12px;padding:12px 0;align-items:center;overflow-wrap:anywhere}
+  #view-cloud .cloudStaffRow label {min-width:0;margin:0}
+  #view-cloud .cloudStaffRow input[type=checkbox] {width:19px;height:19px;min-height:0;flex:none;margin:0}
+  #view-cloud .cloudActive {display:flex;align-items:center;gap:7px;cursor:pointer}
+  #cloudStaffTable details summary {font-size:12px;margin-top:6px}
+  #cloudStaffTable small {overflow-wrap:anywhere}
+  #cloudPlantBox [aria-busy=true] {opacity:.74}
+  @media(max-width:1040px){
+    #view-cloud .cloudStaffRow {grid-template-columns:repeat(2,minmax(0,1fr))}
+    #view-cloud .cloudWorkspace {grid-template-columns:minmax(0,1fr)}
+    #view-cloud .cloudGrid,#cloudAccess {grid-template-columns:minmax(0,1fr);gap:0}
+  }
+  @media(max-width:650px){
+    #view-cloud {padding:4px 0}
+    #view-cloud .cloudBox {padding:12px}
+    #view-cloud .cloudToolbar button {padding:10px 4px;font-size:12px}
+    #view-cloud .cloudFilters,#view-cloud .cloudStaffRow {grid-template-columns:minmax(0,1fr);gap:5px}
+    #view-cloud .cloudStaffRow {gap:10px;padding:17px 0}
+    #view-cloud .cloudWorkspace {gap:0}
+    #view-cloud input,#view-cloud select {font-size:16px}
+    #view-cloud .cloudCommands {flex-basis:100%}
+    #view-cloud .cloudHeading {gap:6px}
+    #view-cloud button {font-size:13px;min-height:40px}
+    .modeBtns .modeBtn {flex:1 1 auto;min-width:0}
+  }
+}
