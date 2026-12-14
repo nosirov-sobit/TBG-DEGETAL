@@ -1,0 +1,77 @@
+/* Site-wide navigation and the self-contained walking view */
+@media screen {
+  body>header {padding-block:12px}
+  .brand,.modeRow,.modeBtns,.walkStart {column-gap:0}
+  .brand>img {margin-right:14px}
+  #siteLanguages {margin-left:12px}
+  .modeBtns button+button {margin-left:5px}
+  .modeRow {display:flex;align-items:center;justify-content:flex-end;margin:0 0 7px}
+  .modeRow .modeLabel {margin:0}
+  #siteLanguages {display:inline-flex;align-items:center;gap:2px;background:#eef3ed;padding:3px;border-radius:9px}
+  #siteLanguages button {font-size:12px;font-weight:650;padding:6px 10px;border-radius:6px;color:#2c5648;background:none}
+  #siteLanguages button:hover {background:#dae9de}
+  #siteLanguages button[aria-pressed=true] {background:#145b40;color:white}
+  .walkStart {display:inline-flex;align-items:center;min-height:42px;margin:18px 0 0;background:#f4d78e;color:#12382a;font-size:14px;padding:11px 17px;border-radius:8px}
+  .walkStart:after {margin-left:10px;content:'→';line-height:1;font-family:Arial,sans-serif;font-size:19px}
+  .walkStart:hover {background:#ffebaf}
+  .walkBack {margin:0 0 16px}
+  .wrap>.panel {min-width:0}
+  .wrap.walk-layout {display:block;padding-block:14px}
+  .walk-layout .mapbox {display:none}
+  .walk-layout>.panel {width:100%;padding:0;overflow:visible;max-height:none}
+  #walkMount {min-height:320px}
+  #map.mapUnavailable {display:grid;place-content:center;padding:2rem;line-height:1.5;color:#335b4c;background:#eef4ee}
+  .row>* {min-width:0}
+  .stat {min-width:0;overflow-wrap:anywhere}
+  .view button {overflow-wrap:anywhere}
+  #tabs button {flex:0 0 auto}
+  .gardenHome .garden-cover {display:block;padding:clamp(24px,3vw,45px) var(--gutter);color:white;background:linear-gradient(90deg,#072f26 24%,#0a342be8 33%,#0e382cba 45%,transparent 58%),var(--lake) right 84% / 76% auto no-repeat,#103d30}
+}
+@media screen and (min-width:801px) {
+ .gardenHome .panel {max-height:max(480px,65vh)}
+ .gardenHome #map {height:max(480px,65vh)}
+}
+@media screen and (max-width:960px) {
+  .modeBtns .modeBtn {padding-inline:9px}
+  #tabs button {padding-inline:9px}
+}
+@media screen and (max-width:800px) {
+  body>header {flex-direction:column;align-items:stretch}
+  .gardenHome .garden-cover {background:#103d30;padding-bottom:0}
+  .gardenHome #map {height:36vh;min-height:240px}
+  .modeBox {min-width:0;width:100%}
+  .brand>img {margin-right:10px}
+  #siteLanguages {margin-left:5px}
+  .modeRow {justify-content:space-between;text-align:left}
+  .modeBtns {display:flex;flex-wrap:nowrap;justify-content:stretch;gap:0}
+  .modeBtns .modeBtn {flex:1 1 auto;min-width:min-content;white-space:normal;font-size:12px;line-height:1.24;padding:7px 5px;min-height:38px}
+  #siteLanguages button {padding:8px 10px}
+  #tabs {position:static;padding:4px 8px;justify-content:center}
+  #tabs button {padding:9px 7px}
+  .wrap.walk-layout {padding:8px}
+  .walk-layout>.panel {order:0}
+  .walkStart {margin-top:12px}
+  .actions button {flex:1 1 110px}
+  .view {min-width:0;overflow-wrap:anywhere}
+}
+@media screen and (max-width:420px) {
+  .modeBtns .modeBtn {font-size:11.5px}
+  #tabs button {font-size:11.75px}
+  #siteLanguages button {min-width:36px}
+  .row {grid-template-columns:1fr}
+}
+@media screen and (max-width:360px) {
+  .modeBtns .modeBtn {padding-inline:3px;font-size:11px}
+  .modeBtns button+button {margin-left:3px}
+  .brand h1 {font-size:20px}
+}
+@media print { #siteLanguages,.walkStart,#walkMount {display:none!important} }
+#tourPreview[hidden],#emptyLocal[hidden],#localSummary[hidden]{display:none!important}
+#tourPreview p {margin:0 0 14px;color:#466255;font-size:14px}
+.tourOptions button {display:grid;grid-template-columns:58px 1fr 16px;align-items:center;column-gap:10px;width:100%;margin-bottom:8px;padding:8px 12px;text-align:left;background:#f7faf4;border:1px solid #d8e5d7;color:#153e32}
+.tourOptions button:hover {border-color:#2b7852;background:#eff6eb}
+.tourOptions button:after {content:'→';font-size:19px;color:#14634c}
+.tourOptions button>span:first-child {height:56px;width:56px}
+.tourOptions b,.tourOptions em {display:block}
+.tourOptions b {font-size:15px}
+.tourOptions em {font:italic 14px Georgia,serif;color:#466356;margin-top:4px}
