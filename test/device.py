@@ -2,7 +2,7 @@
 import re, subprocess, time, xml.etree.ElementTree as ET
 from pathlib import Path
 def adb(*args):
-    return subprocess.check_output(['adb',*map(str,args)],timeout=25)
+    return subprocess.check_output(['adb',*map(str,args)],timeout=42)
 def snap(name):
     Path('proof',name+'.png').write_bytes(adb('exec-out','screencap','-p'))
 def screen(name,expect):

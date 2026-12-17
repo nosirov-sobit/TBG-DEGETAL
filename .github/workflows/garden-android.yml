@@ -2,10 +2,11 @@ name: Garden Android preview
 on:
   push:
     branches: [play/visitor-android-1]
-    paths: ['android/**', '.github/workflows/garden-android.yml', 'privacy.html', 'walk*.js', 'garden-objects.js', 'pedestrian.js', 'trail-*.js', 'shop-catalog.json']
+    paths: ['android/**', 'test/device.py', '.github/workflows/garden-check.yml', '.github/workflows/garden-android.yml', 'privacy.html', 'walk*.js', 'garden-objects.js', 'pedestrian.js', 'trail-*.js', 'shop-catalog.json']
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -51,3 +52,7 @@ jobs:
           path: out/
           if-no-files-found: error
           retention-days: 14
+
+  validation:
+    needs: android
+    uses: ./.github/workflows/garden-check.yml

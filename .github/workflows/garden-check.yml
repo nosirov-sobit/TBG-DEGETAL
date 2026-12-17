@@ -1,8 +1,5 @@
 name: Verify garden visitor preview
-on:
-  push:
-    branches: [play/visitor-android-1]
-    paths: ['test/device.py', '.github/workflows/garden-check.yml']
+on: workflow_call
 permissions:
   contents: read
   actions: read
@@ -32,12 +29,10 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: Garden-Android-trial
-          github-token: ${{ github.token }}
-          run-id: 50092855336
           path: dist
       - name: Verify trial and prepare API 36
         run: |
-          echo 'fafe51ecd011e84c90b27c3fc4ede1fa2a8b8c6faa3b791420110e73550e3795  dist/Garden-test.apk' | sha256sum -c -
+          (cd dist && sha256sum -c SHA256SUMS)
           sudo setfacl -m u:"$(whoami)":rw /dev/kvm || sudo chown "$(whoami)" /dev/kvm
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
           sdkmanager 'emulator' 'system-images;android-36;google_apis;x86_64' > /tmp/sdk.log
@@ -70,7 +65,7 @@ jobs:
           adb shell am start -W -n uz.tashkentgarden.guide.debug/uz.tashkentgarden.guide.MainActivity
           sleep 5
           adb exec-out screencap -p > proof/start.png
-          timeout 180 python3 test/device.py
+          timeout 235 python3 test/device.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

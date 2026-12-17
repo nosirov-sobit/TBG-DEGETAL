@@ -10,7 +10,15 @@ dest.mkdir(parents=True,exist_ok=True)
 for path in (android/'app/src/main/assets').iterdir():
     if path.is_file(): shutil.copyfile(path,dest/path.name)
 for name in ['walk-flora.js','garden-objects.js','trail-buildings.js','trail-scene.js','pedestrian.js','walk-32.js','icon-192.png','privacy.html']:
-    shutil.copyfile(repo/name,dest/name)
+    if name in ('walk-32.js','walk-flora.js','trail-scene.js'):
+        # A map is composited from hundreds of tiny canvases, CPU-baked
+        # sprites and shadows. Keep these 2D buffers on the CPU to avoid
+        # hundreds of GPU readbacks and texture uploads on Android WebView.
+        src=(repo/name).read_text()
+        assert "getContext('2d')" in src
+        (dest/name).write_text(src.replace("getContext('2d')","getContext('2d',{willReadFrequently:true})"))
+    else:
+        shutil.copyfile(repo/name,dest/name)
 voice=(repo/'walk-voice.js').read_text()
 assert '||voices[0]||null' in voice
 (dest/'walk-voice.js').write_text(voice.replace('||voices[0]||null','||null').replace('local or network voice','local voice'))
