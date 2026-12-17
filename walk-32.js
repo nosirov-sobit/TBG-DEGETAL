@@ -3,8 +3,8 @@ function ll([x,y]){
  return [69.313729+(x-482)*360/16777216, Math.atan(Math.sinh(Math.asinh(Math.tan(41.343621*Math.PI/180))-(y-428)*2*Math.PI/16777216))*180/Math.PI];
 }
 const sampleData=[
- {name:'Oddiy eman',latin:'Quercus robur L.',key:'oak',loc:[482,428]},
- {name:'Ikki bo‘lakli ginkgo',latin:'Ginkgo biloba L.',key:'maple',loc:[742,298]},
+ {name:'Oddiy eman',latin:'Quercus robur L.',key:'oak',loc:[485,426]},
+ {name:'Ikki bo‘lakli ginkgo',latin:'Ginkgo biloba L.',key:'maple',loc:[742.7,294]},
  {name:'Qora qarag‘ay',latin:'Pinus nigra J.F.Arnold',key:'pine',loc:[590,497]}
 ];
 /* Tashkent Botanical Garden | 3.2 | walk demonstration and field recorder.
@@ -13,7 +13,7 @@ const sampleData=[
 window.createGardenWalk = function(host,initialLanguage,openRegistry,onMap) {
  'use strict';
  const root=host.attachShadow({mode:'open'});
- let GardenField;
+ let GardenField,foot=null,voice=null,waterTimer=0;
  root.innerHTML="<style>*{box-sizing:border-box}\n:host{--green:#104c39;--ink:#123e33;--border:#d7e2d9;--muted:#506d62;--soft:#f3f7f1;--white:#fff}\n:host{margin:0;font:15px/1.46 'Segoe UI',Arial,sans-serif;color:var(--ink);background:#fff}\nbutton,input,select{font:inherit;color:inherit}button,select,summary{cursor:pointer}\nbutton{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;background:transparent;border:0;border-radius:10px;transition:background .16s}\nsvg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}\nbutton:hover,summary:hover{background:#ecf3eb}button:focus-visible,canvas:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #278bce;outline-offset:-3px}button:disabled{opacity:.48;cursor:default}\n[hidden]{display:none!important}\nheader,nav,.brand,main,.floating,.metrics,.metrics div,.turn,.player,.twins,.readouts,.plant{display:flex;align-items:center}\nheader{padding:0 2.1vw;height:84px;justify-content:space-between;border-bottom:1px solid var(--border);background:#fff}\n.brand{gap:0}.brand img{margin-right:12px}.brand img{width:45px;height:54px;object-fit:contain}\n.title{font:600 26px/1.05 Georgia,serif;letter-spacing:-.7px}.sub{font-size:12px;letter-spacing:.05em;color:#44645a;margin-top:4px}\nnav{padding:4px;background:#edf3ed;border-radius:13px}\nnav button{padding:10px 18px}nav button[aria-pressed=true],.primary,.views button[aria-pressed=true]{background:var(--green);color:white}\nnav button span{margin-left:4px}nav button{gap:0}nav button svg{margin-right:6px}\nmain{align-items:stretch;height:calc(100vh - 84px);height:calc(100dvh - 84px);min-height:540px}\naside{order:-1;width:clamp(340px,29.5%,426px);padding:26px clamp(20px,2.1vw,36px);overflow:auto;scrollbar-width:thin;border-right:1px solid var(--border)}\nh1{font:600 clamp(28px,2.6vw,38px)/1.16 Georgia,serif;letter-spacing:-.9px;margin:6px 0 10px}\n.eyebrow{display:flex;align-items:center;gap:10px;font-weight:bold;font-size:11px;letter-spacing:2px;color:#37755c}\n.eyebrow:before{content:'';width:24px;height:2px;background:#c7994a}\n.notice{font-size:13px;margin:0 0 20px;color:#5e695d;line-height:1.45}\nlabel,.lbl{display:block;font-size:14px;font-weight:650;line-height:1.3}\nselect,input[type=text]{padding:11px 12px;border:1px solid #bccfc3;font-size:15px;border-radius:9px;margin:7px 0 17px;width:100%;background:white}\n#plants{margin:10px 0 0;display:grid;gap:7px}\nbutton.plant{width:100%;position:relative;text-align:left;justify-content:flex-start;gap:0;min-height:67px;border:1px solid var(--border);padding:5px 9px;border-radius:11px}\n.plant[aria-pressed=true]{background:#f0f7ee;border-color:#347b52;box-shadow:inset 0 0 0 .5px #347b52}\n.plant span.leaf{margin-right:9px;width:56px;height:56px;flex:none}\n.leaf svg{width:100%;height:100%;stroke:none;fill:initial}\n.plant strong{font-size:15px;display:block}\n.plant em{font:italic 14px Georgia,serif;color:var(--muted)}\n.plant:after{content:'';margin-left:auto;width:14px;height:14px;flex:none;background:white;border-radius:50%;border:1.5px solid #b5c7b7}\n.plant[aria-pressed=true]:after{box-shadow:inset 0 0 0 3px white;background:var(--green);border-color:var(--green)}\n.metrics{gap:0;margin:17px 2px 14px}.metrics div{gap:0;font-size:18px}.metrics div+div{border-left:1px solid var(--border);padding-left:16px;margin-left:16px}\n.metrics svg{margin-right:5px;color:#438366}\n.primary,.secondary,#reset,.twins button{padding:13px 8px;line-height:1.3;width:100%;min-height:46px}\n.primary{font-size:15px}.primary:hover{background:#156447}\n.player,.twins{gap:9px}\n#reset{border:1px solid var(--border);width:48px;flex:none;font-size:24px;padding:0}\n#progress{display:block;width:100%;accent-color:#216046;margin:9px 0 10px;cursor:pointer;height:19px}\n.turn{gap:13px;border-top:1px solid var(--border);padding:13px 0 0;font-size:15px}\n#arrow{font:normal 29px/1 Arial,sans-serif;min-width:38px;text-align:center;color:#186143}\n#desc,#last,details p,.message{font-size:13px;color:var(--muted)}\n#last{margin:12px 0 0}\ndetails{margin:14px 0 8px;padding:12px 0;border-top:1px solid var(--border)}\nsummary{font-size:13px;font-weight:bold;color:var(--green)}\n#visual{position:relative;isolation:isolate;flex:1;overflow:hidden;min-width:0;background:#e8efe4}\n#map{display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab}\n#map:active{cursor:grabbing}\n.floating,.flag{position:absolute;gap:3px;padding:5px;background:#fffffff7;border-radius:13px;box-shadow:0 3px 15px #163f3014,0 1px 2px #133f3014;border:1px solid #ffffff70}\n.floating button{min-height:38px;min-width:39px;line-height:1;border-radius:9px;gap:6px}\n.views{right:22px;top:22px}.views button{padding:8px 14px}.views svg{width:18px}\n.flag{left:22px;top:22px;font-size:13px;font-weight:600;padding:11px 15px;display:flex;align-items:center;gap:9px;color:#634b26;background:#fffbef;border:1px solid #efe5cb}\n.flag:before{content:'';height:8px;width:8px;border-radius:50%;background:#c18736}\n.tools{flex-direction:column;right:22px;top:50%;transform:translateY(-45%)}\n.tools button,#rot button{font-size:24px;font-weight:400}\n#needle{width:31px;height:31px}\n#rot{top:82px;right:22px}\n.seasons{bottom:28px;left:50%;transform:translateX(-50%);padding:5px 6px}\n.seasons button{font-size:14px;padding:0 14px}\n.seasons button i{display:block;border-radius:50% 5% 50% 5%;height:10px;width:10px;transform:rotate(-14deg);background:#8dbd47}\n.seasons button:nth-child(2) i{background:#208054}.seasons button:nth-child(3) i{background:#de813d}.seasons button:nth-child(4) i{background:#8ab8d6}\n.seasons button[aria-pressed=true]{background:#e7f1e6;box-shadow:inset 0 0 0 1px #bcd4bf}\n.attrib,#scaleBox{position:absolute;bottom:5px;font-size:11px;color:#3b5b54;background:#ffffffb5;padding:1px 5px}\n.attrib{right:5px}.attrib a{color:inherit;text-decoration:none}#scaleBox{left:9px;display:flex;align-items:center;text-align:center}\n#scale{display:inline-block;border:solid #365d53;border-width:0 1px 2px;line-height:15px}\n.secondary,.twins button{background:var(--soft);border:1px solid var(--border);margin:9px 0 0}\n#watch[aria-pressed=true],#trackBtn[aria-pressed=true]{background:#943f31}\n.message{padding:13px;border-radius:8px;background:#f1f6f0;overflow-wrap:anywhere}\n.readouts{justify-content:space-between;font-size:12px;margin:18px 0;color:var(--muted)}\n.readouts b{display:block;color:var(--ink);font-size:18px}\n@media(min-width:761px) and (max-height:845px){\n header{height:70px}main{height:calc(100vh - 70px)}.brand img{height:46px}\n aside{padding-top:16px}h1{font-size:30px;margin:2px 0 6px}.notice{margin-bottom:10px}select{padding:8px;margin-bottom:12px}\n .plant span.leaf{width:45px;height:45px}button.plant{min-height:54px}#plants{gap:5px;margin-top:7px}\n .metrics{margin:12px 0}.turn{padding-top:8px}#progress{margin:5px 0}\n}\n@media(max-width:950px){\n .seasons button{padding:0 9px}.title{font-size:22px}\n}\n@media(max-width:760px){\n header{height:63px;padding:0 12px;gap:6px}.brand{gap:0}.brand img{margin-right:6px}.brand img{width:29px;height:38px}.title{font-size:clamp(13px,3.8vw,20px);letter-spacing:-.4px}.sub{font-size:10px;margin-top:2px}\n nav button{padding:9px 10px;font-size:12px;gap:0}nav button svg{width:16px;height:16px}nav button span{display:none}\n main{display:block;height:auto;min-height:0}\n #visual{height:48vh;height:48svh;min-height:330px;max-height:520px;border-bottom:1px solid var(--border)}\n aside{width:100%;overflow:visible;padding:17px 16px 25px;border:none}.eyebrow{display:none}h1{font-size:26px;margin:0 0 5px}.notice{font-size:12px;margin-bottom:13px;max-width:500px}\n .views{right:10px;top:10px}.flag{top:10px;left:10px;padding:8px 10px;font-size:11px}\n .floating{padding:3px;gap:2px;border-radius:10px}.floating button{min-height:33px;min-width:31px;font-size:12px}.views button{padding:6px 9px}.views svg{width:15px}\n .tools{right:9px;top:51%}.tools button,#rot button{font-size:21px}#rot{top:56px;right:10px}\n .seasons{bottom:23px}.seasons button{padding:0 9px}.attrib,#scaleBox{font-size:10px;bottom:2px}\n .selectRow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 12px}\n .selectRow select{width:54%;margin:0;padding:9px;font-size:14px}\n #plants{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:7px}button.plant{flex-direction:column;justify-content:flex-start;text-align:center;gap:2px;padding:4px 3px 6px}\n .plant span.leaf{margin-right:0;width:43px;height:43px}.plant strong{font-size:12px;line-height:1.2}.plant em{display:none}.plant:after{position:absolute;right:6px;top:6px;width:10px;height:10px}.plant[aria-pressed=true]:after{box-shadow:inset 0 0 0 2px white}\n .metrics{margin:12px 0}.metrics div{font-size:17px}.turn{padding-top:9px}\n}\n@media(max-width:369px){nav button svg{display:none}.seasons button{padding:0 6px}.brand img{width:26px}.views svg{display:none}nav button{padding:9px 8px}}\n@media(prefers-reduced-motion:reduce){*{transition:none!important}}\n\n\n#arrow svg{width:28px;height:28px;stroke-width:2.3}\n#arrow{display:flex;align-items:center;justify-content:center}\n#detail{margin-top:10px;padding:6px 9px;background:#eef5ee;color:var(--green);font-size:13px}\n#detail:hover{background:#dfeddd}#detail svg{width:16px;height:16px}\n#liveTurn{display:none;bottom:22px;left:50%;transform:translateX(-50%);color:white;background:#124d3e;min-height:40px;padding:7px 14px;white-space:nowrap;font-size:13px}\n#liveTurn svg{width:16px;height:16px}\n#map.pick{cursor:crosshair}\n.flag,.eyebrow,.views button,.seasons button,.primary,#detail,#liveTurn,.player,.twins,.secondary{gap:0}\n.flag:before,.eyebrow:before,.views svg,.seasons i,.primary svg,#detail svg,#liveTurn svg,.secondary svg{margin-right:6px}\n#reset,.twins button+button{margin-left:8px}\n#progress{appearance:none;-webkit-appearance:none;border:0;background:linear-gradient(to right,#2b7656 0%,#2b7656 var(--played,0%),#d8e5db var(--played,0%),#d8e5db 100%) center/100% 5px no-repeat}\n#progress::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:17px;height:17px;border:2px solid #fff;box-shadow:0 0 0 1px #29704f;border-radius:50%;background:#29704f}\n#progress::-moz-range-thumb{width:14px;height:14px;border:2px solid #fff;box-shadow:0 0 0 1px #29704f;border-radius:50%;background:#29704f}\n@media(max-width:760px){#liveTurn:not([hidden]){display:flex}#liveTurn:not([hidden]) ~ .attrib{display:block}#visual.running .seasons{display:none}.seasons button{padding:0 7px}nav button svg{margin-right:3px}.metrics div+div{margin-left:12px;padding-left:12px}.metrics svg{margin-right:3px}.views svg{margin-right:4px}}\n@media(max-width:369px){.seasons button{padding:0 5px}.seasons i{margin-right:3px}#liveTurn{font-size:12px}.flag{max-width:58%}}\n\nheader{gap:0}\nnav{margin-left:auto}\nnav b{font-weight:600}\n.shortGPS{display:none}\n#languages{display:flex;padding:3px;border:1px solid #c8d9cf;background:#fff;border-radius:13px;margin-left:18px}\n#languages button{min-height:36px;padding:0 13px;font-size:13px;line-height:1}\n#languages [aria-pressed=\"true\"]{background:#154d3b;color:white}\n#languages button+button{margin-left:2px}\n.eyebrow{text-transform:uppercase}\n.views span{margin-right:4px}\n.views button{white-space:nowrap}\n#key{bottom:26px;left:50%;transform:translateX(-50%);padding:12px 16px;font-size:13px;line-height:1.4}\n#key div{display:flex;align-items:center;white-space:nowrap}\n#key div+div{margin-left:14px}\n#key i{display:inline-block;width:20px;height:4px;background:#1160c5;border-radius:4px;margin-right:6px;flex:none}\n#key div:nth-child(2) i{background:#087453}\n#key div:last-child i{background:#fffdf5;height:6px;border:1px solid #a1a588}\n#key.fieldKey div:first-child i,#key.closeKey div:not(:last-child) i{height:10px;width:10px;border-radius:50%}\n#key.fieldKey div:nth-child(2) i{background:#6439ab}\n#key.closeKey div:nth-child(2) i{background:#104c39}\n.plant strong{line-height:1.23}.plant em{font-size:13.5px}\n.plant span+span{padding:0 5px 0 0}\n.flag{max-width:calc(100% - 328px)}\n:host([lang=ru]) h1{font-size:clamp(24px,2.08vw,32px);letter-spacing:-.6px}\n@media(min-width:761px) and (max-width:1130px){\n .flag{left:12px;top:15px;padding:9px 10px;max-width:calc(100% - 246px);font-size:12px}\n .views{top:12px;right:12px}.views button{padding:7px;font-size:12px}\n #rot{right:12px;top:74px}.tools{right:12px}.views svg{display:none}\n .title{font-size:20px}nav button{padding:9px 11px}\n .plant strong{font-size:14px}.plant span.leaf{width:45px;height:45px}\n #languages{margin-left:10px}#languages button{padding:0 8px}\n #key{font-size:12px;padding:10px}#key div+div{margin-left:8px}\n}\n@media(max-width:880px){\n nav button svg{display:none}header{padding-left:12px;padding-right:12px}\n}\n@media(max-width:760px){\n header{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:55px 43px;height:101px;position:relative;z-index:2;padding:0 11px 3px}\n .title{font-size:clamp(13px,3.65vw,20px);line-height:1.04;letter-spacing:-.35px}\n .sub{font-size:10px;line-height:1.05;letter-spacing:0}\n #languages{grid-column:2;grid-row:1;margin-left:4px;padding:2px;border-radius:10px}\n #languages button{min-height:30px;padding:0 8px;font-size:12px;border-radius:7px}\n nav{grid-column:1/3;grid-row:2;margin:0;padding:2px;border-radius:10px}\n nav button{width:50%;padding:8px 3px;min-height:34px;border-radius:8px}\n nav button svg{display:block;margin-right:4px}\n .views svg{display:none}.views{right:7px;top:8px}.views button{padding:5px 7px;font-size:11.5px}\n .flag{top:9px;left:7px;font-size:10.5px;max-width:calc(100% - 207px);line-height:1.14;padding:8px 7px;}\n .flag:before{flex:none;width:6px;height:6px;margin-right:4px}\n .selectRow{gap:5px}.selectRow label{font-size:13px}.selectRow select{width:55%;font-size:13px;padding:9px 6px}\n #key{bottom:24px;font-size:11px;padding:9px 10px}#key div+div{margin-left:8px}#key i{width:13px;margin-right:4px}\n #visual.running #key{display:none}\n .plant span+span{padding:0}button.plant{overflow-wrap:anywhere}\n #visual{height:45vh;height:45svh;min-height:340px}\n .readouts{font-size:11.5px}\n .readouts div{max-width:35%}\n #liveTurn{max-width:97%;white-space:normal}\n}\n@media(max-width:370px){\n .views button{font-size:10.5px;padding:5px 6px}.flag{max-width:calc(100% - 182px)}\n #key{font-size:10px;padding:10px 6px}#key i{width:11px;margin-right:3px}#key div+div{margin-left:6px}\n .selectRow select{width:57%;font-size:12px}.plant strong{font-size:11.5px}.plant:after{right:4px}\n #languages button{padding:0 6px}.seasons button{font-size:11px}\n}\n\n\n.views .viewLabel{margin-right:0}\n#activeScientific{display:none}\n@media(max-width:760px){\n #activeScientific{display:block;font:italic 14px Georgia,serif;color:#45695d;line-height:1.3;margin-top:6px;text-align:center}\n .metrics{margin:7px 0}aside{padding-top:13px} .notice{margin-bottom:9px}\n}\n@media(max-width:380px){.brand .sub{letter-spacing:-.3px}}\n\n:host{display:block;overflow-wrap:normal;min-width:0;max-width:100%;border-radius:14px;overflow:hidden}\nheader{display:flex;padding:8px 15px;height:auto;justify-content:center;background:#fbfdf9}\n#seasons{width:max-content;max-width:calc(100% - 10px)}\n#seasons button{white-space:nowrap;flex-shrink:0}\n#seasons i{flex:none}\n@media(max-width:340px){#seasons button{padding:0 5px;font-size:11px}#seasons i{display:none}#key div+div{margin-left:5px}#key i{width:9px;margin-right:2px}}\nheader nav{margin:0}header nav b{display:block}\nmain{height:max(560px,calc(100vh - 255px));height:max(560px,calc(100dvh - 255px))}\n@media (max-width:760px){main{height:auto}header{padding:5px}header nav{width:100%}header nav button{line-height:1.18;font-size:12px;min-height:39px;padding:4px 6px}header nav button:nth-child(1){flex:0.8}header nav button:nth-child(2){flex:1}header nav button:nth-child(3){flex:1.3}}\n@media (max-width:400px){header nav button svg{display:none}header nav button{font-size:11.5px;padding-inline:3px}}\n/* Keep the visitor route and map controls together, including on phones. */\n:host{--focus:#126447}\n#visual{background:#eff4ed}\n#plan .eyebrow{display:none}\n#plan h1{font-size:clamp(24px,2.3vw,32px);margin:0 0 5px}\n#notice{font-size:13px;line-height:1.4;margin-bottom:14px}\n#plan .selectRow{display:block;margin:0}\n.origins{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;margin:6px 0 13px;align-items:stretch}\n#plan #from,#localSelect{min-width:0;width:100%;padding:10px 6px;font-size:14px;margin:0;height:42px}\n#here{border:1px solid #b5cebe;color:#116143;background:#eff6ee;font-size:13px;gap:5px;padding:8px 10px;line-height:1.2}\n#here:hover,#here:focus{background:#daeddd}\n#startStatus,#problem{color:#14534a;font-size:13px;line-height:1.45;padding:10px 12px;background:#eff6ee;border-radius:9px;margin:8px 0 13px}\n#startStatus.error,#problem{background:#fff1de;color:#764219}\n#localSelect{margin-top:6px}\n#localLabel,#last{overflow-wrap:anywhere;font-size:13px;line-height:1.4}\n#localLabel{color:#11543f;margin:9px 0}\n#samples{padding:0;border:none;margin:12px 0 10px}\n#samples summary{font-size:14px;color:#193e30}\n#samples.single summary{list-style:none;pointer-events:none}\n#samples.single summary::-webkit-details-marker{display:none}\n#samples.single summary::marker{content:''}\n#plan #plants{margin-top:7px;gap:5px}\n#plants .plant{padding:4px 9px;min-height:54px}\n#plants .leaf{width:46px;height:46px}\n#plants .plant strong{font-size:14px}\n#plants .plant em{font-size:13px}\n#results .metrics{font-variant-numeric:tabular-nums;justify-content:flex-start;margin:12px 0}\n#results .metrics div{font-size:18px}\n#results .turn{border:none;border-radius:10px;background:#edf3fc;padding:10px 9px;color:#153e72;font-size:14px}\n#arrow{color:#20579c}\n#results #desc{color:#325275}\n#results #last{margin-top:9px}\n#detail,#homeRoute{font-size:13px;min-height:38px;padding:7px 10px;border-radius:8px}\n#homeRoute{background:transparent;border:1px solid #c7d9cd;margin-top:8px}\n#detail:hover,#homeRoute:hover,#stepList button:hover{background:#e0f1e6}\n#stepList button{display:grid;width:100%;grid-template-columns:22px minmax(0,1fr) auto;text-align:left;font-weight:500;padding:10px 5px;border-bottom:1px solid #e4ede8;font-size:13px;gap:6px}\n#stepList button span:first-child{font-size:18px;line-height:1;color:#146242}\n#stepList button span:last-child{font-variant-numeric:tabular-nums;color:#365d51;font-weight:600}\n#plan details:not(#samples){margin:10px 0 0;padding:10px 0 0}\n#plan details p{margin:8px 0}\n#plan .primary{min-height:43px;padding:10px}\n#plan #reset{min-height:43px}\n@media(min-width:761px){aside{padding:18px clamp(16px,1.6vw,28px)}}\n@media(max-width:760px){\n #plan h1{font-size:23px}\n #notice{margin-bottom:9px;font-size:12px}\n #here{font-size:13px;max-width:140px;padding:8px}\n #plan #from,#localSelect{font-size:14px}\n #plants .plant{padding:4px 2px 8px}\n #plants .plant strong{font-size:12px}\n #plants .leaf{width:38px;height:38px}\n #plan #samples{margin:8px 0}\n #results .metrics{margin:8px 0}\n #plan .origins{margin-bottom:10px}\n .views button{font-size:12px}\n #visual{height:42svh;min-height:312px}\n #visual.running #liveTurn{display:flex;max-width:95%;text-align:left}\n}\n@media(max-width:370px){#here{max-width:110px}#here svg{display:none}.views button{font-size:11px}#plants .plant strong{font-size:11.5px}}\n\n</style>\n<svg width=\"0\" height=\"0\" style=\"position:absolute\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n<symbol id=\"walk\" viewBox=\"0 0 24 24\"><circle cx=\"14\" cy=\"4\" r=\"2\"/><path d=\"m6 12 2-4 4-1 3 5 4 1m-7-6-2 8 5 3 1 4m-6-7-1 3-4 3\"/></symbol>\n<symbol id=\"loc\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"2.7\"/><path d=\"M12 1v3m0 16v3M1 12h3m16 0h3\"/></symbol>\n<symbol id=\"time\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></symbol>\n<symbol id=\"fit\" viewBox=\"0 0 24 24\"><path d=\"M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5\"/></symbol>\n<symbol id=\"road\" viewBox=\"0 0 24 24\"><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"18\" cy=\"6\" r=\"3\"/><path d=\"M15 6H8c-5 0-5 6 0 6h8c5 0 5 6 0 6H9\"/></symbol>\n<symbol id=\"cube\" viewBox=\"0 0 24 24\"><path d=\"m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10\"/></symbol>\n<symbol id=\"save\" viewBox=\"0 0 24 24\"><path d=\"M3 16v5h18v-5M12 3v13m-5-5 5 5 5-5\"/></symbol>\n<symbol id=\"play\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M6 4v16l13-8z\"/></symbol>\n<symbol id=\"pause\" viewBox=\"0 0 24 24\"><path stroke-width=\"4\" d=\"M8 5v14m8-14v14\"/></symbol>\n<symbol id=\"slab\" viewBox=\"0 0 24 24\"><path d=\"M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zm6-2v14m6-12v14\"/></symbol>\n</svg>\n<header><nav data-a=\"section\"><button id=\"trip\" aria-pressed=\"true\"><svg><use href=\"#road\"/></svg><b data-t=\"trip\"></b></button>\n<button id=\"field\" aria-pressed=\"false\"><svg><use href=\"#loc\"/></svg><b data-t=\"field\"></b></button>\n<button id=\"registry\" type=\"button\"><svg><use href=\"#slab\"/></svg><b data-t=\"legacy\"></b></button></nav></header>\n<main>\n<section id=\"visual\" aria-label=\"Bog‘ ichki yo‘laklarining interaktiv sinov chizmasi\">\n<canvas id=\"map\" tabindex=\"0\" role=\"img\" aria-label=\"Sinov xaritasi. Surish uchun strelkalar, aylantirish uchun Q va E, kattalashtirish uchun +, kichraytirish uchun − tugmalarini bosing.\"></canvas>\n<div class=\"floating views\" role=\"group\" data-a=\"view\"><button id=\"flat\" aria-pressed=\"false\"><svg><use href=\"#slab\"/></svg><span class=\"viewLabel\">Xarita 2D</span></button><button id=\"deep\" aria-pressed=\"true\"><svg><use href=\"#cube\"/></svg><span class=\"viewLabel\">Manzara 4D</span></button></div>\n<div class=\"flag\" id=\"flag\">Sinov xaritasi</div>\n<div class=\"floating tools\"><button id=\"north\" title=\"Shimolni tepaga qaytarish\" aria-label=\"Shimolni tepaga qaytarish\"><svg viewBox=\"0 0 32 32\" id=\"needle\"><path d=\"M16 1l7 25-7-5-7 5z\" fill=\"#174636\" stroke=\"none\"/><path d=\"M16 1v20l-7 5z\" fill=\"#d38236\" stroke=\"none\"/></svg></button><button id=\"plus\" title=\"Yaqinlashtirish\" aria-label=\"Yaqinlashtirish\">+</button><button id=\"minus\" title=\"Uzoqlashtirish\" aria-label=\"Uzoqlashtirish\">−</button><button id=\"center\" title=\"Xaritani markazga qaytarish\" aria-label=\"Xaritani markazga qaytarish\"><svg><use href=\"#fit\"/></svg></button></div>\n<div id=\"rot\" class=\"floating\"><button id=\"left\" aria-label=\"Chapga aylantirish\" title=\"Chapga aylantirish\">↶</button><button id=\"right\" aria-label=\"O‘ngga aylantirish\" title=\"O‘ngga aylantirish\">↷</button></div>\n<div class=\"floating seasons\" aria-label=\"Fasl\" id=\"seasons\"><button data-n=\"0\"><i></i><span data-t=\"season0\">Bahor</span></button><button data-n=\"1\"><i></i><span data-t=\"season1\">Yoz</span></button><button data-n=\"2\"><i></i><span data-t=\"season2\">Kuz</span></button><button data-n=\"3\"><i></i><span data-t=\"season3\">Qish</span></button></div>\n<button id=\"liveTurn\" class=\"floating\" hidden aria-label=\"Sayrni to‘xtatib turish\"><svg><use href=\"#pause\"/></svg><span></span></button>\n<div id=\"key\" class=\"floating\"><div><i></i><span id=\"key1\"></span></div><div><i></i><span id=\"key2\"></span></div><div><i></i><span id=\"key3\"></span></div></div>\n<div class=\"attrib\"><a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener noreferrer\">© OpenStreetMap contributors · ODbL</a></div>\n<div id=\"scaleBox\"><span id=\"scale\"></span></div>\n</section>\n<aside>\n<div id=\"plan\">\n<div class=\"eyebrow\" data-t=\"top\">PIYODA SAYR</div>\n<h1 data-t=\"title\">Bog‘ navigatori</h1>\n<p class=\"notice\" id=\"notice\">Yo‘laklar taxminiy, daraxtlarning joyi shartli. Yo‘nalishlar dalada tekshirilmagan.</p>\n<div class=\"selectRow\"><label for=\"from\" data-t=\"from\">Boshlanish nuqtasi</label><div class=\"origins\"><select id=\"from\"></select>\n<button type=\"button\" id=\"here\" aria-describedby=\"startStatus\"><svg aria-hidden=\"true\"><use href=\"#loc\"/></svg><span id=\"hereText\"></span></button></div></div>\n<div id=\"startStatus\" role=\"status\" hidden></div>\n<div id=\"localChoice\" hidden><label data-t=\"regTitle\" for=\"localSelect\"></label><select id=\"localSelect\"></select><div id=\"localLabel\" hidden></div></div>\n<details id=\"samples\" open><summary data-t=\"demoTitle\"></summary>\n<div id=\"plants\"></div></details><div id=\"problem\" role=\"status\" hidden></div>\n<div id=\"results\"><em id=\"activeScientific\" lang=\"la\"></em>\n<div class=\"metrics\"><div><svg><use href=\"#walk\"/></svg><b id=\"distance\"></b></div><div><svg><use href=\"#time\"/></svg><b id=\"eta\"></b></div></div>\n<div class=\"player\">\n<button class=\"primary\" id=\"go\"><svg><use href=\"#play\"/></svg><span id=\"runText\">Sayrni boshlash</span></button>\n<button id=\"reset\" aria-label=\"Sayrni boshiga qaytarish\" title=\"Sayrni boshiga qaytarish\">↺</button></div>\n<input type=\"range\" id=\"progress\" min=\"0\" max=\"1000\" value=\"0\" aria-label=\"Yo‘l bo‘ylab siljish\">\n<div class=\"turn\"><span id=\"arrow\"></span><div><strong id=\"next\"></strong><div id=\"desc\"></div></div></div>\n<div id=\"last\"></div>\n<button id=\"detail\"><svg><use href=\"#fit\"/></svg><span>Manzilni yaqindan ko‘rish</span></button>\n<button type=\"button\" id=\"homeRoute\" data-t=\"homeRoute\"></button>\n<details id=\"steps\"><summary data-t=\"routeInfo\"></summary><p data-t=\"stepHint\"></p><div id=\"stepList\"></div></details></div>\n<details><summary data-t=\"method\"></summary><p data-t=\"locationInfo\"></p><p data-t=\"help1\"></p><p data-t=\"help2\"></p></details>\n</div>\n<div id=\"record\" hidden>\n<div class=\"eyebrow\">DALA ISHLARI</div>\n<h1>Yo‘lakni yozish</h1>\n<p class=\"notice\">GPS yo‘lakni yozish uchun ishlatiladi. Jonli yo‘l ko‘rsatish o‘chirilgan. Bu namuna joylashuvni serverga yubormaydi. Yozuvni alohida faylga saqlang.</p>\n<label for=\"pathName\">Yo‘lak nomi</label>\n<input type=\"text\" id=\"pathName\" maxlength=\"120\" value=\"Bog‘ yo‘lagi 01\">\n<button id=\"watch\" class=\"primary\"><svg><use href=\"#loc\"/></svg><span id=\"watchText\">GPS’ni yoqish</span></button>\n<p class=\"message\" role=\"status\" id=\"gpsHint\">Bog‘ ichida ochiq yo‘lakka chiqing. Aniqlik radiusi 20 metrdan katta bo‘lsa, nuqta qabul qilinmaydi.</p>\n<div class=\"readouts\"><div>GPS radiusi<b id=\"accuracy\">—</b></div><div>Nuqtalar<b id=\"points\">0</b></div><div>Yo‘l uzunligi<b id=\"walked\">0 m</b></div></div>\n<button id=\"trackBtn\" class=\"primary\" disabled>Yozishni boshlash</button>\n<button id=\"saveBtn\" class=\"secondary\" disabled><svg><use href=\"#save\"/></svg>GeoJSON saqlash</button>\n<div class=\"twins\"><button id=\"readBtn\">Faylni ochish</button><button id=\"clearBtn\" disabled>Tozalash</button></div><input type=\"file\" accept=\".geojson,.json,application/json,application/geo+json\" id=\"load\" hidden>\n<details open><summary>Dalada qanday ishlatiladi?</summary>\n<p>1. Joylashuvga ruxsat bering. Telefon GPS nuqtasini topgach, «Yozishni boshlash»ni bosing.</p>\n<p>2. Yo‘lak o‘rtasidan bir maromda yuring. Oynani ochiq tuting. Chorrahada yoki daraxtni ko‘rish mumkin bo‘lgan joyda yozuvni to‘xtating.</p>\n<p>3. Yo‘lakka nom bering va faylni saqlang. «Faylni ochish» orqali shu namunada yozilgan yo‘lni ko‘ring. Bu yozuv marshrutga avtomatik qo‘shilmaydi.</p>\n<p>Mahalliy faylda GPS bloklansa, HTTPS orqali ochish kerak. Nuqta olish imkoniyati brauzer va qurilmaga bog‘liq.</p></details>\n</div>\n</aside>\n</main>";
 /* Paths traced approximately on the supplied garden extract.
    © OpenStreetMap contributors, ODbL 1.0 https://www.openstreetmap.org/copyright
@@ -493,7 +493,8 @@ function paintBase(){
   const r=(p[0]===553?16:p[0]===375?5:14)*s;
   dot(project(p),r,'#f5e2bf','#ecf5db',s,tilt);dot(project(p),r*.58,cols[3],'#f9fae1',s*.8,tilt)
  }
- for(const b of buildings)block(b,8,'#e0ad80','#b77f5e');
+ if(window.gardenObjects)window.gardenObjects.buildings({c,poly,project,buildings,scale,angle,season});
+ else for(const b of buildings)block(b,8,'#e0ad80','#b77f5e');
  c.restore();
  trees.sort((a,b)=>(a.p[0]-b.p[0])*sn+(a.p[1]-b.p[1])*cs);
  for(const t of trees)naturalTree(t,cols);
@@ -504,6 +505,7 @@ function paintBase(){
 }
 function drawBase(){
  if(!W||!H)return;
+ if(foot?.active){paint();return}
  camera();c=ink;c.setTransform(dpr,0,0,dpr,0,0);c.lineJoin='round';c.lineCap='round';paintBase();c=main;paint();
 }
 function capsule(x,y,w,h,r){
@@ -567,8 +569,16 @@ function drawNotebook(){
  }
 }
 function paint(){
+ if(foot?.active&&route){hit=[];foot.draw({c:main,W,H,dpr});return}
  c=main;c.setTransform(1,0,0,1,0,0);c.drawImage(back,0,0);
  c.setTransform(dpr,0,0,dpr,0,0);c.lineCap='round';c.lineJoin='round';hit=[];
+ if(view4&&window.gardenObjects){
+  window.gardenObjects.water({c,poly,project,lake,scale,angle,season,time:reduced?0:performance.now()});
+  const [x,y]=project([595,352]);
+  if(!reduced&&!playing&&!document.hidden&&!waterTimer&&host.clientWidth&&x>-25*scale&&x<W+25*scale&&y>-25*scale&&y<H+25*scale){
+   waterTimer=setTimeout(()=>{waterTimer=0;if(!document.hidden&&view4&&!foot?.active&&!playing&&host.clientWidth)paint()},scale>1.45?85:350);
+  }
+ }
  if(tabMode==='book'){drawNotebook();return}
  if(tabMode==='field'){
   if(track.length){
@@ -1001,7 +1011,7 @@ function setLanguage(code,save=true){
  if($('localSelect').options.length)$('localSelect').options[0].textContent=L('chooseLocal');
  book?.translate();if(target===-1&&localStop?.record?.demo)localStop.name=book.T('demo');
  const expanded=$('samples').open;routeUI();$('samples').open=expanded;
- mapHint();arrival();words('runText',walkLabel());if(route)info();translateGPS();drawBase();
+ mapHint();arrival();words('runText',walkLabel());voice?.translate();foot?.translate();if(route)info();translateGPS();drawBase();
 }
 root.querySelectorAll('[data-lang]').forEach(el=>el.onclick=()=>setLanguage(el.dataset.lang));
 
@@ -1183,7 +1193,7 @@ const words=(id,t)=>{$(id).textContent=t},setOn=(id,on)=>$(id).setAttribute('ari
 const metres=d=>Math.round(d)+' '+L('metre');
 let closeView=false,picking=false,customStart=null,previousFrom='start',oldCam=null;
 function mapHint(){
- cv.classList.toggle('pick',picking);
+ cv.classList.toggle('pick',picking);foot?.sync();
  const f=tabMode==='field';
  $('key').hidden=view4||picking||tabMode==='book';
  $('key').className='floating '+(f?'fieldKey':closeView?'closeKey':'');
@@ -1236,9 +1246,9 @@ function chooseRegistry(id){
  localStop=rec;target=-1;plan();
 }
 function refreshRegistry(rows){
- localList=rows.map(({id,name,uzName,point})=>{
+ localList=rows.map(({id,name,uzName,point,inv,photo,kind})=>{
   const label=String(uzName||name||'').trim(),latin=String(name||'').trim();
-  return {id,name:label||latin,latin:label!==latin?latin:'',loc:point?xy(point):null};
+  return {id,name:label||latin,latin:label!==latin?latin:'',loc:point?xy(point):null,inv,photo,kind};
  });
  $('localSelect').replaceChildren(new Option(L('chooseLocal'),''));
  localList.forEach((item,i)=>{
@@ -1392,7 +1402,7 @@ $('homeRoute').onclick=()=>{
  onMap({line:route.line.map(geo),name:currentStop().name,loc:geo(currentStop().loc),total:Math.round(route.total),sample:target});
 };
 function plan(){
- cancelFix();pause();leaveDetail();picking=false;
+ cancelFix();pause();voice?.reset();foot?.reset();leaveDetail();picking=false;
  if($('from').value==='pick')$('from').value=previousFrom;else previousFrom=$('from').value;
  if(previousFrom!=='gpsHere'&&gpsStart){gpsStart=null;$('from').querySelector('[value="gpsHere"]')?.remove()}
  done=0;
@@ -1431,35 +1441,36 @@ function info(){
   $('arrow').dataset.mark=arrow;
   $('arrow').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[arrow]+'"/></svg>';
  }
- words('next',title);words('desc',sub);$('liveTurn').querySelector('span').textContent=title;
+ words('next',title);words('desc',sub);$('liveTurn').querySelector('span').textContent=title;foot?.update();voice?.update();
 }
-function pause(){
+function pause(completed=false){
  playing=false;$('liveTurn').hidden=true;$('visual').classList.remove('running');cancelAnimationFrame(frame);$('go').querySelector('use').setAttribute('href','#play');
- words('runText',walkLabel());
+ words('runText',walkLabel());if(completed!==true)voice?.stop();foot?.update();
 }
+function pace(){return foot?.active?foot.rate:Math.max(14,route.total/24)}
 function step(t){
  if(!playing)return;
  if(!begin)begin=t;
- const rate=Math.max(14,route.total/24);
+ const rate=pace();
  done=Math.min(route.total,opening+(t-begin)*rate/1000);
  if(t-shadowTime>45||done===route.total){
   shadowTime=t;info();
-  if(view4&&!reduced&&!drag&&zoom===1&&pan[0]===0&&pan[1]===0){
+  if(!foot?.active&&view4&&!reduced&&!drag&&zoom===1&&pan[0]===0&&pan[1]===0){
    angle=originAngle+.18*Math.sin((done-opening)/route.total*Math.PI);drawBase();
   }else paint();
  }
- if(done>=route.total)pause();else frame=requestAnimationFrame(step);
+ if(done>=route.total)pause(true);else frame=requestAnimationFrame(step);
 }
 $('go').onclick=()=>{
  if(playing){pause();return}
  if(closeView){leaveDetail();mode(oldCam.v)}
  if(picking){picking=false;$('from').value=previousFrom;mapHint()}
  zoom=1;pan=[0,0];drawBase();
- if(done>=route.total)done=0;
+ if(done>=route.total){done=0;voice?.reset();foot?.reset()}
  if(innerWidth<=760&&$('visual').getBoundingClientRect().top<0)$('visual').scrollIntoView({block:'start'});
  $('liveTurn').hidden=false;$('visual').classList.add('running');
  playing=true;originAngle=angle;begin=0;opening=done;
- $('go').querySelector('use').setAttribute('href','#pause');words('runText',L('pause'));
+ $('go').querySelector('use').setAttribute('href','#pause');words('runText',L('pause'));info();
  frame=requestAnimationFrame(step);
 };
 $('reset').onclick=()=>{plan()};
@@ -1477,9 +1488,11 @@ function seasons(n){
 }
 [...$('seasons').children].forEach(el=>el.onclick=()=>seasons(+el.dataset.n));
 function mode(d){
+ const wasWalking=foot?.active;
+ if(wasWalking){foot.set(false);opening=done;begin=0}
  leaveDetail();view4=d;angle=d?.24:0;tilt=d?.67:1;zoom=1;pan=[0,0];
  setOn('deep',d);setOn('flat',!d);$('rot').hidden=!d;$('seasons').hidden=!d;originAngle=angle;mapHint();
- drawBase();if(tabMode==='field')focusGps();
+ if(wasWalking&&(W!==cv.clientWidth||H!==cv.clientHeight))resize();else drawBase();if(tabMode==='field')focusGps();
 }
 $('flat').onclick=()=>mode(false);$('deep').onclick=()=>mode(true);
 function rotate(a){if(!view4)return;angle+=a;originAngle=angle;drawBase()}
@@ -1537,6 +1550,7 @@ cv.onpointerup=e=>{
 cv.onpointercancel=cv.onlostpointercapture=()=>{drag=null};
 function showTab(name){
  if(tabMode===name)return;
+ foot?.close();
  cancelFix();
  if(tabMode==='trip')lastView=closeView?oldCam.v:view4;
  picking=false;$('from').value=previousFrom;tabMode=name;pause();const field=name==='field';if(!field)stopGps();
@@ -1554,8 +1568,8 @@ function showTab(name){
  }
 }
 $('trip').onclick=()=>showTab('trip');$('field').onclick=()=>showTab('field');
-document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelFix();pause();if(watchId!==null)stopGps('hidden')}});
-window.addEventListener('pagehide',()=>{cancelFix();if(watchId!==null)stopGps()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelFix();pause();if(watchId!==null)stopGps('hidden')}else if(host.clientWidth)drawBase()});
+window.addEventListener('pagehide',()=>{pause();cancelFix();if(watchId!==null)stopGps()});
 window.addEventListener('beforeunload',e=>{if(changed){e.preventDefault();e.returnValue=''}});
 window.addEventListener('resize',()=>{if(host.clientWidth)resize()});
 let lastView=false;
@@ -1565,9 +1579,23 @@ const book=window.createFieldBook&&window.GardenNotebook?window.createFieldBook(
  route:notebookSelect,clear:()=>{target=0;plan()},show:()=>showTab('book'),sync:syncBook,
  hasTrack:()=>track.length>=2&&!recording,inside:p=>trialInside(xy(p)),fix:GardenField.accept,distance:GardenField.distance,
  ensureFlat:()=>{if(view4){mode(false);notebookFocus(book.points)}},focus:notebookFocus,draw:drawBase,
- sample:()=>({id:'',inv:'',demo:true,tree:{p:ll([623,235])},view:{p:ll(pts.gate)},side:'left'})
+ sample:()=>({id:'',inv:'',demo:true,tree:{p:ll([624,238])},view:{p:ll(pts.gate)},side:'left'})
 }):null;
-plantGrove();plan();mode(false);seasons(season);resize();setLanguage(lang,false);
+plantGrove();
+if(window.createPedestrian&&window.makeTrailScene&&window.walkFlora){
+ const state=()=>({lang,playing,done,route,season,view4,mapLabel:L('map'),stop:currentStop(),target,trip:tabMode==='trip',available:tabMode==='trip'&&!!route&&!picking,rate:route?pace():0});
+ const changeSpeed=()=>{opening=done;begin=0};
+ foot=window.createPedestrian(root,{
+  get:state,world:{PX,trialEdges,buildings,trees,lake,nearest,trialInside,at,reduced},changeSpeed,
+  toggle(b){
+   if(closeView){leaveDetail();mode(oldCam.v)}
+   foot.set(b);changeSpeed();resize();
+  }
+ });
+ voice=window.makeWalkVoice?.(root,state);
+ if(!voice)$('soundArea').hidden=$('eyeAudio').hidden=true;
+}
+plan();mode(false);seasons(season);resize();setLanguage(lang,false);
 
 
  book?.refresh();

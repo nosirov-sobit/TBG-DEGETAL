@@ -1,7 +1,7 @@
 /* TBG DIGITAL PWA: Local shell + optional external Leaflet assets. OSM map tiles are not promised offline. */
-const CACHE_VERSION = 'tbg-digital-pwa-v3-2-field-1';
-const RUNTIME_CACHE = 'tbg-digital-pwa-runtime-v3-2-field-1';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png?v=31', './icon-512.png?v=31', './shop-catalog.json', './garden.css', './garden-logo.png?v=2', './garden-swans.gif', './garden-still.webp', './staff-31.css', './staff-31.js', './ui-32.css?v=nav1', './words-32.js?v=nav1', './field-store.js?v=field1', './field-book.js?v=field1', './walk-32.js?v=field1', './ui-32.js?v=field1'];
+const CACHE_VERSION = 'tbg-digital-pwa-v3-2-eye-1';
+const RUNTIME_CACHE = 'tbg-digital-pwa-runtime-v3-2-eye-1';
+const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png?v=31', './icon-512.png?v=31', './shop-catalog.json', './garden.css', './garden-logo.png?v=2', './garden-swans.gif', './garden-still.webp', './staff-31.css', './staff-31.js', './ui-32.css?v=nav1', './words-32.js?v=nav1', './field-store.js?v=field1', './field-book.js?v=field1', './walk-flora.js?v=eye1', './garden-objects.js?v=eye1', './trail-buildings.js?v=eye1', './trail-scene.js?v=eye1', './walk-voice.js?v=eye1', './pedestrian.js?v=eye1', './walk-32.js?v=eye1', './ui-32.js?v=field1'];
 const LEAFLET = [
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'
