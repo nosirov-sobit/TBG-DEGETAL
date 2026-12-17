@@ -16,7 +16,9 @@ def screen(name,expect):
             for key in ['text','content-desc','resource-id']:
                 s=a.get(key,'').strip()
                 if s:
-                    texts[s]=list(map(int,re.findall(r'\d+',a.get('bounds'))))
+                    box=list(map(int,re.findall(r'\d+',a.get('bounds'))))
+                    if len(box)==4 and box[2]>box[0] and box[3]>box[1]:
+                        texts.setdefault(s,box)
         snap(name)
         Path('proof',name+'.xml').write_bytes(data)
         if all(any(k.lower() in v.lower() for v in texts) for k in expect):
@@ -26,7 +28,7 @@ def screen(name,expect):
     print('Missing expected text',expect,list(texts)[:60])
     raise AssertionError(name)
 def tap(screen,key):
-    x,y,r,b=next(box for t,box in screen.items() if key.lower() in t.lower())
+    x,y,r,b=screen.get(key) or next(box for t,box in screen.items() if key.lower() in t.lower())
     adb('shell','input','tap',(x+r)//2,(y+b)//2)
 def back():
     adb('shell','input','keyevent','4')
@@ -47,6 +49,17 @@ s=screen('07-permission',['permission_deny_button'])
 tap(s,'permission_deny_button')
 s=screen('08-declined',['Mening joyim','Katalog'])
 tap(s,'Maxfiylik siyosati')
-s=screen('09-policy',['Maxfiylik siyosati','Tashkent'])
+s=screen('09-policy',['Maxfiylik siyosati','Ushbu siyosat','Android 1.0'])
 back()
-screen('10-return',['Navigator','Katalog','2D'])
+s=screen('10-return',['Navigator','Katalog','2D'])
+
+tap(s,'Manzara 4D')
+s=screen('11-seasons',['Bahor','Qish'])
+tap(s,'Bahor')
+s=screen('12-spring',['Bahor','Qish'])
+tap(s,'Kuz')
+s=screen('13-autumn',['Bahor','Qish'])
+tap(s,'Piyoda sayr')
+s=screen('14-walk',['Qish','Piyoda'])
+tap(s,'Qish')
+s=screen('15-winter',['Qish','Piyoda'])
