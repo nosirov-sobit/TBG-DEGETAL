@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#103f32">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="x-dns-prefetch-control" content="off">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8bvnlWsAckQ2ssYE7Za0rbF+MvEovXSt/Brkbvtip9k='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Ko‘chatlar katalogi · Tashkent Botanical Garden</title>
+  <link rel="icon" href="./garden-logo.png">
+  <style>
+    *{box-sizing:border-box}
+    :root{--green:#145b40;--deep:#103f32;--muted:#50665c;--line:#d9e1d6}
+    body{margin:0;background:#f5f6ef;color:#173b2f;font:16px/1.5 "Segoe UI",Roboto,Arial,sans-serif}
+    .wrap{margin:auto;width:min(100% - 36px,64rem)}
+    header{background:#fff;border-bottom:4px solid var(--deep)}
+    header .wrap,.brand,nav,.heading,.actions,.bottom{display:flex;align-items:center;gap:12px}
+    header .wrap,.heading,.bottom{justify-content:space-between;flex-wrap:wrap}
+    header .wrap{padding:16px 0}
+    .brand{gap:0;font:600 clamp(1.25rem,3.6vw,2rem)/1.1 Georgia,serif;letter-spacing:-.03em;color:#123d30}
+    .brand img{margin-right:10px;width:clamp(2.3rem,7vw,3.2rem);height:auto}
+    nav{gap:2px;background:#edf2ec;border-radius:11px;padding:3px}
+    a,button{display:inline-flex;align-items:center;justify-content:center;font:600 .95rem/1.3 "Segoe UI",Roboto,Arial,sans-serif;background:var(--green);color:white;cursor:pointer;text-decoration:none;border-radius:8px;border:1px solid var(--green);min-height:46px;padding:10px 16px}
+    nav a{font-size:.83rem;min-width:44px;min-height:42px;padding:7px;color:var(--deep);background:transparent;border-color:transparent}
+    nav a[aria-current]{background:var(--green);color:white}
+    a:hover,button:hover{background:#103f32;color:white}
+    a:focus-visible,button:focus-visible{outline:3px solid #b3791c;outline-offset:3px}
+    main.wrap{padding:clamp(22px,5vw,48px) 0}
+    h1,h2,p{margin:0}
+    h1,h2{color:var(--deep);font:500 clamp(2rem,5vw,3.1rem)/1.1 Georgia,serif;letter-spacing:-.025em}
+    .heading{gap:7px;align-items:baseline}
+    #published,.note,.latin,.detail{color:var(--muted)}
+    #published{font-size:.9rem}
+    .note{max-width:67ch;margin:12px 0 22px;font-size:.96rem}
+    #items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:20px}
+    article,.status{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 3px 8px #123d3009}
+    article{display:flex;flex-direction:column;min-width:0}
+    .image{background:#e6eee1;display:grid;place-items:center;aspect-ratio:16/10;position:relative;overflow:hidden}
+    @supports not (aspect-ratio:16/10){.image:before{content:"";display:block;padding-top:62.5%;width:100%}}
+    .image img{position:absolute;width:100%;height:100%;object-fit:cover}
+    .image img.fallback{width:22%;height:60%;opacity:.6;object-fit:contain}
+    .body{display:flex;flex-direction:column;flex:1;min-width:0;padding:clamp(18px,2.8vw,32px);overflow-wrap:anywhere}
+    .group{color:#366a4e;font-size:.77rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;display:flex;align-items:center;gap:0;margin-bottom:10px}
+    .group:before{content:"";display:inline-block;width:26px;margin-right:9px;height:2px;background:#c79639}
+    h2{font-weight:600;font-size:1.75rem}
+    h2:first-letter{text-transform:uppercase}
+    .latin{font-family:Georgia,serif;font-style:italic}
+    .detail,.latin{margin-top:7px}
+    .bottom{gap:8px;border-top:1px solid var(--line);margin:20px 0 0;padding-top:15px}
+    .price{font-size:1.3rem;color:var(--deep);font-variant-numeric:tabular-nums}
+    .stock{font-size:.88rem;font-weight:600;border-radius:6px;background:#e9f4e9;color:#1d633d;padding:5px 10px}
+    .empty{background:#f4eee4;color:#725022}
+    .grow{flex:auto}
+    .actions{margin:10px -5px 0;flex-wrap:wrap;gap:0}
+    .actions a{margin:10px 5px 0;flex:1 1 auto;white-space:nowrap}
+    .telegram{background:#fff;color:var(--green);border-color:#92b8a2}
+    .telegram:hover{background:#edf5ef;color:var(--deep)}
+    .status{padding:24px}
+    .status button{margin-top:15px}
+    @media(min-width:760px){
+      article:only-child{display:grid;grid-template-columns:47% 1fr}
+      article:only-child .image{aspect-ratio:auto;min-height:350px}
+      article:only-child h2{font-size:2.2rem}
+      article:only-child .body{justify-content:center}
+      article:only-child .grow{flex:0}
+    }
+    @media(max-width:600px){
+      header .wrap{padding:12px 0;gap:8px;flex-wrap:nowrap}
+      .brand{font-size:1.13rem;max-width:13rem}.brand img{margin-right:8px}
+      nav a{min-width:39px;padding:6px}
+      .wrap{width:calc(100% - 28px)}
+      .note{font-size:.9rem;margin:9px 0 16px}
+      .actions a{padding:10px}
+    }
+    @media(max-width:370px){header .wrap{flex-wrap:wrap}.brand{max-width:100%}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="brand" lang="en"><img src="./garden-logo.png" alt="">Tashkent Botanical Garden</div>
+      <nav aria-label="Til">
+        <a href="#uz" lang="uz" aria-label="O‘zbekcha">UZ</a>
+        <a href="#ru" lang="ru" aria-label="Русский">RU</a>
+        <a href="#en" lang="en" aria-label="English">EN</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="heading"><h1>Ko‘chatlar katalogi</h1><p id="published"></p></div>
+    <p class="note"></p>
+    <noscript>Katalogni ko‘rish uchun JavaScript’ni yoqing.</noscript>
+    <div id="items" aria-live="polite"></div>
+  </main>
+  <script>
+  (() => {
+    'use strict';
+    const strings = {
+      title:['Ko‘chatlar katalogi','Каталог саженцев','Plant catalogue'],
+      language:['Til','Язык','Language'],
+      published:['Yangilangan sana','Дата обновления','Updated'],
+      note:['Narx va mavjud miqdorni Botanika bog‘i bilan aniqlashtiring. Buyurtma avtomatik yuborilmaydi.',
+            'Уточните цену и наличие в Ботаническом саду. Заказ не отправляется автоматически.',
+            'Please confirm prices and availability with the garden. Orders are never sent automatically.'],
+      unit:['so‘m','сум','UZS'],
+      stock:['Sotuvda','В наличии','In stock'],
+      sold:['Hozircha qolmagan','Нет в наличии','Out of stock'],
+      loading:['Katalog yuklanmoqda…','Загрузка каталога…','Loading catalogue…'],
+      retry:['Qayta urinish','Повторить','Try again'],
+      empty:['Hozircha sotuvga ko‘chatlar qo‘yilmagan.','В каталоге пока нет саженцев.','There are no plants listed yet.'],
+      error:['Katalogni yuklab bo‘lmadi. Internetga ulanishni tekshirib, qayta urinib ko‘ring.',
+             'Не удалось загрузить каталог. Проверьте подключение к интернету и повторите попытку.',
+             'The catalogue could not be loaded. Check your internet connection and try again.'],
+      call:['Qo‘ng‘iroq qilish','Позвонить','Call'],
+      telegram:['Telegram orqali bog‘lanish','Написать в Telegram','Open Telegram'],
+      category:['Ko‘chat','Саженец','Plant']
+    };
+    const groups = new Map([
+      ['Ignabargli',['Хвойное растение','Conifer']],
+      ['Yaproqbargli daraxt',['Лиственное дерево','Broadleaf tree']],
+      ['Manzarali buta',['Декоративный кустарник','Ornamental shrub']],
+      ['Gulli o‘simlik',['Цветочное растение','Flowering plant']],
+      ['Dorivor o‘simlik',['Лекарственное растение','Medicinal plant']],
+      ['Boshqa',['Прочее','Other']]
+    ]);
+    const languages = ['uz','ru','en'];
+    const list = document.querySelector('#items');
+    let active, state = 'loading', products = [], date = '', phone = '', telegram = '';
+    const t = key => strings[key][active];
+    const clean = (value,limit) => typeof value === 'string' ?
+      value.slice(0,limit).replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g,' ').trim() : '';
+    const validImage = s => typeof s === 'string' && s.length < 600000 &&
+      /^data:image\/(?:jpeg|png|webp);base64,[a-zA-Z0-9+/]+={0,2}$/i.test(s);
+    function node(tag, value, cls) {
+      const el = document.createElement(tag);
+      if (value) el.textContent = value;
+      if (cls) el.className = cls;
+      return el;
+    }
+    function read(json) {
+      if (!json || !Array.isArray(json.products)) throw new Error();
+      const contact = json.settings || {};
+      const tel = typeof contact.phone === 'string' && contact.phone.length <= 40 ? contact.phone.trim() : '', digits = tel.replace(/\D/g,'');
+      phone = /^\+?[0-9 ()-]+$/.test(tel) && /^\d{9,15}$/.test(digits) ? '+' + digits : '';
+      const username = typeof contact.telegram === 'string' && contact.telegram.length <= 100 ? contact.telegram.trim().replace(/^@/,'') : '';
+      telegram = /^[A-Za-z0-9_]{5,32}$/.test(username) ? 'https://t.me/' + username : '';
+      const iso = clean(json.publishedAt,40);
+      date = /^\d{4}-\d\d-\d\d(?:T\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d))?$/.test(iso) &&
+        Number.isFinite(Date.parse(iso)) ? new Date(iso) : null;
+      products = json.products.slice(0,400).filter(p =>
+        p && p.active === true && clean(p.name,120) && Number.isFinite(p.price) &&
+        p.price > 0 && p.price <= Number.MAX_SAFE_INTEGER && Number.isSafeInteger(p.stock) && p.stock >= 0
+      );
+    }
+    function link(url,label,description,cls) {
+      const a = node('a',label,cls);
+      a.href = url;
+      a.rel = 'noreferrer noopener';
+      a.setAttribute('aria-label',description);
+      return a;
+    }
+    function card(p, format) {
+      const el = node('article'), picture = node('div','','image'), body = node('div','','body');
+      const sourceName = clean(p.name,120), category = clean(p.category,70);
+      const name = /^gortenziya$/i.test(sourceName) ? ['Gortenziya','Гортензия','Hydrangea'][active] : sourceName;
+      const img = node('img');
+      img.alt = name;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      function fallback() {
+        img.onerror = null;
+        img.alt = '';
+        img.className = 'fallback';
+        img.src = './garden-logo.png';
+      }
+      if (validImage(p.image)) {
+        img.onerror = fallback;
+        img.src = p.image;
+      } else fallback();
+      picture.append(img);
+      const label = groups.has(category) ? (active ? groups.get(category)[active-1] : category) : t('category');
+      body.append(node('div',label,'group'),node('h2',name));
+      const latin = clean(p.latin,140);
+      if (latin) body.append(node('p',latin,'latin'));
+      const info = [clean(p.size,90),clean(p.sku,50)].filter(Boolean).join(' · ');
+      if (info) body.append(node('p',info,'detail'));
+      const description = clean(p.description,600);
+      if (description) body.append(node('p',description,'detail'));
+      const bottom = node('div','','bottom');
+      const count = [p.stock + ' dona',p.stock + ' шт.',String(p.stock)][active];
+      bottom.append(node('strong',format.format(p.price) + ' ' + t('unit'),'price'),
+        node('span',p.stock ? t('stock') + ' · ' + count : t('sold'),p.stock ? 'stock' : 'stock empty'));
+      body.append(node('div','','grow'),bottom);
+      if (p.stock && (phone || telegram)) {
+        const actions = node('div','','actions');
+        if (phone) {
+          const text = phone.replace(/^\+998(\d{2})(\d{3})(\d{2})(\d{2})$/, '+998 $1 $2 $3 $4');
+          actions.append(link('tel:' + phone,text,t('call') + ' ' + text));
+        }
+        if (telegram) actions.append(link(telegram,'Telegram',t('telegram'),'telegram'));
+        body.append(actions);
+      }
+      el.append(picture,body);
+      return el;
+    }
+    function publishedAt(locale) {
+      const zone = 'Asia/Tashkent';
+      if (active) return new Intl.DateTimeFormat(locale,{timeZone:zone,day:'numeric',month:'long',year:'numeric'}).format(date);
+      const parts = new Intl.DateTimeFormat('en-GB',{timeZone:zone,year:'numeric',month:'numeric',day:'numeric'}).formatToParts(date);
+      const value = key => Number(parts.find(part => part.type === key).value);
+      const months = 'yanvar fevral mart aprel may iyun iyul avgust sentabr oktabr noyabr dekabr'.split(' ');
+      return value('year') + '-yil ' + value('day') + '-' + months[value('month') - 1];
+    }
+    function render() {
+      const lang = location.hash.slice(1) || new URLSearchParams(location.search).get('lang');
+      active = Math.max(0,languages.indexOf(lang));
+      document.documentElement.lang = languages[active];
+      document.querySelector('nav').setAttribute('aria-label',t('language'));
+      document.querySelectorAll('nav a').forEach((a,i) => {
+        if (i === active) a.setAttribute('aria-current','true'); else a.removeAttribute('aria-current');
+      });
+      document.title = t('title') + ' · Tashkent Botanical Garden';
+      document.querySelector('h1').textContent = t('title');
+      document.querySelector('.note').textContent = t('note');
+      const locale = ['uz-UZ','ru-RU','en-GB'][active];
+      document.getElementById('published').textContent = state === 'ok' && date ?
+        t('published') + ' · ' + publishedAt(locale) : '';
+      if (state !== 'ok' || !products.length) {
+        const box = node('div','','status');
+        box.append(node('p',t(state === 'ok' ? 'empty' : state)));
+        if (state === 'error') {
+          const button = node('button',t('retry'));
+          button.onclick = load;
+          box.append(button);
+        }
+        list.textContent = ''; list.append(box);
+        return;
+      }
+      const format = new Intl.NumberFormat(locale,{maximumFractionDigits:2});
+      list.textContent = ''; list.append(...products.map(p => card(p,format)));
+    }
+    async function load() {
+      state = 'loading';
+      render();
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(),15000);
+      try {
+        const response = await fetch('./shop-catalog.json',{
+          cache:'no-store',credentials:'omit',mode:'same-origin',redirect:'error',signal:controller.signal
+        });
+        if (!response.ok) throw new Error();
+        read(await response.json());
+        state = 'ok';
+      } catch {
+        state = 'error';
+      } finally {
+        clearTimeout(timer);
+        render();
+      }
+    }
+    window.addEventListener('hashchange',render);
+    window.addEventListener('pageshow',event => {if (event.persisted) load()});
+    load();
+  })();
+  </script>
+</body>
+</html>
