@@ -1,0 +1,166 @@
+name: Verify and provide the Android installation file
+on:
+  push:
+    branches: [play/visitor-android-1]
+    paths: ['.github/workflows/garden-install.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: garden-installation-check
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          repository: nosirov-sobit/TBG-DEGETAL
+          run-id: 50098811470
+          github-token: ${{ github.token }}
+          name: Garden-Android-trial
+          path: original
+      - name: Verify the exact APK delivered to the user
+        run: |
+          set -euo pipefail
+          mkdir -p proof delivery
+          printf '%s  %s\n' '9dbd8bd487392084ed001188de8786d88daae21c31bc591be237f81371bc12a0' original/Garden-test.apk | sha256sum -c -
+          python3 - <<'PY'
+          import zipfile
+          from pathlib import Path
+          p = Path("original/Garden-test.apk")
+          assert p.stat().st_size == 2465024, p.stat().st_size
+          with zipfile.ZipFile(p) as z:
+              assert z.testzip() is None, "APK ZIP integrity failure"
+              names = z.namelist()
+              for name in ("AndroidManifest.xml", "classes.dex", "resources.arsc"):
+                  assert name in names, name
+              assert not any(n.startswith("lib/") and n.endswith(".so") for n in names), "Recheck ABI support"
+          print("Exact APK checksum, length, ZIP integrity and standalone files verified.")
+          PY
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;35.0.0' 'emulator' 'system-images;android-34;google_apis;x86_64' > /tmp/garden-sdk.log
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --min-sdk-version 26 --max-sdk-version 34 --verbose --print-certs original/Garden-test.apk | tee proof/signature.txt
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging original/Garden-test.apk | tee proof/package.txt
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump xmltree original/Garden-test.apk AndroidManifest.xml > proof/manifest.txt
+          if grep -Eq 'android:testOnly.*(0xffffffff|true)' proof/manifest.txt; then
+            echo 'The compiled APK is marked testOnly; stop distribution.'
+            exit 1
+          fi
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions original/Garden-test.apk > proof/permissions.txt
+          if grep -Eq 'permission\.(INTERNET|ACCESS_BACKGROUND_LOCATION|READ_MEDIA|CAMERA|READ_EXTERNAL_STORAGE|RECORD_AUDIO|AD_ID)' proof/permissions.txt; then
+            echo 'Unexpected permissions; stop distribution.'
+            exit 1
+          fi
+      - name: Prepare Android 14 device
+        run: |
+          set -euo pipefail
+          sudo setfacl -m u:"$(whoami)":rw /dev/kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/garden-api34-avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+          echo no | avdmanager create avd --name garden34 --package 'system-images;android-34;google_apis;x86_64' --device pixel_5 --force --path "$ANDROID_AVD_HOME/garden34.avd"
+          printf 'avd.ini.encoding=UTF-8\npath=%s/garden34.avd\ntarget=android-34\n' "$ANDROID_AVD_HOME" > "$ANDROID_AVD_HOME/garden34.ini"
+          emulator -list-avds
+      - name: Install without test-only override and launch on Android 14
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          adb start-server
+          emulator -avd garden34 -accel on -no-metrics -memory 3072 -cores 3 -feature -Vulkan -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back none -camera-front none > /tmp/garden-avd.log 2>&1 &
+          garden_emulator_pid=$!
+          trap 'tail -30 /tmp/garden-avd.log; timeout 5 adb emu kill || true' EXIT
+          sleep 6
+          kill -0 "$garden_emulator_pid"
+          timeout 190 bash -c 'adb wait-for-device; until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
+          adb shell input keyevent 82
+          adb shell wm dismiss-keyguard || true
+          adb shell wm size 1080x1920
+          adb shell wm density 420
+          adb shell settings put system screen_off_timeout 600000
+          adb shell getprop ro.build.version.release | tee proof/android-version.txt
+          adb logcat -c
+          timeout 60 adb install original/Garden-test.apk | tee proof/install.txt
+          grep -q '^Success' proof/install.txt
+          adb shell am start -W -n uz.tashkentgarden.guide.debug/uz.tashkentgarden.guide.MainActivity | tee proof/launch.txt
+          sleep 8
+          adb shell pidof uz.tashkentgarden.guide.debug | tee proof/process.txt
+          adb exec-out screencap -p > proof/android14-start.png
+          adb shell uiautomator dump /sdcard/garden-window.xml
+          adb pull /sdcard/garden-window.xml proof/android14-window.xml
+          timeout 8 adb logcat -d -s AndroidRuntime:E > proof/runtime-errors.txt
+          if grep -q 'FATAL EXCEPTION' proof/runtime-errors.txt; then exit 1; fi
+          printf 'Android 14: exact APK installed without -t and application launched successfully.\n' | tee proof/result.txt
+      - name: Package the checked bytes for a normal browser download
+        run: |
+          set -euo pipefail
+          cp original/Garden-test.apk delivery/Garden-Android.apk
+          python3 - <<'PY'
+          import zipfile
+          from pathlib import Path
+          with zipfile.ZipFile("delivery/Garden-Android.zip", "w", compression=zipfile.ZIP_DEFLATED) as z:
+              z.write("delivery/Garden-Android.apk", "Garden-Android.apk")
+          with zipfile.ZipFile("delivery/Garden-Android.zip") as z:
+              assert z.testzip() is None
+              assert z.read("Garden-Android.apk") == Path("original/Garden-test.apk").read_bytes()
+          PY
+          cd delivery
+          sha256sum Garden-Android.apk Garden-Android.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Garden-verified-install
+          path: delivery/
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Garden-Android14-install-proof
+          path: proof/
+          if-no-files-found: warn
+          retention-days: 14
+  download:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Garden-verified-install
+          path: delivery
+      - name: Provide a stable public trial download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: nosirov-sobit/TBG-DEGETAL
+        run: |
+          set -euo pipefail
+          (cd delivery && sha256sum -c SHA256SUMS.txt)
+          cat > /tmp/garden-release-notes.md <<'EOF'
+          ## Garden Android — sinov nusxasi
+
+          Tashkent Botanical Garden tashrifchilari uchun mahalliy xarita, navigator namunasi, o‘simlik pasportlari va katalog.
+
+          **Yuklash:** Garden-Android.apk (2 465 024 bayt).
+          Agar telefon faylni chat ichidan ochmasa, Chrome orqali Garden-Android.zip faylini yuklab oling. **Мои файлы → Загрузки → Извлечь** orqali chiqarib, ichidagi Garden-Android.apk faylini oching.
+
+          Ilova ro‘yxatda **Garden · TEST** nomida ko‘rinadi. Mavjud sayt va brauzerda o‘rnatilgan bog‘ ilovasidan alohida o‘rnatiladi. Bu Google Play nashri emas.
+
+          Aynan shu APK Android 14 sinov qurilmasida adb install bilan, -t parametrisiz o‘rnatildi va ochildi. SHA-256, APK imzosi va ZIP yaxlitligi tekshirildi. Qurilmaga xos o‘rnatish holati alohida tekshirilishi mumkin.
+
+          Bu avvalgi tekshirilgan Garden-test.apk faylining aynan o‘zi, qulay yuklash uchun qayta joylangan; ilova kodi o‘zgartirilmagan. Boshlang‘ich nusxa b73a3d1542154fcdc6499dcebaa06505c53ad4b6.
+
+          Xarita va yo‘nalishlar sinov uchun. O‘simlik joylari dalada tasdiqlanmagan. GPS foydalanuvchi tugmani bosganda ruxsat so‘raydi. Fon joylashuvi, hujjatlar, rasmlar, kamera va mikrofon uchun ruxsat so‘ralmaydi.
+
+          Aloqa: nsobitjon@mail.ru
+          EOF
+          gh release create android-visitor-test-1 \
+            --target b73a3d1542154fcdc6499dcebaa06505c53ad4b6 \
+            --title 'Garden Android — sinov nusxasi' \
+            --notes-file /tmp/garden-release-notes.md \
+            --prerelease --latest=false \
+            delivery/Garden-Android.apk delivery/Garden-Android.zip delivery/SHA256SUMS.txt
