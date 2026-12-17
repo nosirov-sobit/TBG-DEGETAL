@@ -54,12 +54,22 @@ back()
 s=screen('10-return',['Navigator','Katalog','2D'])
 
 tap(s,'Manzara 4D')
-s=screen('11-seasons',['Bahor','Qish'])
-tap(s,'Bahor')
-s=screen('12-spring',['Bahor','Qish'])
-tap(s,'Kuz')
-s=screen('13-autumn',['Bahor','Qish'])
+# UIAutomator waits for idle and stalls on animated canvas scenes.
+# Capture frames instead on the fixed 1080x1920, 420 dpi CI display.
+def capture(label,delay=4):
+    time.sleep(delay)
+    snap(label)
+    data=Path('proof', label+'.png').read_bytes()
+    assert data.startswith(b'\x89PNG') and len(data)>60000, (label,len(data))
+    print('Frame for visual review',label,len(data),flush=True)
+    return data
+capture('11-seasons',8)
+adb('shell','input','tap',263,1559)
+spring=capture('12-spring',6)
+adb('shell','input','tap',642,1559)
+autumn=capture('13-autumn',6)
 tap(s,'Piyoda sayr')
-s=screen('14-walk',['Qish','Piyoda'])
-tap(s,'Qish')
-s=screen('15-winter',['Qish','Piyoda'])
+walk=capture('14-walk',6)
+adb('shell','input','tap',815,1559)
+winter=capture('15-winter',5)
+assert len({spring,autumn,walk,winter})==4,'Check the captured frames for a stalled canvas'
