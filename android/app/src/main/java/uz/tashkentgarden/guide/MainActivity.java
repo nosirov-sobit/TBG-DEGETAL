@@ -3,7 +3,8 @@ package uz.tashkentgarden.guide;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.annotation.TargetApi;
-import android.app.Activity;
+import androidx.activity.ComponentActivity;
+import androidx.activity.OnBackPressedCallback;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -25,8 +26,6 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.Toast;
-import android.window.OnBackInvokedCallback;
-import android.window.OnBackInvokedDispatcher;
 
 import androidx.webkit.WebViewAssetLoader;
 
@@ -35,7 +34,7 @@ import java.util.Collections;
 import java.util.regex.Pattern;
 
 /** A visitor guide served exclusively from the signed package. */
-public final class MainActivity extends Activity {
+public final class MainActivity extends ComponentActivity {
     private static final String ORIGIN = "https://appassets.androidplatform.net";
     private static final String HOME = ORIGIN + "/assets/index.html";
     private static final String POLICY = ORIGIN + "/assets/privacy.html";
@@ -45,7 +44,6 @@ public final class MainActivity extends Activity {
     private static final Pattern ASSET = Pattern.compile("/assets/[a-zA-Z0-9][a-zA-Z0-9._-]*");
     private static final int LOCATION = 81;
     private WebView web;
-    private Runnable unregisterBack;
     private boolean visible, askingLocation, handlingBack;
     private String pendingOrigin;
     private GeolocationPermissions.Callback pendingLocation;
@@ -60,7 +58,9 @@ public final class MainActivity extends Activity {
         frame.addView(web, new FrameLayout.LayoutParams(-1, -1));
         setContentView(frame);
         if (Build.VERSION.SDK_INT >= 30) installInsets(frame);
-        if (Build.VERSION.SDK_INT >= 33) unregisterBack = listenForBack();
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() { goBack(); }
+        });
 
         WebSettings settings = web.getSettings();
         settings.setAllowFileAccess(false);
@@ -197,20 +197,6 @@ public final class MainActivity extends Activity {
         }
     }
 
-    @TargetApi(33)
-    private Runnable listenForBack() {
-        OnBackInvokedDispatcher dispatcher = getOnBackInvokedDispatcher();
-        OnBackInvokedCallback listener = this::goBack;
-        dispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, listener);
-        return () -> dispatcher.unregisterOnBackInvokedCallback(listener);
-    }
-
-    @Override
-    @SuppressWarnings("deprecation")
-    public void onBackPressed() {
-        goBack();
-    }
-
     private void goBack() {
         if (handlingBack || !visible) return;
         handlingBack = true;
@@ -241,7 +227,6 @@ public final class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         visible = false;
-        if (unregisterBack != null) unregisterBack.run();
         finishLocation(false);
         ((FrameLayout) web.getParent()).removeView(web);
         web.destroy();

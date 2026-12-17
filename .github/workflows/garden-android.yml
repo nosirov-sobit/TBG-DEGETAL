@@ -27,6 +27,12 @@ jobs:
       - name: Compile offline guide and lint
         working-directory: android
         run: gradle --no-daemon :app:assembleDebug :app:bundleRelease :app:lintRelease
+      - name: Read lint findings
+        if: always()
+        run: |
+          if test -f android/app/build/reports/lint-results-release.txt; then
+            cat android/app/build/reports/lint-results-release.txt
+          fi
       - name: Check permissions and archive
         run: |
           set -eu
