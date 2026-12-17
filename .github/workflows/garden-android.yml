@@ -1,0 +1,47 @@
+name: Garden Android preview
+on:
+  push:
+    branches: [play/visitor-android-1]
+    paths: ['android/**', '.github/workflows/garden-android.yml', 'privacy.html', 'walk*.js', 'garden-objects.js', 'pedestrian.js', 'trail-*.js', 'shop-catalog.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+          cache-disabled: true
+      - name: Android 16
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0"'
+      - name: Compile offline guide and lint
+        working-directory: android
+        run: gradle --no-daemon :app:assembleDebug :app:bundleRelease :app:lintRelease
+      - name: Check permissions and archive
+        run: |
+          set -eu
+          mkdir -p out
+          cp android/app/build/outputs/apk/debug/app-debug.apk out/Garden-test.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab out/Garden-unsigned.aab
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose out/Garden-test.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions out/Garden-test.apk | tee out/permissions.txt
+          if grep -Eq 'permission\.(INTERNET|ACCESS_BACKGROUND_LOCATION|READ_MEDIA|CAMERA|READ_EXTERNAL_STORAGE|RECORD_AUDIO|AD_ID)' out/permissions.txt; then exit 1; fi
+          python3 android/audit.py out/Garden-unsigned.aab out/Garden-test.apk
+          cd out
+          sha256sum Garden-* > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Garden-Android-trial
+          path: out/
+          if-no-files-found: error
+          retention-days: 14

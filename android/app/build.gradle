@@ -1,0 +1,29 @@
+plugins { id 'com.android.application' version '8.13.2' }
+android {
+    namespace 'uz.tashkentgarden.guide'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'uz.tashkentgarden.guide'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+    buildTypes {
+        debug { applicationIdSuffix '.debug'; versionNameSuffix '-test' }
+        release { minifyEnabled false }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets { main { assets.srcDirs = [file('build/generated/guide')] } }
+}
+dependencies { implementation 'androidx.webkit:webkit:1.13.0' }
+def packageVisitor = tasks.register('prepareVisitor', Exec) {
+    workingDir rootProject.projectDir
+    commandLine 'python3', 'prepare.py'
+    outputs.dir file('build/generated/guide')
+    outputs.upToDateWhen { false }
+}
+tasks.named('preBuild').configure { dependsOn packageVisitor }

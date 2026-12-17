@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="uz"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Tashkent Botanical Garden</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<header id="top"><img src="icon-192.png" width="40" height="40" alt=""><strong>Tashkent <br>Botanical Garden</strong>
+<select id="language" aria-label="Til / Язык / Language"><option value="uz">UZ</option><option value="ru">RU</option><option value="en">EN</option></select>
+<a id="policy" href="privacy.html#uz" aria-label="Maxfiylik siyosati"><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5Z"/><path d="m8.5 12 2.5 2.5 5-5"/></svg></a></header>
+<main id="surface">
+ <section id="walkMount"></section>
+ <section id="cards" hidden class="page"></section>
+ <section id="catalog" hidden class="page"></section>
+ <div id="more"><a href="privacy.html#uz"></a> · <a href="mailto:nsobitjon@mail.ru">nsobitjon@mail.ru</a></div>
+</main>
+<nav id="dock">
+<button data-screen="map"><svg viewBox="0 0 24 24"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17m6-14v17"/></svg><span></span></button>
+<button data-screen="route"><svg viewBox="0 0 24 24"><path d="m3 10 18-7-7 18-2.6-8.4Z"/></svg><span></span></button>
+<button data-screen="cards"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 3v18m3-7q0-6 6-6 0 6-6 6Z"/></svg><span></span></button>
+<button data-screen="catalog"><svg viewBox="0 0 24 24"><path d="M5 13h14l-2 8H7Zm7 0V9m0 1q5 0 7-7-7 0-7 7Zm0 2q-6 0-7-7 7 1 7 7Z"/></svg><span></span></button>
+</nav>
+<dialog id="ask"><strong></strong><p></p><div><button id="no"></button><button id="yes" class="cta"></button></div></dialog>
+<script src="walk-flora.js"></script><script src="garden-objects.js"></script><script src="trail-buildings.js"></script><script src="trail-scene.js"></script><script src="walk-voice.js"></script><script src="pedestrian.js"></script>
+<script src="walk-32.js"></script><script src="products.js"></script><script src="guide.js"></script>
+</body></html>
