@@ -105,18 +105,18 @@
    if(current!=='uz')observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:attrs});
    if(walker)walker.setLanguage(current);
  }
- function page(id){
+ function page(id,rows,onMap,preserve=false){
    const walk=id==='nav',wrap=document.querySelector('.wrap');
    wrap.classList.toggle('walk-layout',walk);
    wrap.classList.toggle('distance-layout',id==='distance');
    document.body.classList.toggle('gardenHome',id==='home');
-   if(!walk){if(walker)walker.hide();return}
+   if(!walk){if(walker)walker.hide(preserve);return}
    if(walker)walker.show();
    else{
      const mount=document.getElementById('walkMount');
      if(!mount)return;
      try{
-       walker=window.createGardenWalk(mount,current,()=>window.tab('distance'));
+       walker=window.createGardenWalk(mount,current,()=>window.tab('distance'),onMap);
      }catch(err){
        console.error('Garden navigator',err);
        const note=document.createElement('p');note.textContent='Navigator yuklanmadi. Sahifani yangilang.';
@@ -125,13 +125,14 @@
        back.onclick=()=>window.tab('distance');mount.replaceWith(note,back);return;
      }
    }
+   walker.refreshRegistry(rows||[]);
  }
  // Localize browser dialogs synchronously. Never modify user responses.
  for(const key of ['alert','confirm','prompt']){
    const original=window[key].bind(window);
    window[key]=(question,...args)=>original(text(question),...args);
  }
- window.GardenUI=Object.freeze({page,scan,text});
+ window.GardenUI=Object.freeze({page,scan,text,chooseRegistry(id){walker?.chooseRegistry(id)}});
  buttons.forEach(b=>b.addEventListener('click',()=>choose(b.dataset.language)));
  document.querySelectorAll('button[data-tour]').forEach(b=>{
    const index=Number(b.dataset.tour);

@@ -75,3 +75,20 @@
 .tourOptions b,.tourOptions em {display:block}
 .tourOptions b {font-size:15px}
 .tourOptions em {font:italic 14px Georgia,serif;color:#466356;margin-top:4px}
+
+/* One route, shown both on the visitor map and in the seasonal view. */
+.mapbox{position:relative;isolation:isolate}
+#mapRoute[hidden]{display:none}
+#mapRoute{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);z-index:1001;display:flex;align-items:center;gap:9px;width:max-content;max-width:calc(100% - 16px);background:#fffffff7;border:1px solid #d8e3db;border-radius:12px;box-shadow:0 4px 25px #153e3221;padding:9px 10px 9px 15px}
+#mapRoute>div{min-width:0}
+#mapRoute span{font-size:12px;color:#80562a;display:block}
+#routeName{overflow-wrap:anywhere;margin-right:8px}
+#routeMetres{color:#1558a0;white-space:nowrap}
+#clearMapRoute{font-size:21px;background:#e9f1eb;color:#14513b;padding:7px 11px}
+#map .sampleLabel{color:#15513f;font-weight:700;border:0;padding:4px 8px;border-radius:6px}
+#view-nav{scroll-margin-top:48px}
+#homeList [data-walk]{background:#145b40}
+#homeList [data-home]{background:#e4f1e9;color:#164534}
+@media(max-width:800px){#view-nav{scroll-margin-top:0}#mapRoute{font-size:12px;gap:5px}#mapRoute button{padding:9px 7px;font-size:12px}}
+
+#demoFlag:not([hidden]){position:absolute;top:14px;right:14px;z-index:601;padding:7px 11px;background:#fffbef;border:1px solid #efe5cb;border-radius:10px;color:#634b26;font-size:12px;font-weight:600;pointer-events:none}

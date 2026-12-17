@@ -3611,5 +3611,46 @@ window.gardenWords={
  "Internetda joylashtirilgan GitHub repozitoriyasi ochiq. Ilova kodi hammaga ko‘rinadi. «Xodim kabineti» bo‘limida shaxsiy akkaunt bilan kirib, markaziy bazada qoralama saqlash va tekshiruvga yuborish mumkin. Mahalliy demo alohida ishlaydi.": [
   "Код приложения доступен в открытом репозитории на GitHub. Войдите в кабинет сотрудника, чтобы сохранить черновик в центральной базе и отправить его на проверку. Локальная демоверсия работает отдельно.",
   "The application code is public on GitHub. Sign in to the staff workspace to save a draft in the central database and submit it for review. The local demo operates separately."
+ ],
+ "Navigatorni ochish": [
+  "Открыть навигатор",
+  "Open navigator"
+ ],
+ "← Navigator": [
+  "← Навигатор",
+  "← Navigator"
+ ],
+ "O‘simlikni tanlang, unga yaqin yo‘lakni toping va bog‘ bo‘ylab virtual sayr qiling.": [
+  "Выберите растение, найдите ближайшую к нему дорожку и совершите виртуальную прогулку по саду.",
+  "Choose a plant, find the nearest path and take a virtual walk through the garden."
+ ],
+ "Asosiy xarita yuklanmadi. Navigatorni ochishingiz mumkin.": [
+  "Основная карта не загрузилась. Откройте навигатор.",
+  "The main map could not load. You can still open the navigator."
+ ],
+ "Yo‘lak bo‘ylab": [
+  "Маршрут по дорожкам",
+  "Plan a walking route"
+ ],
+ "Masofani o‘lchash": [
+  "Измерить расстояние",
+  "Measure distance"
+ ],
+ "Sinov yo‘nalishi": [
+  "Пробный маршрут",
+  "Trial route"
+ ],
+ "Yo‘l bog‘ kirishidan boshlanadi. «Mening joyim» orqali boshlanish nuqtasini o‘zgartiring. «Xarita» va «Manzara» orasida o‘tganda yo‘nalish saqlanadi. Sinov yo‘laklari dalada tekshirilmagan.": [
+  "Маршрут начинается у входа. «Моё место» меняет точку старта. При переключении карты и пейзажа маршрут сохраняется. Дорожки не проверены на местности.",
+  "Routes start at the entrance. Use “My location” to change the start. Switching between the map and landscape keeps your route. The trial paths have not been field-checked."
+ ],
+ "Namunaviy nuqtalar": ["Условные точки","Sample locations"],
+ "Piyoda yo‘lni ko‘rish uchun manzilni tanlang va «Yo‘lak bo‘ylab»ni bosing. GPS yordamida to‘g‘ri chiziqli masofani ham o‘lchashingiz mumkin.": [
+  "Выберите цель и нажмите «Маршрут по дорожкам». С помощью GPS можно также измерить расстояние по прямой.",
+  "Choose a destination and select “Plan a walking route”. You can also use GPS to measure the straight-line distance."
+ ],
+ "Xaritadagi belgini bosib, pasportni oching yoki «Navigator»ni tanlang.": [
+  "Нажмите на точку на карте, чтобы открыть паспорт или выбрать навигатор.",
+  "Select a map marker to open its record or choose Navigator."
  ]
 };
