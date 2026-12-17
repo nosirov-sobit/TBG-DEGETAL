@@ -426,8 +426,10 @@ nav button[data-tab="shop"].active{background:#145b40;color:#fff}
 <div id="mapRoute" hidden><div><span>Sinov yo‘nalishi</span><strong id="routeName"></strong><b id="routeMetres"></b></div>
 <button type="button" data-go="nav">Navigator</button><button type="button" id="clearMapRoute" aria-label="Yopish">×</button></div></div></div><div id="galleryLightbox" class="galleryLightbox" role="dialog" aria-modal="true" aria-label="Fotosurat ko‘rish" hidden><div class="galleryLightboxBox"><button type="button" class="galleryClose" id="galleryClose" aria-label="Yopish">✕</button><img id="galleryLarge" alt="Fotosuratning kattalashtirilgan ko‘rinishi"><p id="galleryLightboxCaption"></p></div></div><div id="toast"></div><div id="reportPrintArea"></div><footer>© Tashkent Botanical Garden · OpenStreetMap xaritasi internet orqali yuklanadi · 3.2 · Sinov versiyasi</footer>
 <script src="./words-32.js?v=nav1"></script>
-<script src="./walk-32.js?v=nav1"></script>
-<script src="./ui-32.js?v=nav1"></script>
+<script src="./field-store.js?v=field1"></script>
+<script src="./field-book.js?v=field1"></script>
+<script src="./walk-32.js?v=field1"></script>
+<script src="./ui-32.js?v=field1"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
 const SCIENCE_KEY='tbg-gis-research-powo-iucn-v27';const KEY='tbg-gis-v1',MKEY='tbg-gis-monitor-v2',PHOTO_KEY='tbg-gis-photos-v2',GALLERY_KEY='tbg-gis-passport-gallery-v24';let data=[],history=[],photos={},gallery={},scienceLinks={},selectedId='',userPoint=null,visitIds=[],userMarker=null;let editorView=localStorage.getItem('tbg-ux-mode-v21')==='editor';const privateTabs=new Set(['dashboard','monitor','manage','data','shop-admin','science']);function editorRequired(){if(editorView)return true;alert('Bu amal ilmiy xodimning sinov ko‘rinishida. Yuqoridan «Mahalliy demo» ni tanlang. Bu haqiqiy login emas.');return false;}const $=id=>document.getElementById(id);function load(k,fallback){try{const a=JSON.parse(localStorage.getItem(k));return a===null?fallback:a}catch{return fallback}}data=load(KEY,[]);if(!Array.isArray(data))data=[];history=load(MKEY,[]);if(!Array.isArray(history))history=[];photos=load(PHOTO_KEY,{});if(!photos||typeof photos!=='object')photos={};gallery=load(GALLERY_KEY,{});if(!gallery||typeof gallery!=='object'||Array.isArray(gallery))gallery={};scienceLinks=load(SCIENCE_KEY,{});if(!scienceLinks||typeof scienceLinks!=='object'||Array.isArray(scienceLinks))scienceLinks={};function persist(){try{localStorage.setItem(KEY,JSON.stringify(data));localStorage.setItem(MKEY,JSON.stringify(history));localStorage.setItem(PHOTO_KEY,JSON.stringify(photos));return true}catch(e){alert('Xotira to‘ldi. JSON eksport qiling yoki fotosurat hajmini kamaytiring. '+e.message);return false}}function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2700)}function uuid(){return globalThis.crypto&&crypto.randomUUID?crypto.randomUUID():'tbg-'+Date.now()+'-'+Math.random().toString(36).slice(2)}const fields=['id','kind','name','uzName','inv','age','health','lat','lng','planted','by','sector','height','dbh','note'];
 
@@ -1227,7 +1229,11 @@ backupStatus();
 loadShopPublished();
 
 render();renderMonitor()
-function openGardenWalkLink(){ if(location.hash==='#navigator') tab('nav') }
+function openGardenWalkLink(){
+ if(location.hash!=='#navigator'&&location.hash!=='#dala')return;
+ tab('nav');
+ window.GardenUI?.openNotebook?.(location.hash==='#dala');
+}
 window.addEventListener('hashchange',openGardenWalkLink);
 openGardenWalkLink();
 </script>

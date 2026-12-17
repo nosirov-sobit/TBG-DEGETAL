@@ -348,6 +348,64 @@ function planToPoint(from,point){
  return route?{route,...dest}:null;
 }
 
+// Preview a single validated fix stream. Never add its coordinates to the
+// shared graph, bridge gaps, or draw a leg from the path to the tree.
+function planRecorded(track,view){
+ const fail=error=>({error});
+ if(!Array.isArray(track)||track.length>10000)return fail('badTrack');
+ if(track.length<2)return fail('shortTrack');
+ if(!trialInside(view))return fail('outsideTrack');
+ const line=[];
+ for(let i=0;i<track.length;i++){
+  const fix=track[i],prev=track[i-1];
+  if(!fix||!Array.isArray(fix.p)||fix.p.length!==2||!fix.p.every(Number.isFinite)||
+     !Number.isFinite(fix.a)||fix.a<=0||fix.a>20)return fail('badTrack');
+  const p=xy(fix.p);
+  if(!trialInside(p))return fail('outsideTrack');
+  if(i){
+   const d=GardenField.distance(prev.p,fix.p);
+   // GeoJSON round trips have no timestamps. Live fixes do.
+   if(!Number.isFinite(d)||d<3||d>45||
+      (fix.t!=null&&prev.t!=null&&!(d<=4.5*(fix.t-prev.t)/1000)))return fail('badTrack');
+   if(!trialSegment(line[i-1],p))return fail('outsideTrack');
+  }
+  line.push(p);
+ }
+ if(calcDist(line[0],pts.start)>calcDist(line[line.length-1],pts.start))line.reverse();
+ const gateGap=calcDist(line[0],pts.start)*PX;
+ if(gateGap>20||!trialSegment(pts.start,line[0]))return fail('farGate');
+ const n=nearest(view,[{line}]);
+ if(n.d>12||!trialSegment(view,n.pt))return fail('farView');
+ const trimmed=[...line.slice(0,n.i),n.pt];
+ if(lengthOf(trimmed)<3)return fail('shortTrack');
+ const route=shortest('start','!view',[{a:'start',b:'!view',line:trimmed}]);
+ if(!route)return fail('badTrack');
+ // Evaluate turns over 14 m either side of a fix, not noisy 3 m steps.
+ // The two cursors only advance so even long recordings are linear.
+ const sample=()=>{
+  let i=1;
+  return d=>{
+   while(route.ds[i]<d)i++;
+   const a=route.line[i-1],b=route.line[i],f=(d-route.ds[i-1])/(route.ds[i]-route.ds[i-1]);
+   return [a[0]+f*(b[0]-a[0]),a[1]+f*(b[1]-a[1])];
+  };
+ };
+ const before=sample(),after=sample();
+ for(let i=1;i<route.line.length-1;i++){
+  const d=route.ds[i];
+  if(d<=14||route.total-d<=14)continue;
+  const a=before(d-14),b=route.line[i],c=after(d+14),ang=deltaAngle(a,b,c);
+  if(Math.abs(ang)<40||Math.abs(ang)>145||Math.min(calcDist(a,b),calcDist(b,c))*PX<9)continue;
+  const last=route.turns[route.turns.length-1];
+  if(last&&d-last.d<20){
+   if(Math.abs(ang)<=Math.abs(last.ang))continue;
+   route.turns.pop();
+  }
+  route.turns.push({node:'fieldBend',d,ang});
+ }
+ return {route,gap:n.d,gateGap};
+}
+
 function plantGrove(){
  let seed=103;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  for(let y=78;y<682;y+=9.6)for(let x=319;x<918;x+=9.6){
@@ -378,7 +436,7 @@ function resize(){
  W=cv.clientWidth;H=cv.clientHeight;dpr=Math.min(2,devicePixelRatio||1);
  if(!W||!H)return;
  for(const buf of [cv,back]){buf.width=Math.round(W*dpr);buf.height=Math.round(H*dpr)}
- pan=[0,0];drawBase();if(tabMode==='field')focusGps();else if(closeView)frameStop();
+ pan=[0,0];drawBase();if(tabMode==='field')focusGps();else if(tabMode==='book'&&book.points)notebookFocus(book.points);else if(closeView)frameStop();
 }
 function poly(points,fill,stroke,w=1,close=true){
  c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
@@ -484,9 +542,34 @@ function pin(p,txt,color,index,shift=0){
  c.textAlign='center';c.textBaseline='middle';c.fillText(txt,xx+bw/2,yy+bh/2+1,bw-12);
  hit.push({x:xx,y:yy,w:bw,h:bh,index},{x:x-10,y:y-10,w:20,h:20,index});
 }
+// Mark the actual two measurements without implying a route between them.
+function drawNotebook(){
+ if(track.length>1){
+  const trace=track.map(f=>xy(f.p));line(trace,'#fff',6);line(trace,'#6439ab',3);
+ }
+ const records=book.markers;
+ for(const r of records){
+  for(const key of ['view','tree']){
+   const pt=r[key];if(!pt)continue;
+   const p=project(xy(pt.p)), tree=key==='tree', col=tree?'#0a623c':'#105cbd';
+   if(book.editing()&&pt.a)dot(p,pt.a*scale/PX,tree?'#0a623c23':'#105cbd24',col,1,tilt);
+   dot(p,book.editing()?11:6,col,'#fff',2);
+   if(book.editing()){
+    c.font='bold 12px Arial';c.fillStyle='white';c.textAlign='center';c.textBaseline='middle';
+    c.fillText(tree?'1':'2',p[0],p[1]);
+   }
+  }
+ }
+ if(!records.length&&!track.length){
+  line([pts.start,pts.entry,pts.gate],'#fff',7);line([pts.start,pts.entry,pts.gate],'#185eb5',4);
+  pin(pts.gate,L('gate'),'#116349',-1,57);
+  pin(pts.start,L('start'),'#1253a8',-1,-45);
+ }
+}
 function paint(){
  c=main;c.setTransform(1,0,0,1,0,0);c.drawImage(back,0,0);
  c.setTransform(dpr,0,0,dpr,0,0);c.lineCap='round';c.lineJoin='round';hit=[];
+ if(tabMode==='book'){drawNotebook();return}
  if(tabMode==='field'){
   if(track.length){
    const polyline=track.map(f=>xy(f.p));
@@ -507,7 +590,7 @@ function paint(){
  line(route.line,'#ffffff',width+3.5);
  line(route.line,'#1160c5',width);
  if(done>0) line(dive,'#087453',width);
- for(const t of route.turns)dot(project(pts[t.node]),width*.78,t.d<done?'#067b59':'#1160c5','white',1.4);
+ for(const t of route.turns)dot(project(pts[t.node]||at(route,t.d)),width*.78,t.d<done?'#067b59':'#1160c5','white',1.4);
  for(let i=36;i<route.total-20;i+=62){
    if(route.turns.some(t=>Math.abs(t.d-i)*scale/PX<16))continue;
    if(scale<1&&i%124>40)continue;
@@ -516,7 +599,7 @@ function paint(){
  }
  dot(project(route.line[route.line.length-1]),5,'#fff','#155daf',2);
  if(closeView){
-  const treeAt=project(active.loc),stopAt=project(route.line[route.line.length-1]);
+  const treeAt=project(active.loc),stopAt=project(active.view||route.line[route.line.length-1]);
   const dy=treeAt[1]<=stopAt[1]?-1:1;
   function marker(point,offset,text,color){
    const [x,y]=point;
@@ -537,7 +620,7 @@ function paint(){
  const a=project(origin),b=project(dest);
  const tight=Math.abs(a[0]-b[0])<127&&Math.abs(a[1]-b[1])<50;
  pin(dest,target===-1?shortName(active.name,W<600?15:30):W<600?L('short'+target):active.name,'#0d4434',target);
- if(!tight)pin(origin,$('from').value==='start'?L('enter'):L('origin'),'#1253a8',-1);
+ if(!tight)pin(origin,active.recorded?book.T('gateStart'):$('from').value==='start'?L('enter'):L('origin'),'#1253a8',-1);
  else dot(a,6,'#1955b2','white',2);
  if(target!==-1)for(let i=0;i<3;i++)if(i!==target)pin(stops[i].loc,L('short'+i),'#ffffff',i);
  if(gpsStart&&previousFrom==='gpsHere'){
@@ -868,6 +951,14 @@ function formatApproach(d){
 function arrival(){
  if(!route)return;
  const s=currentStop(), end=route.line[route.line.length-1],ang=deltaAngle(at(route,route.total-8),end,s.loc);
+ if(s.record&&!s.record.demo){
+  // An observed side refers to the approach from the entrance. Never guess
+  // a different side from the last edge or a GPS fix inside its error radius.
+  const dist=GardenField.distance(s.record.tree.p,s.record.view.p);
+  const uncertain=dist<=(s.record.tree.a||0)+(s.record.view.a||0);
+  words('last',uncertain?book.T('precise'):book.T('spacing')+' ≈ '+metres(dist));
+  words('activeScientific','');return;
+ }
  const dir=route.total<.1||calcDist(end,s.loc)*PX<1?'':L(Math.abs(ang)<25?'ahead':Math.abs(ang)>155?'behind':ang<0?'leftSide':'rightSide');
  const m=metres(calcDist(s.loc,end)*PX),suffix=dir?', '+dir:'';
  if(lang==='uz'){
@@ -908,6 +999,7 @@ function setLanguage(code,save=true){
  }
  $('field').setAttribute('aria-label',L('field'));
  if($('localSelect').options.length)$('localSelect').options[0].textContent=L('chooseLocal');
+ book?.translate();if(target===-1&&localStop?.record?.demo)localStop.name=book.T('demo');
  const expanded=$('samples').open;routeUI();$('samples').open=expanded;
  mapHint();arrival();words('runText',walkLabel());if(route)info();translateGPS();drawBase();
 }
@@ -1093,12 +1185,12 @@ let closeView=false,picking=false,customStart=null,previousFrom='start',oldCam=n
 function mapHint(){
  cv.classList.toggle('pick',picking);
  const f=tabMode==='field';
- $('key').hidden=view4||picking;
+ $('key').hidden=view4||picking||tabMode==='book';
  $('key').className='floating '+(f?'fieldKey':closeView?'closeKey':'');
  words('key1',L(f?'gpsPos':closeView?'closeLegend':'remaining'));
  words('key2',L(f?'gpsPath':closeView?'plantLegend':'passed'));
  words('key3',L('path'));
- words('flag',tabMode==='field'?L('gpsFlag'):picking?L('pickFlag'):closeView?L('stopFlag'):L('flag'));
+ words('flag',tabMode==='book'?book.T('book'):tabMode==='field'?L('gpsFlag'):picking?L('pickFlag'):closeView?L('stopFlag'):L('flag'));
  $('detail').querySelector('span').textContent=L(closeView?'all':'close');
 }
 function leaveDetail(){
@@ -1110,7 +1202,7 @@ function centerAt(where){
  pan=[W/2-a[0],H/2-a[1]];drawBase();
 }
 function frameStop(){
- const s=currentStop(), b=route.line[route.line.length-1];
+ const s=currentStop(), b=s.view||route.line[route.line.length-1];
  zoom=1;pan=[0,0];camera();
  const gap=calcDist(b,s.loc)*scale;
  zoom=Math.min(W<600?7:6,Math.max(1,(H-288)/(gap||1)),Math.max(1,(W-175)/(gap||1)));
@@ -1154,7 +1246,7 @@ function refreshRegistry(rows){
   $('localSelect').add(new Option((i+1)+'. '+text,String(i)));
  });
  $('localChoice').hidden=!localList.length;
- if(target===-1){
+ if(target===-1&&!localStop?.record){
   const rec=localList.find(r=>r.id===localStop.id);
   if(!rec){
    localStop={name:'',latin:'',loc:null,removed:true};
@@ -1214,20 +1306,49 @@ $('here').onclick=()=>{
   },err=>error(err.code===1?'gpsDenied':'gpsFail'),{enableHighAccuracy:true,timeout:15000,maximumAge:0});
  }catch(_){error('gpsFail')}
 };
+let notebookPlan=null;
+function notebookSelect(r,recorded=false){
+ showTab('trip');
+ $('from').value='start';
+ target=-1;
+ // Associate a track by reference. Replacing the active track invalidates it.
+ localStop={id:'field:'+r.id,record:r,name:r.demo?book.T('demo'):r.name,latin:'',loc:xy(r.tree.p),view:xy(r.view.p),recorded:recorded?track:null};
+ plan();
+ root.querySelector('aside').scrollTop=0;
+ if(innerWidth<=760)$('visual').scrollIntoView({block:'start'});
+}
+function notebookFocus(r){
+ if(!W||!H||tabMode!=='book')return;
+ const points=[r?.tree,r?.view].filter(Boolean).map(f=>xy(f.p));
+ zoom=1;pan=[0,0];camera();
+ if(!points.length){drawBase();return}
+ const a=points[0],b=points[points.length-1],gap=calcDist(a,b)*scale;
+ zoom=Math.min(9,Math.max(1,(Math.min(W,H)-160)/(gap||1)));
+ centerAt([(a[0]+b[0])/2,(a[1]+b[1])/2]);
+}
+function syncBook(rows){
+ if(target!==-1||!localStop?.record||localStop.record.demo)return;
+ const item=rows.find(r=>r.id===localStop.record.id);
+ if(!item){target=0;localStop=null;plan()}
+ else if(item.updated!==localStop.record.updated){
+  localStop={...localStop,record:item,name:item.name,loc:xy(item.tree.p),view:xy(item.view.p),recorded:null};plan();
+ }
+}
 function routeUI(){
  const local=target===-1;
  const s=currentStop();
  $('notice').textContent=L(local?'localNotice':'sampleNotice');
- $('localSelect').value=local&&!s.removed?String(localList.indexOf(s)):'';
+ $('localSelect').value=local&&!s.removed&&!s.record?String(localList.indexOf(s)):'';
  $('localLabel').textContent=local?[s.name,s.latin].filter(Boolean).join(' · '):'';
- $('localLabel').hidden=!local||s.removed;
+ $('localLabel').hidden=!local||s.removed||!!s.record;
  $('samples').open=!local;
  $('results').hidden=!route;
  $('problem').hidden=!!route;
  $('problem').textContent=route?'':L(routeIssue||'empty');
  $('go').disabled=$('progress').disabled=!route||route.total<.1;
  $('reset').disabled=$('detail').disabled=!route;
- $('homeRoute').hidden=!onMap;
+ $('homeRoute').hidden=!onMap||!!s.record;
+ book?.routeCard(s,notebookPlan);
  if(!route){
   $('steps').open=false;
   for(const id of ['distance','eta','desc','next','last','activeScientific'])words(id,'');
@@ -1257,7 +1378,7 @@ function renderSteps(){
   }
   button.onclick=()=>selectStep(d);list.appendChild(button);
  }
- row(0,L(previousFrom),'●');
+ row(0,currentStop().recorded?book.T('gateStart'):L(previousFrom),'●');
  for(const turn of route.turns){
   const right=turn.ang>0;
   row(turn.d,[labels[turn.node],L(right?'toRight':'toLeft')].filter(Boolean).join(' · '),right?'↱':'↰');
@@ -1265,7 +1386,7 @@ function renderSteps(){
  row(route.total,L('watchPoint'),'◎');
 }
 $('homeRoute').onclick=()=>{
- if(!route||!onMap)return;
+ if(!route||!onMap||currentStop().record)return;
  pause();
  const geo=pt=>ll(pt).reverse();
  onMap({line:route.line.map(geo),name:currentStop().name,loc:geo(currentStop().loc),total:Math.round(route.total),sample:target});
@@ -1277,7 +1398,13 @@ function plan(){
  done=0;
  const s=currentStop();
  const from=previousFrom==='selected'?customStart:previousFrom==='gpsHere'?gpsStart.anchor:previousFrom;
- route=target===-1?(s.loc?planToPoint(from,s.loc)?.route:null):shortest(from,s.key,trialEdges);
+ notebookPlan=null;
+ if(s.record){
+  if(previousFrom!=='start'||s.recorded!==track)s.recorded=null;
+  notebookPlan=!trialInside(s.loc)?{error:"outside"}:s.recorded?planRecorded(track,s.view):
+   trialLocation(s.view,12)?planToPoint(from,s.view):null;
+  route=notebookPlan?.route||null;
+ }else route=target===-1?(s.loc?planToPoint(from,s.loc)?.route:null):shortest(from,s.key,trialEdges);
  routeIssue=s.removed?'noLonger':!s.loc?'noCoords':!route?'noRoute':'';
  [...$('plants').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===target)));
  routeUI();mapHint();
@@ -1386,6 +1513,10 @@ cv.onpointermove=e=>{
  if(view4&&zoom<=1.01&&!e.shiftKey){rotate(dx*.006)}else move(dx,dy);
 };
 cv.onpointerup=e=>{
+ if(drag&&drag.moved<7&&tabMode==='book'&&book.picking){
+  const rect=cv.getBoundingClientRect(),u=(e.clientX-rect.left-middle[0])/scale,v=(e.clientY-rect.top-middle[1])/scale/tilt;
+  drag=null;book.mapPoint(ll([582+u*cs+v*sn,381-u*sn+v*cs]));return;
+ }
  if(drag&&drag.moved<4&&tabMode==='trip'){
   const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
   if(picking){
@@ -1409,26 +1540,44 @@ function showTab(name){
  cancelFix();
  if(tabMode==='trip')lastView=closeView?oldCam.v:view4;
  picking=false;$('from').value=previousFrom;tabMode=name;pause();const field=name==='field';if(!field)stopGps();
- $('plan').hidden=field;$('record').hidden=!field;setOn('trip',!field);setOn('field',field);
-
+ const trip=name==='trip';
+ $('plan').hidden=!trip;$('record').hidden=!field;setOn('trip',trip);setOn('field',field);
+ if(book){
+  setOn('book',name==='book');
+  if(name==='book')book.enter();else book.leave();
+ }
  root.querySelector('aside').scrollTop=0;
- mode(field?false:lastView);mapHint();
+ mode(trip?lastView:false);mapHint();
+ if(name==='book'&&book.points)notebookFocus(book.points);
+ if(trip&&currentStop().record){
+  if(currentStop().recorded&&currentStop().recorded!==track)plan();else routeUI();
+ }
 }
 $('trip').onclick=()=>showTab('trip');$('field').onclick=()=>showTab('field');
 document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelFix();pause();if(watchId!==null)stopGps('hidden')}});
 window.addEventListener('pagehide',()=>{cancelFix();if(watchId!==null)stopGps()});
 window.addEventListener('beforeunload',e=>{if(changed){e.preventDefault();e.returnValue=''}});
 window.addEventListener('resize',()=>{if(host.clientWidth)resize()});
-let lastView=false;plantGrove();plan();mode(false);seasons(season);resize();setLanguage(lang,false);
+let lastView=false;
+const book=window.createFieldBook&&window.GardenNotebook?window.createFieldBook(root,{
+ lang:()=>lang,visible:()=>tabMode==='book'&&host.clientWidth>0,
+ selected:()=>target===-1?localStop?.record?.id:null,
+ route:notebookSelect,clear:()=>{target=0;plan()},show:()=>showTab('book'),sync:syncBook,
+ hasTrack:()=>track.length>=2&&!recording,inside:p=>trialInside(xy(p)),fix:GardenField.accept,distance:GardenField.distance,
+ ensureFlat:()=>{if(view4){mode(false);notebookFocus(book.points)}},focus:notebookFocus,draw:drawBase,
+ sample:()=>({id:'',inv:'',demo:true,tree:{p:ll([623,235])},view:{p:ll(pts.gate)},side:'left'})
+}):null;
+plantGrove();plan();mode(false);seasons(season);resize();setLanguage(lang,false);
 
 
+ book?.refresh();
  $('registry').onclick=openRegistry;
  return Object.freeze({
-  refreshRegistry,chooseRegistry,
+  refreshRegistry,chooseRegistry,openNotebook(active){if(book)showTab(active?'book':'trip')},
   selectPlant(index){if(index>=0&&index<stops.length){showTab('trip');target=index;plan()}},
   setLanguage:code=>setLanguage(code,false),
   show(){if(cv.clientWidth!==W||cv.clientHeight!==H)resize();else drawBase()},
-  hide(preserve=false){pause();drag=null;if(preserve)cancelFix();else forgetFix();if(watchId!==null)stopGps('hidden')}
+  hide(preserve=false){book?.stop();pause();drag=null;if(preserve)cancelFix();else forgetFix();if(watchId!==null)stopGps('hidden')}
  });
 };
 
