@@ -41,7 +41,13 @@ jobs:
           sudo setfacl -m u:"$(whoami)":rw /dev/kvm || sudo chown "$(whoami)" /dev/kvm
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
           sdkmanager 'emulator' 'system-images;android-36;google_apis;x86_64' > /tmp/sdk.log
-          echo no | avdmanager create avd --name visitor --package 'system-images;android-36;google_apis;x86_64' --device pixel_5 --force
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/garden-avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+          echo no | avdmanager create avd --name visitor --package 'system-images;android-36;google_apis;x86_64' --device pixel_5 --force --path "$ANDROID_AVD_HOME/visitor.avd"
+          test -s "$ANDROID_AVD_HOME/visitor.avd/config.ini"
+          printf 'avd.ini.encoding=UTF-8\npath=%s/visitor.avd\ntarget=android-36\n' "$ANDROID_AVD_HOME" > "$ANDROID_AVD_HOME/visitor.ini"
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep visitor
       - name: Launch trial on Android 16
         run: |
           mkdir -p proof
@@ -62,6 +68,8 @@ jobs:
           adb shell settings put system screen_off_timeout 600000
           timeout 45 adb install -t dist/Garden-test.apk
           adb shell am start -W -n uz.tashkentgarden.guide.debug/uz.tashkentgarden.guide.MainActivity
+          sleep 5
+          adb exec-out screencap -p > proof/start.png
           timeout 180 python3 test/device.py
       - uses: actions/upload-artifact@v4
         if: always()
