@@ -46,16 +46,23 @@ jobs:
         run: |
           mkdir -p proof
           export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
-          emulator -avd visitor -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back none -camera-front none > /tmp/avd.log 2>&1 &
-          trap 'tail -20 /tmp/avd.log; adb logcat -d -s AndroidRuntime:E chromium:E | tail -35; adb emu kill || true' EXIT
+          set -e
+          df -h /; emulator -list-avds; emulator -accel-check
+          adb start-server
+          emulator -avd visitor -accel on -no-metrics -no-snapshot-save -memory 3072 -cores 3 -feature -Vulkan -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -camera-back none -camera-front none > /tmp/avd.log 2>&1 &
+          runner=$!
+          trap 'tail -40 /tmp/avd.log; timeout 6 adb logcat -d -s AndroidRuntime:E chromium:E | tail -35 || true; timeout 5 adb emu kill || true' EXIT
+          sleep 7
+          kill -0 "$runner" || exit 1
           timeout 190 bash -c 'adb wait-for-device; until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
           adb shell input keyevent 82
+          adb shell wm dismiss-keyguard || true
           adb shell wm size 1080x1920
           adb shell wm density 420
           adb shell settings put system screen_off_timeout 600000
-          adb install -t dist/Garden-test.apk
+          timeout 45 adb install -t dist/Garden-test.apk
           adb shell am start -W -n uz.tashkentgarden.guide.debug/uz.tashkentgarden.guide.MainActivity
-          python3 test/device.py
+          timeout 180 python3 test/device.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
