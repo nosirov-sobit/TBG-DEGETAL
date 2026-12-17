@@ -1,0 +1,52 @@
+"""Smoke test on a new Android 16 virtual device, using only accessibility labels and taps."""
+import re, subprocess, time, xml.etree.ElementTree as ET
+from pathlib import Path
+def adb(*args):
+    return subprocess.check_output(['adb',*map(str,args)],timeout=25)
+def snap(name):
+    Path('proof',name+'.png').write_bytes(adb('exec-out','screencap','-p'))
+def screen(name,expect):
+    time.sleep(2)
+    for i in range(4):
+        adb('shell','uiautomator','dump','/sdcard/view.xml')
+        data=adb('exec-out','cat','/sdcard/view.xml')
+        xml=ET.fromstring(data)
+        texts={}
+        for a in xml.iter('node'):
+            for key in ['text','content-desc','resource-id']:
+                s=a.get(key,'').strip()
+                if s:
+                    texts[s]=list(map(int,re.findall(r'\d+',a.get('bounds'))))
+        snap(name)
+        Path('proof',name+'.xml').write_bytes(data)
+        if all(any(k.lower() in v.lower() for v in texts) for k in expect):
+            print('PASS',name,expect,flush=True)
+            return texts
+        time.sleep(1)
+    print('Missing expected text',expect,list(texts)[:60])
+    raise AssertionError(name)
+def tap(screen,key):
+    x,y,r,b=next(box for t,box in screen.items() if key.lower() in t.lower())
+    adb('shell','input','tap',(x+r)//2,(y+b)//2)
+def back():
+    adb('shell','input','keyevent','4')
+time.sleep(4)
+s=screen('01-map',['Pasportlar','Navigator','Katalog','2D'])
+tap(s,'Pasportlar')
+s=screen('02-plants',['Quercus robur','Ginkgo biloba'])
+tap(s,'Katalog')
+s=screen('03-catalogue',['Gortenziya'])
+back()
+s=screen('04-back',['Manzara','2D','Navigator'])
+tap(s,'Navigator')
+s=screen('05-route',['Mening joyim'])
+tap(s,'Mening joyim')
+s=screen('06-consent',['Davom etish','Bekor qilish'])
+tap(s,'Davom etish')
+s=screen('07-permission',['permission_deny_button'])
+tap(s,'permission_deny_button')
+s=screen('08-declined',['Mening joyim','Katalog'])
+tap(s,'Maxfiylik siyosati')
+s=screen('09-policy',['Maxfiylik siyosati','Tashkent'])
+back()
+screen('10-return',['Navigator','Katalog','2D'])

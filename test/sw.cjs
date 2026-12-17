@@ -3,7 +3,7 @@ const events={}, location=new URL('https://nosirov-sobit.github.io/TBG-DEGETAL/s
 const pages=new Map();let offline=false;
 const cache={put:(k,r)=>pages.set(k,r.clone()),match:k=>pages.get(k)?.clone(),addAll:async assets=>{for(let p of assets)if(p.endsWith('.html'))pages.set(p,new Response('initial'))}, add:async()=>{}};
 const self={location,addEventListener:(n,f)=>events[n]=f,skipWaiting:async()=>{},clients:{claim:async()=>{}}};
-vm.runInNewContext(fs.readFileSync('play/service-worker.js','utf8'),{URL,self,caches:{open:async()=>cache,keys:async()=>[],match:cache.match},Response,Promise,fetch:async r=>{if(offline)throw Error();return new Response(new URL(r.url).pathname.split('/').pop()||'index.html')}});
+vm.runInNewContext(fs.readFileSync(__dirname+'/../service-worker.js','utf8'),{URL,self,caches:{open:async()=>cache,keys:async()=>[],match:cache.match},Response,Promise,fetch:async r=>{if(offline)throw Error();return new Response(new URL(r.url).pathname.split('/').pop()||'index.html')}});
 (async()=>{
  for(let e of ['install','activate'])await new Promise((ok,fail)=>events[e]({waitUntil:p=>p.then(ok,fail)}));
  async function visit(path){let p;events.fetch({request:{url:new URL(path,location).href,mode:'navigate',method:'GET'},respondWith:q=>p=q});if(p)return (await p).text()}

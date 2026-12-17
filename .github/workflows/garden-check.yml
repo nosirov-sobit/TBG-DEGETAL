@@ -1,0 +1,64 @@
+name: Verify garden visitor preview
+on:
+  push:
+    branches: [play/visitor-android-1]
+    paths: ['test/device.py', '.github/workflows/garden-check.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node test/sw.cjs
+      - name: Verify public pages and current catalogue
+        run: |
+          for name in privacy.html katalog.html shop-catalog.json; do
+            curl --max-time 16 --retry 2 -fsSL "https://nosirov-sobit.github.io/TBG-DEGETAL/$name" -o /tmp/online
+            cmp "$name" /tmp/online
+            echo "$name is live and matches the audited file"
+          done
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: Garden-Android-trial
+          github-token: ${{ github.token }}
+          run-id: 50092855336
+          path: dist
+      - name: Verify trial and prepare API 36
+        run: |
+          echo 'fafe51ecd011e84c90b27c3fc4ede1fa2a8b8c6faa3b791420110e73550e3795  dist/Garden-test.apk' | sha256sum -c -
+          sudo setfacl -m u:"$(whoami)":rw /dev/kvm || sudo chown "$(whoami)" /dev/kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          sdkmanager 'emulator' 'system-images;android-36;google_apis;x86_64' > /tmp/sdk.log
+          echo no | avdmanager create avd --name visitor --package 'system-images;android-36;google_apis;x86_64' --device pixel_5 --force
+      - name: Launch trial on Android 16
+        run: |
+          mkdir -p proof
+          export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          emulator -avd visitor -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back none -camera-front none > /tmp/avd.log 2>&1 &
+          trap 'tail -20 /tmp/avd.log; adb logcat -d -s AndroidRuntime:E chromium:E | tail -35; adb emu kill || true' EXIT
+          timeout 190 bash -c 'adb wait-for-device; until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
+          adb shell input keyevent 82
+          adb shell wm size 1080x1920
+          adb shell wm density 420
+          adb shell settings put system screen_off_timeout 600000
+          adb install -t dist/Garden-test.apk
+          adb shell am start -W -n uz.tashkentgarden.guide.debug/uz.tashkentgarden.guide.MainActivity
+          python3 test/device.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Android-16-screen-check
+          path: proof
+          retention-days: 7
