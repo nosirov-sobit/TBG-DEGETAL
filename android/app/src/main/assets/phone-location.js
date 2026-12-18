@@ -1,6 +1,7 @@
 /* Foreground-only location display for the packaged visitor guide. */
-window.createPhoneLocation = function ({host, root, walker, t}) {
+window.createPhoneLocation = function (options) {
   'use strict';
+  const {host, root, walker, t}=options;
   const w=id=>root.getElementById(id);
   const status=document.createElement('p');
   status.id='phoneStatus';status.hidden=true;status.setAttribute('role','status');
