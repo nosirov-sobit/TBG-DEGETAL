@@ -30,16 +30,17 @@
  @media(max-height:480px){:host(.overview) main,:host(.overview) #visual{height:calc(100vh - 94px);min-height:270px}}
  `;
  root.appendChild(style);
- const orig=w('here').onclick,ask=$('ask');
+ const phone=window.createPhoneLocation({host:mount,root,walker,t}),ask=$('ask');
  w('here').onclick=()=>{
+    if(phone.active){phone.stop();return}
     if(ask.open)return;
-    if(ask.showModal)ask.showModal();else if(confirm(ask.querySelector('p').textContent))orig();
+    if(ask.showModal)ask.showModal();else if(confirm(ask.querySelector('p').textContent))phone.start();
  };
- $('yes').onclick=()=>{ask.close();orig()};
+ $('yes').onclick=()=>{ask.close();phone.start()};
  $('no').onclick=()=>ask.close();
  function go(id){
    if(ask.open)ask.close();
-   if(id!==screen)walker.hide();
+   if(id!==screen){phone.stop(false);walker.hide()}
    screen=id;
    for(const b of document.querySelectorAll('[data-screen]'))b.setAttribute('aria-pressed',String(b.dataset.screen===id));
    mount.hidden=!['map','route'].includes(id);mount.classList.toggle('overview',id==='map');
@@ -59,20 +60,22 @@
    $('more').firstElementChild.textContent=privacy;
    $('policy').href=$('more').firstElementChild.href='privacy.html#'+lang;
    ask.querySelector('strong').textContent=t('Mening joyim','Моё местоположение','My location');
-   ask.querySelector('p').textContent=t('Navigator eng yaqin yo‘lakni topish uchun joyingizni bir marta aniqlaydi. Aniq joylashuv faqat qurilmada ishlatiladi. Ruxsat bermasangiz, kirishdan yo‘l tanlashingiz mumkin.','Навигатор один раз определит точное местоположение, чтобы найти ближайшую дорожку. Координаты останутся на устройстве. Без разрешения можно начать от входа.','To find a nearby path, the navigator checks your precise location once. Coordinates stay on this device. You can start at the entrance without granting access.');
+   ask.querySelector('p').textContent=t('Navigator ochiq turganda joyingiz va aniqlik doirasi muntazam yangilanadi. Koordinatalar faqat shu qurilmada ishlatiladi. GPSni tugma bilan to‘xtatish mumkin; boshqa bo‘limga o‘tsangiz yoki ilovani yopsangiz ham to‘xtaydi. Ruxsatsiz bog‘ kirishidan yo‘l tanlash mumkin.','Пока навигатор открыт, ваше положение и область точности будут обновляться. Координаты остаются на устройстве. GPS остановится по кнопке, при переходе в другой раздел или закрытии приложения. Без разрешения можно начать от входа.','While Directions is open, your position and accuracy circle update. Coordinates stay on this device. GPS stops when you tap Stop, leave this section or close the app. You can start at the entrance without granting access.');
    $('yes').textContent=t('Davom etish','Продолжить','Continue');
    $('no').textContent=t('Bekor qilish','Отмена','Cancel');
    const help=root.querySelector('[data-t="help2"]');
    if(help)help.textContent=help.textContent.split(/ Mahalliy reyestrdan| Растение из местного| A plant selected/)[0];
-   drawPages();
+   drawPages();phone.refresh();
  }
+ $('policy').addEventListener('click',()=>phone.stop(false));
+ $('more').addEventListener('click',()=>phone.stop(false));
  document.querySelectorAll('[data-screen]').forEach(b=>b.onclick=()=>go(b.dataset.screen));
  $('language').onchange=e=>{
    if(!languages.includes(e.target.value))return;
    lang=e.target.value;try{localStorage.setItem('language',lang)}catch{}
    walker.setLanguage(lang);label();
  };
- window.gardenClearLocation=()=>{if(ask.open)ask.close();walker.hide()};
+ window.gardenClearLocation=()=>{if(ask.open)ask.close();phone.stop(false);walker.hide()};
  window.gardenBack=()=>{
    if(ask.open){ask.close();return true}
    if(!mount.hidden&&!w('walkPassport').hidden){w('passportClose').click();return true}

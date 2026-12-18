@@ -1,0 +1,152 @@
+name: Verify live GPS Android preview
+on:
+  push:
+    branches: [fix/android-live-location]
+    paths: ['android/**', 'walk-32.js', 'privacy.html', 'test/gps-browser.cjs', '.github/workflows/garden-gps.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare the exact packaged web assets
+        run: |
+          python3 android/prepare.py
+          node --check android/app/build/generated/guide/walk-32.js
+          node --check android/app/build/generated/guide/phone-location.js
+          node --check android/app/build/generated/guide/guide.js
+          node --check test/gps-browser.cjs
+      - name: Install browser test dependency
+        run: |
+          npm install --prefix /tmp/garden-gps-test --no-save playwright@1.56.1
+          /tmp/garden-gps-test/node_modules/.bin/playwright install --with-deps chromium
+      - name: Exercise location accuracy, movement and lifecycle in the real guide
+        env:
+          PLAYWRIGHT_MODULE: /tmp/garden-gps-test/node_modules/playwright
+        run: node test/gps-browser.cjs android/app/build/generated/guide
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Garden-GPS-browser-proof
+          path: proof/gps-browser/
+          if-no-files-found: warn
+          retention-days: 14
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+          cache-disabled: true
+      - name: Install Android tools
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;35.0.0' 'emulator' 'system-images;android-34;google_apis;x86_64'
+      - name: Build and lint the standalone GPS preview
+        working-directory: android
+        run: gradle --no-daemon :app:assembleDebug :app:lintDebug
+      - name: Verify APK contents, permissions and signature
+        run: |
+          set -euo pipefail
+          mkdir -p proof/android delivery
+          cp android/app/build/outputs/apk/debug/app-debug.apk delivery/Garden-GPS.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --min-sdk-version 26 --max-sdk-version 34 --verbose --print-certs delivery/Garden-GPS.apk > proof/android/signature.txt
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging delivery/Garden-GPS.apk | tee proof/android/package.txt
+          grep -q "name='uz.tashkentgarden.guide.gpspreview'" proof/android/package.txt
+          grep -q "application-label:'Garden · GPS TEST'" proof/android/package.txt
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump xmltree delivery/Garden-GPS.apk AndroidManifest.xml > proof/android/manifest.txt
+          if grep -Eq 'android:testOnly.*(0xffffffff|true)' proof/android/manifest.txt; then exit 1; fi
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions delivery/Garden-GPS.apk | tee proof/android/permissions.txt
+          if grep -Eq 'permission\.(INTERNET|ACCESS_BACKGROUND_LOCATION|READ_MEDIA|CAMERA|READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE|RECORD_AUDIO|AD_ID)' proof/android/permissions.txt; then exit 1; fi
+          python3 android/audit.py delivery/Garden-GPS.apk
+      - name: Prepare Android 14 device
+        run: |
+          set -euo pipefail
+          sudo setfacl -m u:"$(whoami)":rw /dev/kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/garden-gps-api34-avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+          echo no | avdmanager create avd --name garden34 --package 'system-images;android-34;google_apis;x86_64' --device pixel_5 --force --path "$ANDROID_AVD_HOME/garden34.avd"
+          printf 'avd.ini.encoding=UTF-8\npath=%s/garden34.avd\ntarget=android-34\n' "$ANDROID_AVD_HOME" > "$ANDROID_AVD_HOME/garden34.ini"
+      - name: Install normally and launch on Android 14
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          adb start-server
+          emulator -avd garden34 -accel on -no-metrics -memory 3072 -cores 3 -feature -Vulkan -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back none -camera-front none > /tmp/garden-gps-avd.log 2>&1 &
+          garden_emulator_pid=$!
+          trap 'tail -30 /tmp/garden-gps-avd.log; timeout 5 adb emu kill || true' EXIT
+          sleep 6
+          kill -0 "$garden_emulator_pid"
+          timeout 190 bash -c 'adb wait-for-device; until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
+          adb shell input keyevent 82
+          adb shell wm dismiss-keyguard || true
+          adb shell wm size 1080x1920
+          adb shell wm density 420
+          adb shell settings put system screen_off_timeout 600000
+          adb logcat -c
+          timeout 60 adb install delivery/Garden-GPS.apk | tee proof/android/install.txt
+          grep -q '^Success' proof/android/install.txt
+          adb shell am start -W -n uz.tashkentgarden.guide.gpspreview/uz.tashkentgarden.guide.MainActivity | tee proof/android/launch.txt
+          sleep 8
+          adb shell pidof uz.tashkentgarden.guide.gpspreview | tee proof/android/process.txt
+          adb exec-out screencap -p > proof/android/android14-start.png
+          adb shell uiautomator dump /sdcard/garden-window.xml
+          adb pull /sdcard/garden-window.xml proof/android/android14-window.xml
+          timeout 8 adb logcat -d -s AndroidRuntime:E > proof/android/runtime-errors.txt
+          if grep -q 'FATAL EXCEPTION' proof/android/runtime-errors.txt; then exit 1; fi
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse("proof/android/android14-window.xml")
+          labels = " ".join(n.attrib.get("text","") + " " + n.attrib.get("content-desc","") for n in root.iter("node"))
+          assert "Navigator" in labels, labels
+          assert "Pasportlar" in labels, labels
+          print("Android 14: standalone APK installed without -t, opened and visitor navigation rendered.")
+          PY
+      - name: Package the verified bytes
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import zipfile, hashlib
+          directory = Path("delivery")
+          apk = directory / "Garden-GPS.apk"
+          with zipfile.ZipFile(directory / "Garden-GPS.zip", "w", compression=zipfile.ZIP_DEFLATED) as z:
+              z.write(apk, apk.name)
+          with zipfile.ZipFile(directory / "Garden-GPS.zip") as z:
+              assert z.testzip() is None
+              assert z.read(apk.name) == apk.read_bytes()
+          lines = [hashlib.sha256(p.read_bytes()).hexdigest()+"  "+p.name for p in (apk, directory/"Garden-GPS.zip")]
+          (directory/"SHA256SUMS.txt").write_text("\n".join(lines)+"\n")
+          print("APK bytes:", apk.stat().st_size)
+          print("\n".join(lines))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Garden-GPS-verified
+          path: delivery/
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Garden-GPS-Android14-proof
+          path: |
+            proof/android/
+            android/app/build/reports/lint-results-debug.txt
+          if-no-files-found: warn
+          retention-days: 14
