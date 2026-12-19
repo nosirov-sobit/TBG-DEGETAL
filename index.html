@@ -147,6 +147,7 @@ nav button[data-tab="shop"].active{background:#145b40;color:#fff}
 .cloudWarn{background:#fff7e9;border:1px solid #eddbba;border-radius:9px;padding:12px;font-size:13px;line-height:1.55;color:#835b30}
 #cloudUserId{overflow-wrap:anywhere;user-select:all}
 @media(max-width:1000px){.cloudGrid{grid-template-columns:1fr}.cloudStaffRow{grid-template-columns:1fr 1fr;align-items:center}}
+#editorMode[hidden]{display:none!important}
 </style><link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#145b40">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -162,7 +163,7 @@ nav button[data-tab="shop"].active{background:#145b40;color:#fff}
 <button type="button" lang="uz" data-language="uz" aria-pressed="true" aria-label="O‘zbekcha" title="O‘zbekcha">UZ</button>
 <button type="button" lang="ru" data-language="ru" aria-pressed="false" aria-label="Русский" title="Русский">RU</button>
 <button type="button" lang="en" data-language="en" aria-pressed="false" aria-label="English" title="English">EN</button>
-</div></div><div class="modeBtns"><button type="button" id="visitorMode" class="modeBtn">Tashrifchi</button><button type="button" id="editorMode" class="modeBtn">Xodim ishlari</button><button id="cloudOpen" class="modeBtn" type="button" data-go="cloud">Xodim kabineti</button></div></div></header><nav id="tabs" aria-label="Asosiy bo‘limlar"><button data-tab="home" class="active">Bosh sahifa</button><button data-tab="registry">Reyestr</button><button data-tab="passport">Pasport</button><button data-tab="nav">Navigator</button><button data-tab="shop">O‘simliklar savdosi</button><button data-tab="shop-admin" data-editor="1">Sotuvni boshqarish</button><button data-tab="dashboard" data-editor="1">Ilmiy panel</button><button data-tab="science" data-editor="1">POWO / IUCN</button><button data-tab="monitor" data-editor="1">Monitoring</button><button data-tab="manage" data-editor="1">Kiritish</button><button data-tab="data" data-editor="1">Ma’lumot</button><button data-tab="cloud">Markaziy boshqaruv</button><button data-tab="project">Loyiha haqida</button></nav>
+</div></div><div class="modeBtns"><button type="button" id="visitorMode" class="modeBtn">Tashrifchi</button><button type="button" id="editorMode" class="modeBtn" hidden>Xodim ishlari</button><button id="cloudOpen" class="modeBtn" type="button" data-go="cloud">Xodim kabineti</button></div></div></header><nav id="tabs" aria-label="Asosiy bo‘limlar"><button data-tab="home" class="active">Bosh sahifa</button><button data-tab="registry">Reyestr</button><button data-tab="passport">Pasport</button><button data-tab="nav">Navigator</button><button data-tab="shop">O‘simliklar savdosi</button><button data-tab="shop-admin" data-editor="1">Sotuvni boshqarish</button><button data-tab="dashboard" data-editor="1">Ilmiy panel</button><button data-tab="science" data-editor="1">POWO / IUCN</button><button data-tab="monitor" data-editor="1">Monitoring</button><button data-tab="manage" data-editor="1">Kiritish</button><button data-tab="data" data-editor="1">Ma’lumot</button><button data-tab="cloud">Markaziy boshqaruv</button><button data-tab="project">Loyiha haqida</button></nav>
 <section class="shared-sync" aria-live="polite"><div><strong id="sharedStatus">Umumiy baza yuklanmoqda…</strong><small id="sharedError"></small></div><button id="sharedRefresh" type="button" class="secondary">Yangilash</button></section>
 <section class="garden-cover" aria-labelledby="garden-title">
 <span>O‘simliklar kolleksiyasi</span>
@@ -1011,6 +1012,10 @@ function setEditorMode(next,interactive=false){
   render();
 }
 $('visitorMode').onclick=()=>setEditorMode(false,true);
+// Keep staff tools hidden until the account and active staff profile are verified.
+window.addEventListener('garden:account',()=>{
+  $('editorMode').hidden=!window.GardenCloud?.getSessionContext();
+});
 $('editorMode').onclick=()=>setEditorMode(true,true);
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>tab(b.dataset.go));
 setEditorMode(editorView,false);

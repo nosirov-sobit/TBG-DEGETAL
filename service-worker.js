@@ -1,6 +1,6 @@
 /* Static application shell only. Supabase/auth/API responses are never cached
  * here. GardenData maintains a separate, curated public snapshot on-device. */
-const CACHE_VERSION='tbg-digital-pwa-v4-unified-1';
+const CACHE_VERSION='tbg-digital-pwa-v4-unified-2';
 const CORE=['./','./index.html','./mobile.html','./katalog.html','./privacy.html','./mobile-privacy.html',
   './manifest.webmanifest','./icon-192.png?v=31','./icon-512.png?v=31','./garden-logo.png','./garden-logo.png?v=2',
   './garden.css','./garden-swans.gif','./garden-still.webp','./staff-31.css','./staff-31.js?v=unified1',

@@ -123,6 +123,11 @@ async function fixture(t) {
   }
   const client={from:name=>new Query(name),auth:{
     onAuthStateChange(fn){authCallback=fn;return {data:{subscription:{unsubscribe(){authCallback=null;}}}};},
+    async signInWithPassword({email,password}){
+      if(password!=='fixture')return {error:{code:'invalid_credentials'}};
+      session={user:{id:userId,email,email_confirmed_at:'2026-01-01'}};
+      return {data:{session},error:null};
+    },
     async getSession(){return {data:{session},error:null};},
     async getUser(){return {data:{user:session?.user||null},error:null};},
     async signOut(){session=null;authCallback?.('SIGNED_OUT',null);return {error:null};}
@@ -179,6 +184,41 @@ test('desktop opens with only public records; local legacy rows never become pub
   assert.equal(f.writes.length,0);
   assert.deepEqual(JSON.parse(f.w.localStorage.getItem(KEY)),f.legacy);
   assert.doesNotMatch(f.w.localStorage.getItem(PUBLIC_CACHE),/PRIVATE|created_by|laboratory_id/);
+  assert.deepEqual(f.errors,[]);
+});
+
+test('staff tools are hidden on first paint and only appear after active staff verification',async t=>{
+  const html=fs.readFileSync(path.join(directory,'index.html'),'utf8');
+  assert.equal(JSDOM.fragment(html).querySelector('#editorMode').hidden,true);
+  const f=await fixture(t),button=f.$('editorMode');
+  const visible=()=>f.w.getComputedStyle(button).display!=='none';
+  assert.equal(visible(),false);
+  f.$('cloudOpen').click();
+  assert.ok(f.$('view-cloud').classList.contains('active'));
+  assert.ok(!f.$('cloudLoginBox').classList.contains('hidden'));
+  async function submit(password){
+    f.$('cloudEmail').value='staff@example.test';
+    f.$('cloudPassword').value=password;
+    await f.$('cloudLoginBox').onsubmit(new f.w.Event('submit'));
+  }
+  await submit('wrong');
+  assert.equal(visible(),false);
+  f.tables.tbg_staff[0].active=false;
+  await submit('fixture');
+  assert.equal(visible(),false);
+  await f.logout();
+  f.tables.tbg_staff[0].active=true;
+  const login=submit('fixture');
+  assert.equal(visible(),false);
+  await login;
+  assert.equal(visible(),true);
+  button.click();
+  assert.ok(f.$('view-dashboard').classList.contains('active'));
+  const logout=f.logout();
+  assert.equal(visible(),false);
+  await logout;
+  assert.equal(visible(),false);
+  assert.equal(f.evaluate('editorView'),false);
   assert.deepEqual(f.errors,[]);
 });
 
