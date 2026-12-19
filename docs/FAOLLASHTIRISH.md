@@ -1,0 +1,49 @@
+# Kompyuter va telefonni umumiy bazaga ulash
+
+Bu yangilanish mavjud `nosirov-sobit/TBG-DEGETAL` loyihasiga qo‘shiladi. Asosiy manba — mavjud `kiravyopkjjtxqkioyes` Supabase loyihasi. Yangi baza yoki boshqa tashkilot akkaunti kerak emas.
+
+## Hozirgi holat
+
+Kod, SQL migratsiyasi va Android manbasi tayyor. Sinovlar ajratilgan PostgreSQL bazasi va brauzer DOM modelida bajarilgan. Jonli Supabase tuzilishi va kaliti olinmaguncha ulanish faollashgan deb hisoblanmaydi. `shared-config.js` ichidagi bo‘sh kalit ataylab qoldirilgan.
+
+## Bazani faollashtirish
+
+1. Mavjud Supabase loyihasining sxemasi, yordamchi funksiyalari va RLS qoidalarini tekshiring. `sql/001_unified_public_data.sql` mavjud `tbg_staff`, `tbg_plants`, `tbg_laboratories` va `tbg_private.is_active_staff()` ni talab qiladi. Boshqa sxemaga taxminan moslashtirib ishga tushirmang.
+2. Shu loyihaning SQL Editor oynasida `sql/001_unified_public_data.sql` ni bajaring. U bitta tranzaksiyada ishlaydi. Mavjud daraxt va xodim RLS qoidalarini almashtirmaydi, qoralamalarni e’lon qilmaydi va eski yozuvlarni o‘chirmaydi. Mos kelmagan ustun yoki noto‘g‘ri ma’lumot bo‘lsa, tranzaksiya xato bilan bekor bo‘ladi.
+3. `shared-config.js` ga shu loyihaning **publishable** yoki **anon** kalitini kiriting. `service_role`, `sb_secret_…`, xodim paroli yoki sessiya tokenini qo‘ymang. Ochiq kalit foydalanuvchini xodim sifatida tizimga kiritmaydi; xodim amallari alohida login va RLS orqali himoyalanadi.
+4. `npm run check:public` bilan ommaviy RPC va asosiy jadvallarga anonim kirish yopiq ekanini tekshiring. Bu tekshiruv ma’lumot yozmaydi. Kalit yoki RPC bo‘lmasa, chiqarish tekshiruvi muvaffaqiyatsiz tugaydi.
+5. Shundan keyin veb-saytni chiqarish va aynan shu konfiguratsiyadan Android APK yig‘ish mumkin.
+
+Ochiq kalitni mavjud saytning administrator kabinetidagi **“Ulanish havolasini nusxalash”** tugmasidan ham olish mumkin. Havolani olish uchun xodim parolini hech kimga yuborish kerak emas.
+
+## Xodim qanday ishlaydi?
+
+- **Daraxtlar:** akkauntga kirish → nom, koordinata, surat va tavsif → qoralamani saqlash → tekshiruv → tasdiqlash → chop etish. Chop etilgan yozuv veb-xarita, navigator tanlovi va telefon pasportlarida ko‘rinadi.
+- **Sotuv:** savdo mas’uli yoki administrator → “Sotuvni boshqarish” → nom, narx, qoldiq, rasm va aloqa → “Sotuvga e’lon qilish” → umumiy bazaga saqlash. Endi har o‘zgarishda `shop-catalog.json` ni GitHub’ga qo‘lda yuklash kerak bo‘lmaydi.
+- **Yangilanish:** ochiq ilovada taxminan 20 soniyada, fokus qaytganda, internet tiklanganda yoki “Yangilash” bosilganda. Internet bo‘lmasa, oxirgi nusxa va uning vaqti ko‘rsatiladi.
+- **Koordinatasiz daraxt:** pasportda turadi, ammo xaritada noto‘g‘ri nuqta yaratilmaydi. Daraxt GPS tugmasi faqat ±20 m yoki yaxshiroq yangi natijani formaga oladi; xaritada qo‘lda nuqta tanlash ham mumkin.
+- **Tahrirlash to‘qnashuvi:** boshqa xodim yozuvni o‘zgartirgan bo‘lsa, eski formadan yuborilgan o‘zgarish qabul qilinmaydi. Ro‘yxatni yangilab qayta ochish kerak.
+
+## Avval kompyuterga kiritilgan ma’lumotlar
+
+Eski reyestr brauzerning `tbg-gis-v1` xotirasida bo‘lishi mumkin. U avtomatik o‘chirilmaydi yoki ommaga chiqarilmaydi.
+
+O‘sha kompyuter va o‘sha brauzerda xodim akkauntiga kiring. **Xodim ishlari → Ma’lumot → Eski yozuvlarni umumiy bazaga ko‘chirish** bo‘limini oching. Avval eski JSON nusxani saqlang, keyin ko‘chirish tugmasini bosing. Daraxtlar qoralama, mahsulotlar yashirilgan holatda ko‘chiriladi. Asl ID saqlanadi yoki eski IDdan barqaror UUID olinadi; uzilib qolgan importni takrorlash avval ko‘chirilgan yozuvlarni takrorlamaydi va serverdagi keyingi tahrirlarni ustidan yozmaydi.
+
+Pasportning asosiy surati daraxt qoralamasiga ko‘chirilishi mumkin. Tarixiy monitoring, kengaytirilgan mahalliy fotogalereya va POWO/IUCN qaydlari eski zaxirada saqlanadi; ushbu yangilanish ularni avtomatik umumiy xizmatga aylantirmaydi.
+
+## Android
+
+Paket: `uz.tashkentgarden.guide.live`; yangi kod: `4`; versiya: `2.0-unified`.
+
+APK avvalgi Garden · GPS bilan bir xil imzolash kalitida yig‘ilishi kerak. Tasdiqlangan sertifikat SHA-256:
+
+`18885773f8eddcb1177b327317aa88a013f974dbc2bc268486a085b8949957d4`
+
+Maxfiy kalit repozitoriyga kiritilmaydi. `TBG_SIGNING_DIR` alohida himoyalangan nusxa joyiga ko‘rsatiladi. Bu o‘zgaruvchi berilmagan yig‘ilma ataylab imzosiz bo‘ladi; uni foydalanuvchiga o‘rnatish uchun yubormang.
+
+Avvalgi ilovani o‘chirib yuborish shart emas. Yakuniy imzolangan APK Android’da yangilanish sifatida o‘rnatilishi kerak; buni haqiqiy telefonda ham tekshirish zarur.
+
+## Tekshirish chegarasi
+
+Mahalliy sinov haqiqiy jonli loyiha, haqiqiy akkauntlar, telefon GPS’i yoki telefon brauzerining chizishini almashtirmaydi. Chiqarishdan oldin mavjud bazada anonim o‘qish chegarasi, haqiqiy xodim saqlashi, telefon yangilanishi va bir xil sertifikat bilan o‘rnatish tasdiqlanadi.

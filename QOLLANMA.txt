@@ -1,3 +1,5 @@
+ESKI 2.6 TALQIN QO‘LLANMASI. Umumiy baza bilan ishlaydigan yangi talqin uchun docs/FAOLLASHTIRISH.md ni o‘qing. Quyidagi JSON eksport jarayoni faqat eski talqinga tegishli.
+
 TBG DIGITAL 2.6 — O‘simliklar savdosi katalogi (1-variant)
 
 1) Papkadagi 6 ta ish faylini GitHub repozitoriyasining asosiy katalogiga yuklang:

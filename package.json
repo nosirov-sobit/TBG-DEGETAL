@@ -1,0 +1,16 @@
+{
+  "name": "tbg-digital-unified",
+  "version": "4.0.0",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "description": "Shared botanical registry and catalogue for TBG web and Android",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "test:mobile": "node tools/check-mobile-dom.cjs",
+    "check:public": "node tools/check-public.cjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.3.14",
+    "jsdom": "26.1.0"
+  }
+}

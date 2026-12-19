@@ -1,0 +1,63 @@
+plugins { id 'com.android.application' version '8.13.2' }
+
+// An unset signing directory produces an unsigned build, never a new debug identity.
+// Deliverable updates must be signed with the separate stable private backup.
+def signingRoot = System.getenv('TBG_SIGNING_DIR')
+def signingPassword = signingRoot ? new File(signingRoot, 'password.txt').getText('UTF-8').trim() : null
+def repositoryRoot = rootProject.projectDir.parentFile
+def visitorAssets = new File(rootProject.projectDir, 'visitor-assets.txt').readLines('UTF-8')
+        .collect { it.trim() }.findAll { it && !it.startsWith('#') }
+if (visitorAssets.size() != visitorAssets.toSet().size()
+        || visitorAssets.any { !(it ==~ /[a-zA-Z0-9][a-zA-Z0-9._-]*/) }) {
+    throw new GradleException('Visitor assets must be unique, explicit root filenames.')
+}
+def generatedVisitorAssets = layout.buildDirectory.dir('generated/visitorAssets')
+def prepareVisitorAssets = tasks.register('prepareVisitorAssets', Sync) {
+    from(repositoryRoot) { include visitorAssets }
+    into(generatedVisitorAssets)
+    doFirst {
+        def missing = visitorAssets.findAll { !new File(repositoryRoot, it).isFile() }
+        if (missing) throw new GradleException('Missing visitor assets: ' + missing.join(', '))
+    }
+}
+
+android {
+    namespace 'uz.tashkentgarden.guide'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+    defaultConfig {
+        applicationId 'uz.tashkentgarden.guide.live'
+        minSdk 26
+        targetSdk 36
+        versionCode 4
+        versionName '2.0-unified'
+    }
+    signingConfigs {
+        if (signingRoot) {
+            live {
+                storeFile new File(signingRoot, 'garden-live.p12')
+                storeType 'PKCS12'
+                storePassword signingPassword
+                keyAlias 'garden-live'
+                keyPassword signingPassword
+            }
+        }
+    }
+    buildTypes {
+        debug { signingConfig = signingRoot ? signingConfigs.live : null }
+        release {
+            minifyEnabled false
+            signingConfig = signingRoot ? signingConfigs.live : null
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets { main { assets.srcDirs = [generatedVisitorAssets] } }
+}
+tasks.named('preBuild').configure { dependsOn(prepareVisitorAssets) }
+dependencies {
+    implementation 'androidx.webkit:webkit:1.13.0'
+    implementation 'androidx.activity:activity:1.10.1'
+}

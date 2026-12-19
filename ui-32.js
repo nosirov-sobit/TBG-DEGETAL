@@ -132,7 +132,7 @@
    const original=window[key].bind(window);
    window[key]=(question,...args)=>original(text(question),...args);
  }
- window.GardenUI=Object.freeze({page,scan,text,openNotebook(active){walker?.openNotebook(active)},chooseRegistry(id){walker?.chooseRegistry(id)}});
+ window.GardenUI=Object.freeze({page,scan,text,refreshRegistry(rows){walker?.refreshRegistry(rows)},openNotebook(active){walker?.openNotebook(active)},chooseRegistry(id){walker?.chooseRegistry(id)}});
  buttons.forEach(b=>b.addEventListener('click',()=>choose(b.dataset.language)));
  document.querySelectorAll('button[data-tour]').forEach(b=>{
    const index=Number(b.dataset.tour);
