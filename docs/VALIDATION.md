@@ -1,7 +1,8 @@
 # Validation record — 19 December 2026
 
-This records checks performed on the prepared integration branch. It does not
-assert that production Supabase or the user's installed phone app has changed.
+The owner applied the SQL migration to the existing project. The checks below
+include the live public API. Device installation and staff entry still require
+the actual phone and the employee session.
 
 ## Passed
 
@@ -55,19 +56,25 @@ their Gradle outputs. No signing key or password is present in the archive.
 | Garden-GPS-2.0.apk | 1,888,858 | `30b10eefa0494a54569fa3386646f134989cd1a8561b4a7222b46748bc766016` |
 | Garden-GPS-2.0.zip | 1,820,517 | `76466eec0bb04bb3e04729cffd24b1a19dbf6a519c8e6d534dccfba3527b96c8` |
 
-## Release checks still blocked or pending
+## Live Supabase activation verified
 
-- The live project's current schema, permissions and existing data have not been
-  inspected or migrated.
-- After receiving the project publishable key, the live endpoint accepted the key.
-  Before activation both public RPCs returned PGRST202 (functions missing).
-  Zero-row requests against the staff and plant base tables returned 42501
-  (permission denied) as required. Repeat `npm run check:public` after installation.
+- SQL Editor returned TBG_OK with zero published passports, zero map points and
+  zero active products. These counts exclude drafts and old local records.
+- On 19 December 2026, `npm run check:public` verified both public RPCs and the
+  expected permission denials on all four direct tables. No staff rows were read.
+- The signed APK's embedded configuration and data module were extracted and
+  executed with a Node harness. Both RPCs returned HTTP 200, allowed the Android
+  WebView origin and produced a live state. No production test records were added.
+- The previous static sales catalogue remains in the repository for import.
+  Both the dedicated legacy backup and the pre-restore snapshot use local
+  records, independent of the current public or staff view.
+
+## Remaining device and account checks
+
 - Staff writes and automatic readback across a real computer and phone have not
   been demonstrated against production.
 - No rendered-browser, physical-phone GPS, CORS-on-device or update-installation
   result is claimed.
-- Run the live check before replacing the working site or installed app.
 
 Commands and activation requirements are documented in the main README,
 `android/README.md`, and `docs/FAOLLASHTIRISH.md`.

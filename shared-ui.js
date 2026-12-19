@@ -129,9 +129,9 @@
     }
     syncStatus();refreshViews();
   }
-  async function afterMutation(){
+  async function afterMutation(plantChanged=false){
     window.dispatchEvent(new CustomEvent('garden:shared-changed'));
-    await privateReload;
+    await Promise.all([privateReload,plantChanged ? window.GardenCloud?.refreshPlants?.() : null]);
   }
   let privateReload=Promise.resolve();
   window.addEventListener('garden:account',event=>{
@@ -236,7 +236,7 @@
       else{rowResult(await c.client.from('tbg_plants').insert({...payload,id:crypto.randomUUID(),created_by:c.user.id,laboratory_id:c.staff.laboratory_id||null,status:'draft'}).select('id').single());}
       if(!currentAccount(c,generation))return;
       const wasPublished=editing?._status==='published';
-      $('reset').click();await afterMutation();toast(wasPublished?'Umumiy pasport yangilandi. Telefon keyingi yangilanishda oladi.':'Umumiy bazaga saqlandi. Qoralamani xodim kabinetidan tekshiruvga yuboring.');
+      $('reset').click();await afterMutation(true);toast(wasPublished?'Umumiy pasport yangilandi. Telefon keyingi yangilanishda oladi.':'Umumiy bazaga saqlandi. Qoralamani xodim kabinetidan tekshiruvga yuboring.');
     }catch(err){if(currentAccount(c,generation))alert(failure(err));}finally{writing=false;button.disabled=false;}
   };
   $('remove').onclick=async()=>{
@@ -244,7 +244,7 @@
     const generation=accountGeneration;
     if(!confirm('Bu daraxtni tashrifchilar xaritasi va telefon ilovasida yashirib, qoralamaga qaytarasizmi? Yozuv saqlanib qoladi.'))return;
     writing=true;
-    try{rowResult(await c.client.from('tbg_plants').update({status:'draft'}).eq('id',editing.id).eq('sync_revision',editing._revision).select('id').single());if(!currentAccount(c,generation))return;$('reset').click();await afterMutation();toast('E’lon to‘xtatildi. Yozuv qoralamada saqlandi.');}
+    try{rowResult(await c.client.from('tbg_plants').update({status:'draft'}).eq('id',editing.id).eq('sync_revision',editing._revision).select('id').single());if(!currentAccount(c,generation))return;$('reset').click();await afterMutation(true);toast('E’lon to‘xtatildi. Yozuv qoralamada saqlandi.');}
     catch(err){if(currentAccount(c,generation))alert(failure(err));}finally{writing=false;}
   };
 
@@ -366,7 +366,7 @@
       }
       if(currentAccount(c,generation))$('legacyResult').textContent=imported+' ta qoralama ko‘chirildi. '+skipped+' ta avval ko‘chirilgan yozuv takrorlanmadi. Xodim kabinetida tekshiring.';
     }catch(err){if(currentAccount(c,generation))$('legacyResult').textContent=imported+' ta ko‘chirildi. '+failure(err)+' Qayta urinish avvalgi yozuvlarni takrorlamaydi.';}
-    finally{writing=false;if(currentAccount(c,generation))await afterMutation();renderLegacy();}
+    finally{writing=false;if(currentAccount(c,generation))await afterMutation(true);renderLegacy();}
   };
   $('legacyCatalogImport').onclick=async()=>{
     const c=readyCatalog();if(!c || writing)return;

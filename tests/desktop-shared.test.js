@@ -257,6 +257,8 @@ test('partial legacy import retries idempotently and leaves originals and public
   const imported=f.tables.tbg_plants.filter(x=>x.scientific_name.startsWith('Legacy'));
   assert.equal(imported.length,2);assert.equal(new Set(imported.map(x=>x.id)).size,2);
   assert.ok(imported.every(x=>x.status==='draft'&&x.photo_url===''));
+  assert.match(f.$('cloudPlantsList').textContent,/Legacy first tree/);
+  assert.match(f.$('cloudPlantsList').textContent,/Legacy second tree/);
   assert.deepEqual(JSON.parse(f.w.localStorage.getItem(KEY)),f.legacy);
   assert.doesNotMatch(f.w.localStorage.getItem(PUBLIC_CACHE),/Legacy/);
   assert.deepEqual(f.errors,[]);
@@ -292,6 +294,10 @@ test('legacy catalogue retry retains two unique hidden server rows and unchanged
   assert.equal(imported.length,2);assert.equal(new Set(imported.map(x=>x.id)).size,2);
   assert.ok(imported.every(x=>x.active===false));
   assert.deepEqual(JSON.parse(f.w.localStorage.getItem(SHOP_KEY)),legacy);
+  const backup=JSON.parse(await f.evaluate('backupJson()'));
+  assert.deepEqual(backup.objects,f.legacy);
+  assert.deepEqual(backup.shopDraft,legacy);
+  assert.doesNotMatch(JSON.stringify(backup),/PRIVATE HIDDEN PRODUCT|PRIVATE DRAFT TREE/);
   assert.doesNotMatch(f.$('shopCards').textContent,/LEGACY/);
   assert.doesNotMatch(f.w.localStorage.getItem(PUBLIC_CACHE),/LEGACY/);
   assert.deepEqual(f.errors,[]);

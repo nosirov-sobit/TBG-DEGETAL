@@ -4,9 +4,9 @@ Bu yangilanish mavjud `nosirov-sobit/TBG-DEGETAL` loyihasiga qo‘shiladi. Asosi
 
 ## Ulanish
 
-Administrator bergan ochiq kalit `shared-config.js` ga kiritilgan. Bu kalitni Supabase qabul qildi. Serverdagi funksiyalar alohida o‘rnatiladi. Kalitning o‘zi bazani o‘zgartirish vakolatini bermaydi.
+2026-yil 19-dekabrda loyiha egasi SQL faylini bajardi. TBG_OK natijasi olindi. Ikkala xizmat ham sayt va Android dasturi uchun ochiq kalitni qabul qildi. Asosiy jadvallarga anonim kirish yopiq. Bu loyihada SQL faylini qayta bajarish kerak emas.
 
-## Bazani faollashtirish
+## Birinchi o‘rnatish tartibi (bajarilgan)
 
 1. Mavjud Supabase loyihasining sxemasi, yordamchi funksiyalari va RLS qoidalarini tekshiring. `sql/001_unified_public_data.sql` mavjud `tbg_staff`, `tbg_plants`, `tbg_laboratories` va `tbg_private.is_active_staff()` ni talab qiladi. Boshqa sxemaga taxminan moslashtirib ishga tushirmang.
 2. Shu loyihaning SQL Editor oynasida `sql/001_unified_public_data.sql` ni bajaring. U bitta tranzaksiyada ishlaydi. Mavjud daraxt va xodim RLS qoidalarini almashtirmaydi, qoralamalarni e’lon qilmaydi va eski yozuvlarni o‘chirmaydi. Mos kelmagan ustun yoki noto‘g‘ri ma’lumot bo‘lsa, tranzaksiya xato bilan bekor bo‘ladi.

@@ -1141,11 +1141,11 @@ function backupCounts(o){
   publicShop:backupPlainObj(o.shopPublished)&&Array.isArray(o.shopPublished.products)?o.shopPublished.products.length:0};
 }
 function backupSummary(c){return 'Obyektlar: '+c.objects+' | Monitoring: '+c.monitoring+' | Fotosurat yozuvlari: '+c.objectPhotos+' | Galereyalar: '+c.galleries+' | POWO/IUCN: '+c.science+' | Savdo qoralamalari: '+c.shopDraft+' | Ommaviy katalog: '+c.publicShop;}
-function backupStatus(){const c=backupCounts({objects:data,monitoring:history,photos,gallery,scienceLinks,shopDraft,shopPublished});$('backupStatus').textContent='Ushbu brauzerdagi ma’lumotlar — '+backupSummary(c);}
+function backupStatus(){const c=backupCounts(backupPayload());$('backupStatus').textContent='Ushbu brauzerdagi ma’lumotlar — '+backupSummary(c);}
 function backupPayload(){return {
  version:'2.8',schema:'tbg-digital-portable-backup-v28', exportedAt:new Date().toISOString(),
- origin:location.origin,objects:data,monitoring:history,photos,gallery,scienceLinks,
- shopDraft:shopDraft===null?null:shopDraft,
+ origin:location.origin,objects:load(KEY,[]),monitoring:history,photos,gallery,scienceLinks,
+ shopDraft:load(SHOP_DRAFT_KEY,null),
  shopPublished:backupPlainObj(shopPublished)&&shopPublished.products?.length?shopPublished:null,
  notice:'Brauzerda saqlangan ma’lumotlar. GitHub uchun ommaviy fayl emas. Parol bilan shifrlanmagan.'
 };}
