@@ -41,6 +41,20 @@ The APK is deliberately **unsigned**. It is excluded from Git and has not been
 distributed as an installable update. Official `apksigner` and signing-block
 inspection confirmed that it carries no substitute signing identity.
 
+## Configured Android release candidate
+
+The configured release build passed Gradle release lint and assembly.
+Android SDK apksigner verified v2 and v3 signatures against the same certificate
+as the existing 1.3 APK. The application ID is unchanged and the version code
+increases from 3 to 4. The release passed 16 KiB zipalign and CRC checks.
+All 17 shared assets match the source, and the two binary ART profiles match
+their Gradle outputs. No signing key or password is present in the archive.
+
+| File | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Garden-GPS-2.0.apk | 1,888,858 | `30b10eefa0494a54569fa3386646f134989cd1a8561b4a7222b46748bc766016` |
+| Garden-GPS-2.0.zip | 1,820,517 | `76466eec0bb04bb3e04729cffd24b1a19dbf6a519c8e6d534dccfba3527b96c8` |
+
 ## Release checks still blocked or pending
 
 - The live project's current schema, permissions and existing data have not been
@@ -53,8 +67,7 @@ inspection confirmed that it carries no substitute signing identity.
   been demonstrated against production.
 - No rendered-browser, physical-phone GPS, CORS-on-device or update-installation
   result is claimed.
-- A release must use the separately maintained original signing key and must
-  pass the live check before replacing the working site or installed app.
+- Run the live check before replacing the working site or installed app.
 
 Commands and activation requirements are documented in the main README,
 `android/README.md`, and `docs/FAOLLASHTIRISH.md`.

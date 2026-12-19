@@ -29,9 +29,10 @@ if(!validPublicKey(key)){
     const next=rows.at(-1).id;if(!next || next===after || page===399)throw Error('Incomplete pagination.');after=next;
   }
   const catalog=normalizeCatalog(await read('tbg_public_catalog_v1',{}));
-  for(const table of ['tbg_staff','tbg_plants','tbg_catalog_products']){
-    const r=await fetch(PROJECT+'/rest/v1/'+table+'?select=*&limit=1',{headers,redirect:'error',signal:AbortSignal.timeout(15000)});
-    if(![401,403].includes(r.status))throw Error('Anonymous base-table access not denied for '+table+' (HTTP '+r.status+').');
+  for(const table of ['tbg_staff','tbg_plants','tbg_catalog_products','tbg_catalog_settings']){
+    const r=await fetch(PROJECT+'/rest/v1/'+table+'?select=*&limit=0',{headers,redirect:'error',signal:AbortSignal.timeout(15000)});
+    const denial=await r.json().catch(()=>null);
+    if(![401,403].includes(r.status) || denial?.code!=='42501')throw Error('Anonymous base-table access not denied for '+table+' (HTTP '+r.status+').');
   }
   console.log(JSON.stringify({readOnly:true,publicRpc:'verified',plants:count,plantsWithoutCoordinates:withoutCoordinates,
     activeProducts:catalog.products.length,anonymousBaseTables:'denied',checkedAt:new Date().toISOString()},null,2));
