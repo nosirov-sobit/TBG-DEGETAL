@@ -1,11 +1,15 @@
--- TBG unified desktop / Android data, migration 001.
--- Tested with isolated PostgreSQL fixtures; live Supabase application is pending.
--- Review the current project's schema/policies before applying this migration.
+-- TBG DIGITAL | Toshkent Botanika bog‘i | Kompyuter va Android uchun umumiy baza
+-- Loyiha ID kiravyopkjjtxqkioyes. SQL Editor ichida butun faylni birga bajaring.
+-- Mehmonlarga faqat chop etilgan daraxtlar, ularning xaritadagi nuqtalari,
+-- faol mahsulotlar va sotuv uchun kiritilgan aloqa ma'lumotlari ko‘rinadi.
+-- Mavjud yozuvlar o‘chirilmaydi. Xodimlar va qoralamalar ommaga ochilmaydi.
+-- So‘nggi natijada TBG_OK chiqadi. Nol soni tegishli bo‘limda e'lon yo‘qligini bildiradi.
 -- Prerequisite: the existing tbg_staff / tbg_plants / tbg_laboratories schema
 -- and the reviewed 01_XAVFSIZ_SCHEMA_VA_RLS.sql access policies.
 -- No existing plant, staff, laboratory or monitoring RLS policy is replaced.
 -- No draft is published and no local browser record is imported by this file.
 begin;
+set local lock_timeout = '5s';
 
 do $preflight$
 declare item record;
@@ -22,7 +26,9 @@ begin
     ('tbg_plants','status'), ('tbg_plants','created_by'),
     ('tbg_plants','laboratory_id'), ('tbg_plants','created_at'),
     ('tbg_staff','id'), ('tbg_staff','role'), ('tbg_staff','active'),
-    ('tbg_staff','laboratory_id')) as required(table_name,column_name)
+    ('tbg_staff','laboratory_id'), ('tbg_staff','full_name'),
+    ('tbg_staff','created_at'), ('tbg_laboratories','id'),
+    ('tbg_laboratories','name')) as required(table_name,column_name)
   loop
     if not exists (select 1 from information_schema.columns c
       where c.table_schema='public' and c.table_name=item.table_name
@@ -315,11 +321,30 @@ revoke all on function public.tbg_public_catalog_v1() from public,anon,authentic
 grant execute on function public.tbg_public_plants_v1(uuid,integer) to anon,authenticated;
 grant execute on function public.tbg_public_catalog_v1() to anon,authenticated;
 revoke all on public.tbg_staff,public.tbg_laboratories,public.tbg_plants from public,anon;
+-- Stop the transaction if any inherited privileges still expose a base table.
+do $verify$
+declare target text;
+begin
+  foreach target in array array['tbg_staff','tbg_plants','tbg_catalog_products','tbg_catalog_settings']
+  loop
+    if has_any_column_privilege('anon',to_regclass('public.'||target),'SELECT') then
+      raise exception 'Unexpected direct access to % for anon.',target;
+    end if;
+  end loop;
+  if not has_function_privilege('anon','public.tbg_public_plants_v1(uuid,integer)','EXECUTE')
+     or not has_function_privilege('anon','public.tbg_public_catalog_v1()','EXECUTE') then
+    raise exception 'Public data functions are not available.';
+  end if;
+  perform 1 from public.tbg_public_plants_v1(null,1);
+  perform public.tbg_public_catalog_v1();
+end;
+$verify$;
 notify pgrst,'reload schema';
 commit;
 
--- Postflight: structure only, no staff identities or contents.
-select table_name,column_name,data_type from information_schema.columns
-where table_schema='public' and table_name in
-  ('tbg_plants','tbg_catalog_products','tbg_catalog_settings')
-order by table_name,ordinal_position;
+-- Faqat e'lon qilingan ma'lumotlar soni. Xodimlar va shaxsiy yozuvlar chiqarilmaydi.
+select 'TBG_OK' as holat,
+  count(*) as pasportlar,
+  count(*) filter (where latitude is not null and longitude is not null) as xaritada,
+  (select count(*) from public.tbg_catalog_products where active is true) as sotuvda
+from public.tbg_plants where status='published';

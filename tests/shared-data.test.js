@@ -64,6 +64,23 @@ test('network and malformed snapshot failures preserve the complete last valid c
  }
 });
 
+test('first-load errors distinguish setup, access, network and server problems and clear on recovery',async()=>{
+ let issue;
+ const f=fixture(({name})=>{
+  if(issue==='network')throw new TypeError('fetch failed');
+  if(issue)return {ok:false,status:issue[0],json:async()=>({code:issue[1]})};
+  return response(name==='tbg_public_catalog_v1'?catalog([]):[]);
+ });
+ for(const [failure,expected] of [[[404,'PGRST202'],'inactive'],[[400,'42883'],'inactive'],[[401],'denied'],[[403],'denied'],['network','network'],[[503],'service']]){
+  issue=failure;
+  const state=await f.model.refresh();
+  assert.equal(state.status,'error');assert.equal(state.errorKind,expected);assert.equal(state.updatedAt,null);
+ }
+ issue=null;
+ const recovered=await f.model.refresh();
+ assert.equal(recovered.status,'live');assert.equal(recovered.errorKind,'');assert.equal(recovered.error,'');
+});
+
 test('an older pre-mutation request cannot resurrect data after a newer mutation refresh',async()=>{
  const oldPlants=deferred(),oldCatalog=deferred();let phase='old';
  const f=fixture(({name})=>phase==='old'?(name==='tbg_public_catalog_v1'?oldCatalog.promise:oldPlants.promise):response(name==='tbg_public_catalog_v1'?catalog([]):[]));

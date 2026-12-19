@@ -5,11 +5,12 @@ Both read published plant records, exact stored coordinates, profile images and
 the active sales catalogue from the existing Supabase project. Staff edits go
 through authenticated database permissions and the existing publication workflow.
 
-**Activation is pending.** The public key is intentionally empty in
-`shared-config.js`. This branch must not replace the working site or be delivered
-as an Android update until the live database migration, public configuration and
-read-only release gate have been verified. No production synchronization is
-claimed by a successful local test or unsigned APK build.
+The project publishable key is configured in `shared-config.js`. To activate
+the shared registry, run the database migration in the existing project and
+verify it with `npm run check:public`. The migration returns one `TBG_OK`
+row with counts for published passports, map points and active products.
+An empty installation can correctly report three zeros. A successful local
+test or Android build does not confirm production synchronization.
 
 ## Entry points
 

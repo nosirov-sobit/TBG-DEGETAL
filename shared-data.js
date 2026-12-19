@@ -86,7 +86,7 @@
     const bundle = env.GARDEN_PUBLIC_CONFIG || {};
     let publicKey = validPublicKey(bundle.publicKey) ? bundle.publicKey :
       saved?.url === PROJECT && validPublicKey(saved.key) ? saved.key : '';
-    let state = {plants:[],catalog:emptyCatalog(),status:publicKey ? 'loading' : 'unconfigured',updatedAt:null,error:'',revision:0};
+    let state = {plants:[],catalog:emptyCatalog(),status:publicKey ? 'loading' : 'unconfigured',updatedAt:null,error:'',errorKind:'',revision:0};
     let signature='', epoch=0, running=null, started=false, interval=null, controller=null;
     const listeners=new Set();
     const cached=read(CACHE_KEY);
@@ -103,8 +103,11 @@
     async function rpc(name, body, signal, key) {
       const headers={'apikey':key,'Content-Type':'application/json','Accept':'application/json'};
       if (key.startsWith('eyJ')) headers.Authorization='Bearer '+key;
-      const response=await env.fetch(PROJECT+'/rest/v1/rpc/'+name,{method:'POST',headers,body:JSON.stringify(body),
-        cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal});
+      let response;
+      try {
+        response=await env.fetch(PROJECT+'/rest/v1/rpc/'+name,{method:'POST',headers,body:JSON.stringify(body),
+          cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal});
+      } catch { throw new Error('network'); }
       if (!response.ok) {
         let code=''; try { code=(await response.json())?.code || ''; } catch {}
         const e=new Error('rpc'); e.http=response.status; e.code=code; throw e;
@@ -130,10 +133,14 @@
       }
       throw new Error('plant-limit');
     }
-    function message(error) {
-      if (error?.http===401 || error?.http===403) return 'Umumiy bazaga ulanish tasdiqlanmadi. Administrator ulanish sozlamalarini tekshirishi kerak.';
-      if (error?.code==='PGRST202' || error?.code==='42883' || error?.http===404) return 'Umumiy ma’lumot xizmati hali faollashtirilmagan.';
-      return 'Yangilanish olinmadi. Internetni tekshiring; oxirgi yuklangan ma’lumotlar saqlanadi.';
+    function failure(error) {
+      if (error?.http===401 || error?.http===403 || error?.code==='42501')
+        return {errorKind:'denied',error:'Umumiy bazaga ulanishga ruxsat berilmadi. Administrator ulanish sozlamalarini tekshirishi kerak.'};
+      if (error?.code==='PGRST202' || error?.code==='42883' || error?.http===404)
+        return {errorKind:'inactive',error:'Umumiy ma’lumot xizmati hali faollashtirilmagan.'};
+      if (error?.message==='network' || error?.name==='AbortError')
+        return {errorKind:'network',error:'Serverga ulanib bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.'};
+      return {errorKind:'service',error:'Ma’lumotlarni yangilab bo‘lmadi. Birozdan so‘ng qayta urinib ko‘ring.'};
     }
     function refresh() {
       if (running) return running;
@@ -143,7 +150,7 @@
       controller=requestController;
       const signal=requestController.signal;
       const timeout=env.setTimeout(()=>requestController.abort(),30000);
-      set({status:'loading',error:''});
+      set({status:'loading',error:'',errorKind:''});
       const work=(async () => {
         try {
           const [plants,catalogRaw]=await Promise.all([allPlants(signal,key),rpc('tbg_public_catalog_v1',{},signal,key)]);
@@ -158,7 +165,7 @@
           emit();
         } catch (e) {
           if (ticket!==epoch) return state;
-          set({status:state.updatedAt ? 'offline' : 'error',error:message(e)});
+          set({status:state.updatedAt ? 'offline' : 'error',...failure(e)});
         } finally { env.clearTimeout(timeout); if(ticket===epoch) {running=null;controller=null;} }
         return state;
       })();

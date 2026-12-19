@@ -164,18 +164,27 @@
  function syncRegistry(){
   walker.refreshRegistry(plantRows.map(row=>({...row,uzName:V.name(row,lang)})));
  }
- function renderStatus(){
+ function syncMessage(){
+  if(model.status==='offline'||model.status==='error'){
+   switch(model.errorKind){
+    case 'inactive':return t('Ma’lumotlar xizmati hali faollashtirilmagan.','Сервис данных ещё не активирован.','The data service is not active yet.');
+    case 'denied':return t('Ma’lumotlarni olishga ruxsat berilmadi.','Доступ к данным запрещён.','Access to data was denied.');
+    case 'network':return t('Serverga ulanib bo‘lmadi. Internetni tekshiring.','Нет связи с сервером. Проверьте интернет.','Cannot reach the server. Check your connection.');
+    default:return t('Yangilanmadi. Keyinroq qayta urining.','Не удалось обновить данные. Повторите позже.','Update failed. Please try again later.');
+   }
+  }
   const messages={
    loading:t('Ma’lumotlar olinmoqda…','Загрузка данных…','Loading data…'),
    live:t('Yangilangan ma’lumotlar','Данные обновлены','Data updated'),
    cached:t('Saqlangan ma’lumotlar','Сохранённые данные','Saved data'),
-   offline:t('Internetsiz · saqlangan ma’lumotlar','Без интернета · сохранённые данные','Offline · saved data'),
-   unconfigured:t('Ma’lumotlar ulanishi tayyor emas','Подключение данных ещё не готово','Data connection is not ready'),
-   error:t('Yangilanmadi · saqlangan ma’lumotlar','Не обновлено · сохранённые данные','Update failed · saved data')
+   unconfigured:t('Ma’lumotlar bazasiga ulanish sozlanmagan.','Подключение к базе данных не настроено.','The data connection is not configured.')
   };
-  let text=messages[model.status]||messages.error;
-  if(!model.updatedAt&&(model.status==='offline'||model.status==='error'))text=t('Ma’lumotlarni olish uchun internetga ulaning.','Подключитесь к интернету для загрузки данных.','Connect to the internet to load data.');
+  return messages[model.status]||messages.unconfigured;
+ }
+ function renderStatus(){
+  let text=syncMessage();
   if(model.updatedAt){
+   if(['offline','error','unconfigured'].includes(model.status))text+=' '+t('Saqlangan nusxa','Сохранённая копия','Saved copy');
    const date=new Date(model.updatedAt);
    if(Number.isFinite(date.getTime()))text+=' · '+date.toLocaleString(lang==='uz'?'uz-UZ':lang==='ru'?'ru-RU':'en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
   }
@@ -186,8 +195,7 @@
   focusedPlant=String(id);plantQuery='';drawPlants();go('cards');
  }
  function emptyMessage(kind){
-  if(model.status==='loading')return t('Ma’lumotlar yuklanmoqda…','Данные загружаются…','Loading data…');
-  if(!model.updatedAt&&model.status!=='live')return t('Ma’lumotlar hali yuklanmagan. Internetni tekshirib, yangilash tugmasini bosing.','Данные ещё не загружены. Проверьте интернет и нажмите обновление.','No data loaded yet. Check your connection and tap refresh.');
+  if(!model.updatedAt&&model.status!=='live')return syncMessage();
   return kind==='plants'?t('Hozircha e’lon qilingan o‘simliklar yo‘q.','Опубликованных растений пока нет.','No plants have been published yet.'):
    t('Hozircha sotuvga e’lon qilingan mahsulotlar yo‘q.','Опубликованных товаров пока нет.','No products have been published yet.');
  }
@@ -261,7 +269,11 @@
   contactBlock(page);
   const search=el(page,'input',null,'search');search.type='search';search.value=catalogQuery;
   search.placeholder=t('Mahsulot nomi yoki turi','Название или категория товара','Product name or category');search.setAttribute('aria-label',search.placeholder);
-  if(!productRows.length){el(page,'p',emptyMessage('catalog'),'empty-state');return}
+  if(!productRows.length){
+   el(page,'p',emptyMessage('catalog'),'empty-state');
+   search.oninput=()=>{catalogQuery=search.value};
+   return;
+  }
   const format=new Intl.NumberFormat(lang==='uz'?'uz-UZ':lang==='ru'?'ru-RU':'en-GB');
   const entries=productRows.map(row=>{
    const card=el(page,'article');card.dataset.productId=row.id;
@@ -294,10 +306,14 @@
    lastRevision=next.revision;lastPlants=next.plants;lastCatalog=next.catalog;
    plantRows=V.plants(next.plants);productRows=V.products(next.catalog?.products);
    syncRegistry();drawPages();
+  }else{
+   // Failed first loads change only status. Keep search focus and route state intact.
+   if(!plantRows.length&&!focusedPlant)$('cards').querySelector('.empty-state').textContent=emptyMessage('plants');
+   if(!productRows.length)$('catalog').querySelector('.empty-state').textContent=emptyMessage('catalog');
   }
  }
  $('syncRefresh').onclick=async()=>{
-  try{await window.GardenData?.refresh()}catch(_){model={...model,status:'error'};renderStatus()}
+  try{await window.GardenData?.refresh()}catch(_){applySnapshot({...model,status:'error',errorKind:'service'})}
  };
  label();go('map');
  if(typeof ResizeObserver==='function'){

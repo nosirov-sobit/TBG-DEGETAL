@@ -85,8 +85,9 @@ test('status-only sync notifications preserve visible records and search control
  f.emit({...data,status:'loading'});
  assert.equal(f.ids.get('cards').querySelector('input'),input);assert.equal(f.ids.get('cards').querySelector('article'),card);
  assert.equal(f.ids.get('syncRefresh').disabled,true);
- f.emit({...data,status:'offline'});assert.equal(f.ids.get('cards').querySelector('article'),card);
- assert.match(f.ids.get('syncText').textContent,/Internetsiz/);
+ f.emit({...data,status:'offline',errorKind:'network'});assert.equal(f.ids.get('cards').querySelector('article'),card);
+ assert.match(f.ids.get('syncText').textContent,/Internetni tekshiring.*Saqlangan nusxa/);
+ assert.equal(input.value,'Ginkgo');
 });
 
 test('a selected deleted plant disappears and no sample replaces its passport',()=>{

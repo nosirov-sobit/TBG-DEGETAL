@@ -2,19 +2,19 @@
 
 Bu yangilanish mavjud `nosirov-sobit/TBG-DEGETAL` loyihasiga qo‘shiladi. Asosiy manba — mavjud `kiravyopkjjtxqkioyes` Supabase loyihasi. Yangi baza yoki boshqa tashkilot akkaunti kerak emas.
 
-## Hozirgi holat
+## Ulanish
 
-Kod, SQL migratsiyasi va Android manbasi tayyor. Sinovlar ajratilgan PostgreSQL bazasi va brauzer DOM modelida bajarilgan. Jonli Supabase tuzilishi va kaliti olinmaguncha ulanish faollashgan deb hisoblanmaydi. `shared-config.js` ichidagi bo‘sh kalit ataylab qoldirilgan.
+Administrator bergan ochiq kalit `shared-config.js` ga kiritilgan. Bu kalitni Supabase qabul qildi. Serverdagi funksiyalar alohida o‘rnatiladi. Kalitning o‘zi bazani o‘zgartirish vakolatini bermaydi.
 
 ## Bazani faollashtirish
 
 1. Mavjud Supabase loyihasining sxemasi, yordamchi funksiyalari va RLS qoidalarini tekshiring. `sql/001_unified_public_data.sql` mavjud `tbg_staff`, `tbg_plants`, `tbg_laboratories` va `tbg_private.is_active_staff()` ni talab qiladi. Boshqa sxemaga taxminan moslashtirib ishga tushirmang.
 2. Shu loyihaning SQL Editor oynasida `sql/001_unified_public_data.sql` ni bajaring. U bitta tranzaksiyada ishlaydi. Mavjud daraxt va xodim RLS qoidalarini almashtirmaydi, qoralamalarni e’lon qilmaydi va eski yozuvlarni o‘chirmaydi. Mos kelmagan ustun yoki noto‘g‘ri ma’lumot bo‘lsa, tranzaksiya xato bilan bekor bo‘ladi.
-3. `shared-config.js` ga shu loyihaning **publishable** yoki **anon** kalitini kiriting. `service_role`, `sb_secret_…`, xodim paroli yoki sessiya tokenini qo‘ymang. Ochiq kalit foydalanuvchini xodim sifatida tizimga kiritmaydi; xodim amallari alohida login va RLS orqali himoyalanadi.
+3. Natijada **TBG_OK** chiqishini tekshiring. **pasportlar** chop etilgan yozuvlar sonini, **xaritada** ikkala koordinatasi bor yozuvlarni, **sotuvda** faol mahsulotlarni bildiradi. Birinchi ishga tushirishda sonlar nol bo‘lishi mumkin. Xato bo‘lsa uning matnini tekshiring. Avvalgi bazani qaytadan yaratmang, kirish cheklovlarini o‘chirmang.
 4. `npm run check:public` bilan ommaviy RPC va asosiy jadvallarga anonim kirish yopiq ekanini tekshiring. Bu tekshiruv ma’lumot yozmaydi. Kalit yoki RPC bo‘lmasa, chiqarish tekshiruvi muvaffaqiyatsiz tugaydi.
 5. Shundan keyin veb-saytni chiqarish va aynan shu konfiguratsiyadan Android APK yig‘ish mumkin.
 
-Ochiq kalitni mavjud saytning administrator kabinetidagi **“Ulanish havolasini nusxalash”** tugmasidan ham olish mumkin. Havolani olish uchun xodim parolini hech kimga yuborish kerak emas.
+Kalit yangilansa, faqat shu loyihaning `sb_publishable_` bilan boshlanadigan ochiq kalitini yangilang va Android ilovasini qayta yig‘ing. `service_role`, `sb_secret_…`, xodim paroli yoki sessiya tokenini loyihaga kiritmang.
 
 ## Xodim qanday ishlaydi?
 

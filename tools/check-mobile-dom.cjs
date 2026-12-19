@@ -31,6 +31,22 @@ try{
   w.eval(fs.readFileSync(path.join(root,name),'utf8')+'\n//# sourceURL='+name);
  }
  assert.equal(typeof listener,'function');
+ const first={plants:[],catalog:{products:[],settings:{}},status:'loading',updatedAt:null,revision:0};
+ const query=selector=>w.document.querySelector(selector);
+ listener(first);
+ const catalogInput=query('#catalog input');
+ catalogInput.value='Ko‘chat';catalogInput.dispatchEvent(new w.Event('input'));
+ listener({...first,status:'error',errorKind:'inactive'});
+ assert.equal(query('#catalog input'),catalogInput);
+ for(const selector of ['#cards .empty-state','#catalog .empty-state','#syncText'])assert.match(query(selector).textContent,/faollashtirilmagan/);
+ const language=query('#language');
+ language.value='ru';language.dispatchEvent(new w.Event('change'));
+ listener({...first,status:'error',errorKind:'denied'});
+ assert.match(query('#catalog .empty-state').textContent,/Доступ к данным запрещён/);
+ language.value='en';language.dispatchEvent(new w.Event('change'));
+ listener({...first,status:'error',errorKind:'network'});
+ assert.match(query('#cards .empty-state').textContent,/Check your connection/);
+ language.value='uz';language.dispatchEvent(new w.Event('change'));
  const plants=[{id:'tree-1',name:'Ginkgo biloba L.',uzName:'Ginkgo',family:'Ginkgoaceae',inv:'001',lat:41.343,lng:69.315},
   {id:'tree-2',name:'Acer campestre',uzName:'Zarang',lat:41.344,lng:69.314},{id:'tree-3',name:'No location',lat:null,lng:null}];
  const catalog={settings:{phone:'+998901234567',telegram:'garden_bot'},products:[{id:'shop-1',name:'Ko‘chat',active:true,price:100000,stock:3}]};
@@ -39,6 +55,13 @@ try{
  assert.equal(shadow.getElementById('localSelect').options.length,4);
  assert.equal(w.document.querySelectorAll('#cards article').length,3);
  assert.equal(w.document.querySelectorAll('#catalog article').length,1);
+ const search=query('#catalog input');
+ assert.equal(search.value,'Ko‘chat');
+ listener({plants,catalog,status:'loading',updatedAt:'2026-12-19T08:00:00Z',revision:1});
+ listener({plants,catalog,status:'offline',errorKind:'denied',updatedAt:'2026-12-19T08:00:00Z',revision:1});
+ assert.equal(query('#catalog input'),search);
+ assert.equal(query('#catalog article').hidden,false);
+ assert.match(query('#syncText').textContent,/ruxsat berilmadi.*Saqlangan nusxa/);
  assert.equal(w.document.querySelectorAll('#dock [data-screen]').length,4);
  assert.equal(watchCount,0,'sync must not start GPS automatically');
  const route=[...w.document.querySelectorAll('#cards button')].find(x=>x.textContent==='Yo‘nalish');route.click();
