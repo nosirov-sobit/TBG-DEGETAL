@@ -1,0 +1,24 @@
+# Build outputs and local SDK state
+android/.gradle/
+android/local.properties
+android/**/build/
+android/.idea/
+node_modules/
+.DS_Store
+
+# Signing identities and installer artifacts must stay out of the public repo.
+*.p12
+*.pfx
+*.jks
+*.keystore
+password.txt
+*PRIVATE*
+*.apk
+*.aab
+*.idsig
+*.log
+
+# Local machine secrets
+.env
+.env.*
+!.env.example

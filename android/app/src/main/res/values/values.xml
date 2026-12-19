@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name" translatable="false">Garden · GPS</string>
+    <color name="paper">#FFFFFF</color>
+    <style name="GardenTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#145B40</item>
+        <item name="android:statusBarColor">@color/paper</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">#104C39</item>
+        <item name="android:windowBackground">@color/paper</item>
+    </style>
+</resources>

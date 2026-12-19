@@ -1,0 +1,16 @@
+<!-- Insert inside #cloudFields, after #cloudInv and before the submit button. -->
+<div class="cloudGrid">
+  <label>O‘simlik turi<select id="cloudKind"><option>Daraxt</option><option>Buta</option><option>O‘t o‘simlik</option><option>Boshqa</option></select></label>
+  <label>Oilasi<input id="cloudFamily" maxlength="180" placeholder="Fagaceae" autocomplete="off"></label>
+</div>
+<div class="cloudGrid">
+  <label>Kenglik (latitude)<input id="cloudLat" type="number" step="any" min="-90" max="90" placeholder="41.344000"></label>
+  <label>Uzunlik (longitude)<input id="cloudLng" type="number" step="any" min="-180" max="180" placeholder="69.315000"></label>
+</div>
+<button id="cloudGps" type="button" class="secondary">Turgan joyim koordinatasini olish</button>
+<p id="cloudGpsState" class="cloudFinePrint" role="status">Daraxt turgan joyning ikkala koordinatasini kiriting yoki ikkisini ham bo‘sh qoldiring.</p>
+<label>O‘simlik haqida<textarea id="cloudDescription" maxlength="4000" rows="3" placeholder="Tashrifchilar pasportida ko‘rinadigan tavsif"></textarea></label>
+<label>Bog‘ning ommaviy surat havolasi<input id="cloudPhoto" type="url" maxlength="2048" placeholder="https://kiravyopkjjtxqkioyes.supabase.co/storage/v1/object/public/…" autocomplete="off"></label>
+<label>Yoki telefondan surat tanlang<input id="cloudPhotoFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<img id="cloudPhotoPreview" hidden alt="O‘simlik surati" style="max-width:100%;max-height:180px;border-radius:10px">
+<button id="cloudPhotoClear" type="button" class="secondary">Suratni olib tashlash</button>

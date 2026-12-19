@@ -1,0 +1,8 @@
+.shared-sync{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 18px;background:#eef6f0;border-bottom:1px solid #ccdfd2;color:#194b36;font-size:12px}
+.shared-sync strong{font-weight:650}.shared-sync small{display:block;max-width:85ch;margin-top:3px;color:#815a28}.shared-sync button{flex:none;padding:8px 12px}
+.shared-sync [data-state="offline"],.shared-sync [data-state="error"],.shared-sync [data-state="unconfigured"]{color:#815a28}
+.shared-record-status{background:#edf6ef;border-radius:8px;padding:8px 10px;font-size:12px}
+.shared-migrate{border:1px solid #cadfd0;border-radius:12px;background:#f1f8f3;padding:15px;margin-bottom:20px;font-size:13px}
+.shared-migrate p{margin:8px 0}.shared-migrate .actions{display:flex;flex-wrap:wrap}.shared-migrate button{min-width:150px}
+#sharedPrivateStatus:empty{display:none}#cloudFields textarea{width:100%;box-sizing:border-box}
+@media(max-width:650px){.shared-sync{padding:8px 12px;align-items:flex-start;font-size:11px}.shared-sync button{padding:8px;font-size:12px}.shared-migrate{padding:12px}}

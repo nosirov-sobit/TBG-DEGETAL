@@ -1,0 +1,18 @@
+# Exact files packaged from the shared repository root. No recursive includes.
+mobile.html
+mobile.css
+mobile.js
+mobile-privacy.html
+icon-192.png
+walk-flora.js
+garden-objects.js
+trail-buildings.js
+trail-scene.js
+walk-voice.js
+pedestrian.js
+live-navigation.js
+live-camera.js
+live-controls.js
+walk-32.js
+shared-config.js
+shared-data.js

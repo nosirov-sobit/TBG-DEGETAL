@@ -1,5 +1,5 @@
 /* Tashkent Botanical Garden — authenticated workspace. Existing PostgreSQL RLS
- * determines access. This module never reads or publishes the local demo data. */
+ * determines access. Local records are imported only by the explicit import UI. */
 (() => {
   'use strict';
   const el = id => document.getElementById(id);
@@ -10,7 +10,7 @@
   const project = 'https://kiravyopkjjtxqkioyes.supabase.co';
   const home = 'https://nosirov-sobit.github.io/TBG-DEGETAL/';
   const staffFields = 'id,full_name,role,active,laboratory_id';
-  const plantFields = 'id,scientific_name,uzbek_name,inventory_code,status,created_by,laboratory_id,created_at';
+  const plantFields = 'id,scientific_name,uzbek_name,inventory_code,status,created_by,laboratory_id,created_at,latitude,longitude,family,description,plant_kind,photo_url,botanical_extra,sync_revision';
   const roles = {super_admin:'Bosh administrator', lab_head:'Laboratoriya mudiri', researcher:'Ilmiy xodim', sales_manager:'Savdo mas’uli'};
   const statuses = {draft:'Qoralama', submitted:'Tekshiruvda', approved:'Tasdiqlangan', published:'E’lon qilingan'};
   const pageSize = 20;
@@ -21,9 +21,114 @@
   const admin = () => signedIn() && staff.role === 'super_admin';
   const canWrite = () => admin() || (signedIn() && staff.laboratory_id &&
     ['researcher','lab_head'].includes(staff.role));
+  const canManageCatalog = () => signedIn() && ['super_admin','sales_manager'].includes(staff.role);
   const mine = p => canWrite() && p.status === 'draft' && p.created_by === user.id &&
     (admin() || p.laboratory_id === staff.laboratory_id);
   const labName = id => labs.find(row => row.id === id)?.name || (id ? 'Laboratoriya nomi mavjud emas' : 'Laboratoriya biriktirilmagan');
+
+  // Shared plant validation: start. Keep the same rules for staff and import UI.
+  function plantText(value,max,label) {
+    if (value == null) return '';
+    if (typeof value !== 'string') throw new Error(label+' matn bo‘lishi kerak.');
+    const text=value.trim();
+    if (text.length>max) throw new Error(label+' juda uzun.');
+    return text;
+  }
+  function plantCoordinate(value,limit,label) {
+    if (value==null || (typeof value==='string' && !value.trim())) return null;
+    if (typeof value!=='number' && (typeof value!=='string' ||
+      !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(value.trim())))
+      throw new Error(label+' koordinatasini tekshiring.');
+    const n=Number(value);
+    if (!Number.isFinite(n) || Math.abs(n)>limit) throw new Error(label+' koordinatasini tekshiring.');
+    return n;
+  }
+  function validPlantImage(value) {
+    if (!value) return true;
+    if (typeof value!=='string' || value.length>600000) return false;
+    if (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(value)) return true;
+    if (value.length>2048 || /[\s<>"'\\?#]/.test(value) ||
+        !value.startsWith(project+'/storage/v1/object/public/')) return false;
+    try { const u=new URL(value); return u.href===value && u.origin===project && !u.username && !u.password &&
+      !u.search && !u.hash && u.pathname.startsWith('/storage/v1/object/public/') &&
+      u.pathname.length>'/storage/v1/object/public/'.length; }
+    catch { return false; }
+  }
+  function readTreeCapture(position,now=Date.now()) {
+    const stamp=position?.timestamp,accuracy=position?.coords?.accuracy;
+    if (!Number.isFinite(stamp) || now-stamp>30000 || stamp-now>5000)
+      throw new Error('GPS o‘lchovi eskirgan. Qayta oling yoki koordinatani qo‘lda kiriting.');
+    if (!Number.isFinite(accuracy) || accuracy<=0 || accuracy>20)
+      throw new Error((Number.isFinite(accuracy)?'GPS ±'+Math.ceil(accuracy)+' m. ':'')+
+        'Daraxt nuqtasi uchun 20 m yoki yaxshiroq aniqlik kerak. Qayta urinib ko‘ring yoki koordinatani qo‘lda kiriting.');
+    const latitude=plantCoordinate(position.coords.latitude,90,'Kenglik');
+    const longitude=plantCoordinate(position.coords.longitude,180,'Uzunlik');
+    if (latitude===null || longitude===null) throw new Error('GPS koordinatasi yaroqsiz. Qayta oling.');
+    return {latitude,longitude,accuracy,timestamp:stamp};
+  }
+  function normalizePlant(input) {
+    if (!input || typeof input!=='object' || Array.isArray(input)) throw new Error('O‘simlik ma’lumoti topilmadi.');
+    const scientific_name=plantText(input.scientific_name,220,'Ilmiy nom');
+    if (scientific_name.length<3) throw new Error('Ilmiy nomni to‘liq kiriting.');
+    const latitude=plantCoordinate(input.latitude,90,'Kenglik');
+    const longitude=plantCoordinate(input.longitude,180,'Uzunlik');
+    if ((latitude===null)!==(longitude===null)) throw new Error('Ikkala koordinatani kiriting yoki ikkisini ham bo‘sh qoldiring.');
+    const photo_url=plantText(input.photo_url,600000,'Surat');
+    if (!validPlantImage(photo_url)) throw new Error('Suratni fayldan tanlang yoki bog‘ning ommaviy surat ombori havolasini kiriting.');
+    const extra=input.botanical_extra??{};
+    if (!extra || typeof extra!=='object' || Array.isArray(extra)) throw new Error('Qo‘shimcha botanika ma’lumotini tekshiring.');
+    let serialized,parsed;
+    try { serialized=JSON.stringify(extra); parsed=JSON.parse(serialized); }
+    catch { throw new Error('Qo‘shimcha botanika ma’lumotini tekshiring.'); }
+    if (!parsed || typeof parsed!=='object' || Array.isArray(parsed)) throw new Error('Qo‘shimcha botanika ma’lumotini tekshiring.');
+    if (!serialized || new TextEncoder().encode(serialized).length>16384) throw new Error('Qo‘shimcha botanika ma’lumoti juda katta.');
+    return {scientific_name,uzbek_name:plantText(input.uzbek_name,180,'O‘zbekcha nom')||null,
+      inventory_code:plantText(input.inventory_code,100,'Inventar raqami')||null,
+      latitude,longitude,family:plantText(input.family,180,'Oila')||null,
+      description:plantText(input.description,4000,'Tavsif')||null,
+      plant_kind:plantText(input.plant_kind,60,'O‘simlik turi')||'Daraxt',
+      photo_url:photo_url||null,botanical_extra:parsed};
+  }
+  // Shared plant validation: end.
+
+  function getSessionContext() {
+    if (!signedIn()) return null;
+    return {client,user:{id:user.id,email:user.email||''},staff:{...staff},
+      canWrite:Boolean(canWrite()),admin:Boolean(admin()),canManageCatalog:Boolean(canManageCatalog())};
+  }
+  function accountChanged() {
+    const context=getSessionContext();
+    const detail=context?{user:context.user,staff:context.staff,canWrite:context.canWrite,
+      admin:context.admin,canManageCatalog:context.canManageCatalog}:null;
+    window.dispatchEvent(new CustomEvent('garden:account',{detail}));
+  }
+  function sharedChanged() {
+    window.dispatchEvent(new CustomEvent('garden:shared-changed',{detail:{source:'staff'}}));
+  }
+  window.GardenCloud=Object.freeze({getSessionContext,normalizePlant,readTreeCapture,plantFields,
+    refreshAccount:()=>refreshAccount(),refreshPlants:()=>loadPlants()});
+
+  let plantPhotoData='',photoRequest=0,gpsRequest=0,photoBusy=false;
+  function displayPhoto(value) {
+    const preview=el('cloudPhotoPreview');
+    if (!preview) return;
+    preview.hidden=!value || !validPlantImage(value);
+    if (preview.hidden) preview.removeAttribute('src'); else preview.src=value;
+  }
+  function setPlantPhoto(value='') {
+    ++photoRequest;
+    photoBusy=false;
+    if (el('cloudPhotoFile')) el('cloudPhotoFile').disabled=false;
+    plantPhotoData=value.startsWith('data:')?value:'';
+    if (el('cloudPhoto')) el('cloudPhoto').value=plantPhotoData?'':value;
+    if (el('cloudPhotoFile')) el('cloudPhotoFile').value='';
+    displayPhoto(value);
+  }
+  function cancelPendingMedia() {
+    ++photoRequest;++gpsRequest;photoBusy=false;
+    if (el('cloudPhotoFile')) el('cloudPhotoFile').disabled=false;
+    if (el('cloudGps')) el('cloudGps').disabled=false;
+  }
 
   function notice(message, error=false, reveal=false) {
     const box = el('cloudMessage');
@@ -39,6 +144,8 @@
       weak_password:'Kuchliroq parol tanlang.',
       '42501':'Server amalni rad etdi. Huquqlaringiz va laboratoriyangizni tekshiring.',
       '23505':'Bunday yozuv avval saqlangan. Inventar raqami yoki nomini tekshiring.',
+      PGRST204:'Umumiy baza yangilanishi serverda hali tayyor emas. Administratorga murojaat qiling.',
+      '42703':'Umumiy baza yangilanishi serverda hali tayyor emas. Administratorga murojaat qiling.',
       PGRST116:'Yozuv o‘zgargan yoki unga ruxsat yo‘q. Ro‘yxatni yangilang.'
     };
     const message = messages[error?.code] || (error?.name === 'TypeError' || !navigator.onLine ?
@@ -65,6 +172,11 @@
   }
   function savedConfig() {
     try { return JSON.parse(localStorage.getItem(configKey)) || {}; } catch { return {}; }
+  }
+  function initialPublicKey(stored,bundle) {
+    if (stored?.url===project && validPublicKey(stored.key)) return stored.key;
+    if (bundle?.url===project && validPublicKey(bundle.publicKey)) return bundle.publicKey;
+    return '';
   }
   function openWorkspace() {
     const tab = document.querySelector('#tabs [data-tab="cloud"]');
@@ -108,6 +220,9 @@
   function clearEdit() {
     editing = null;
     el('cloudPlantForm').reset();
+    ++gpsRequest; setPlantPhoto();
+    if (el('cloudGps')) el('cloudGps').disabled=false;
+    if (el('cloudGpsState')) el('cloudGpsState').textContent='Daraxt turgan joyning ikkala koordinatasini kiriting yoki ikkisini ham bo‘sh qoldiring.';
     el('cloudEditTitle').textContent = 'Yangi o‘simlik pasporti';
     el('cloudNewPlant').textContent = 'Qoralamani saqlash';
     show('cloudCancelEdit', false);
@@ -116,6 +231,7 @@
     ++epoch;
     ++listRequest;
     user = staff = null;
+    accountChanged();
     labs = []; people = []; plants = []; page = 0; writing = false;
     for (const id of ['cloudWho','cloudRoleStatus','cloudLabStatus','cloudLabHint','cloudStaffTable','cloudPlantsList','cloudPlantCount']) el(id).textContent = '';
     for (const id of ['cloudAccountBox','cloudPlantBox','cloudAdminBox','cloudStaffTab','cloudSignOut','cloudLinkFallback','cloudPages']) show(id, false);
@@ -151,6 +267,8 @@
         autoRefreshToken:true, persistSession:true, detectSessionInUrl:true
       }});
       keyInUse = key;
+      // Public data loading has its own status UI and does not undo staff login.
+      try { Promise.resolve(window.GardenData?.configure(key)).catch(()=>{}); } catch {}
       connected(true);
       try { localStorage.setItem(configKey, JSON.stringify({url:project,key})); } catch {}
       subscription = client.auth.onAuthStateChange((event,session) => {
@@ -180,6 +298,7 @@
   }
   async function refreshAccount() {
     if (!client || writing) return;
+    cancelPendingMedia();
     const request = ++epoch;
     ++listRequest;
     const current = () => request === epoch;
@@ -187,6 +306,7 @@
     show('cloudAccountBox',false);
     show('cloudLoginBox',false);
     staff = null;
+    accountChanged();
     notice('Akkaunt va vakolatlar tekshirilmoqda…');
     try {
       const session = checked(await client.auth.getSession())?.session;
@@ -241,6 +361,7 @@
       show('cloudStaffTab',admin());
       if (!admin()) workspaceMode(false);
       renderStaff();
+      accountChanged();
       show('cloudPlantBox',true);
       const msg = passwordRequested ? 'Shaxsiy parolingizni belgilang.' :
         canWrite() ? 'Akkaunt tasdiqlandi. Markaziy reyestr bilan ishlashingiz mumkin.' : el('cloudLabHint').textContent;
@@ -249,6 +370,7 @@
     } catch (error) {
       if (!current()) return;
       staff = null;
+      accountChanged();
       show('cloudPlantBox',false);
       show('cloudSignOut',true);
       if (user) {
@@ -332,10 +454,10 @@
       if (page && !rows.length) {page=0; return loadPlants(afterSave);}
       plants = rows;
       renderPlants(result.count ?? rows.length);
-    } catch {
+    } catch (error) {
       if (!current()) return;
       el('cloudPlantsList').textContent = 'Ro‘yxatni yuklab bo‘lmadi. «Yangilash»ni bosing.';
-      notice(afterSave + ' Reyestrni yuklab bo‘lmadi. Ulanishni tekshiring.',true,true);
+      report(error,afterSave + ' Reyestrni yuklab bo‘lmadi. Ulanishni tekshiring.');
     } finally { if (current()) panel.removeAttribute('aria-busy'); }
   }
   // One in-flight write. A late response must never repopulate another employee’s view.
@@ -350,6 +472,7 @@
       if (stamp!==epoch) return;
       const row = requiredRow(result);
       await success(row);
+      if (stamp===epoch) { accountChanged(); sharedChanged(); }
     } catch (error) {
       if (stamp===epoch) report(error,'Server amalni tasdiqlamadi. Qayta saqlashdan oldin ro‘yxatni yangilang.');
     } finally {
@@ -363,7 +486,7 @@
   function updatePlant(patch, source) {
     // Besides RLS, compare the exact state seen by the reviewer to avoid stale approvals.
     return originalValues(client.from('tbg_plants').update(patch).eq('id',source.id),
-      source,['status','created_by','laboratory_id','scientific_name','uzbek_name','inventory_code'])
+      source,['status','created_by','laboratory_id','sync_revision'])
       .select(plantFields).single();
   }
   function form(id,action) {
@@ -371,9 +494,14 @@
   }
   form('cloudPlantForm', async () => {
     if (!canWrite() || writing) return;
-    const patch = {scientific_name:el('cloudScientific').value.trim(),uzbek_name:el('cloudUz').value.trim()||null,
-      inventory_code:el('cloudInv').value.trim()||null};
-    if (patch.scientific_name.length < 3) return notice('Ilmiy nomni to‘liq kiriting.',true,true);
+    if (photoBusy) return notice('Surat tayyorlanishini kuting.',true,true);
+    let patch;
+    try { patch=normalizePlant({scientific_name:el('cloudScientific').value,uzbek_name:el('cloudUz').value,
+      inventory_code:el('cloudInv').value,latitude:el('cloudLat')?.value,longitude:el('cloudLng')?.value,
+      family:el('cloudFamily')?.value,description:el('cloudDescription')?.value,
+      plant_kind:el('cloudKind')?.value,photo_url:plantPhotoData||el('cloudPhoto')?.value,
+      botanical_extra:editing?.botanical_extra||{}}); }
+    catch (error) { return notice(error.message,true,true); }
     const source = editing;
     if (source && !mine(source)) return notice('Ushbu qoralamani tahrirlash huquqi yo‘q.',true,true);
     const send = () => source ? updatePlant(patch,source) :
@@ -389,6 +517,70 @@
       await loadPlants(msg);
     });
   });
+  if (el('cloudPhoto')) el('cloudPhoto').oninput=()=>{
+    ++photoRequest;photoBusy=false;plantPhotoData='';
+    if (el('cloudPhotoFile')) {el('cloudPhotoFile').value='';el('cloudPhotoFile').disabled=false;}
+    displayPhoto(el('cloudPhoto').value.trim());
+  };
+  if (el('cloudPhotoClear')) el('cloudPhotoClear').onclick=()=>setPlantPhoto();
+  if (el('cloudPhotoFile')) el('cloudPhotoFile').onchange=async event=>{
+    if (!canWrite() || writing) return;
+    const file=event.target.files?.[0];
+    if (!file) return;
+    if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size>10*1024*1024) {
+      event.target.value='';return notice('10 MB dan kichik JPEG, PNG yoki WebP surat tanlang.',true,true);
+    }
+    const request=++photoRequest,stamp=epoch;
+    const current=()=>request===photoRequest && stamp===epoch && canWrite();
+    let url;
+    photoBusy=true;event.target.disabled=true;
+    notice('Surat tayyorlanmoqda…');
+    try {
+      url=URL.createObjectURL(file);
+      const image=new Image();
+      await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=reject;image.src=url;});
+      if (!current()) return;
+      const canvas=document.createElement('canvas'),scale=Math.min(1,900/Math.max(image.naturalWidth,image.naturalHeight));
+      canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
+      canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+      const context=canvas.getContext('2d');
+      context.fillStyle='#fff';context.fillRect(0,0,canvas.width,canvas.height);
+      context.drawImage(image,0,0,canvas.width,canvas.height);
+      let value=canvas.toDataURL('image/jpeg',.72);
+      if (value.length>600000) value=canvas.toDataURL('image/jpeg',.5);
+      if (!validPlantImage(value)) throw new Error('Surat hajmi katta. Kichikroq rasm tanlang.');
+      plantPhotoData=value;el('cloudPhoto').value='';displayPhoto(value);
+      notice('Surat tayyor. Pasportni saqlaganda serverga yoziladi.');
+    } catch (error) {
+      if (current()) {event.target.value='';notice(error?.message||'Suratni o‘qib bo‘lmadi.',true,true);}
+    } finally {
+      if (url) URL.revokeObjectURL(url);
+      if (current()) {photoBusy=false;event.target.disabled=false;}
+    }
+  };
+  if (el('cloudGps')) el('cloudGps').onclick=()=>{
+    if (!canWrite() || writing) return;
+    if (!navigator.geolocation) return notice('Bu oynada GPS mavjud emas.',true,true);
+    const request=++gpsRequest,stamp=epoch,current=()=>request===gpsRequest && stamp===epoch && canWrite();
+    el('cloudGps').disabled=true;el('cloudGpsState').textContent='GPS koordinatasi olinmoqda…';
+    const failed=error=>{
+      if (!current()) return;
+      el('cloudGps').disabled=false;
+      el('cloudGpsState').textContent=error?.code===1?'Joylashuvga ruxsat berilmadi. Koordinatani qo‘lda ham kiritishingiz mumkin.':
+        'GPS koordinatasi olinmadi. Qayta urinib ko‘ring yoki koordinatani kiriting.';
+    };
+    try { navigator.geolocation.getCurrentPosition(position=>{
+      if (!current()) return;
+      el('cloudGps').disabled=false;
+      try {
+        const {latitude,longitude,accuracy}=readTreeCapture(position);
+        el('cloudLat').value=latitude.toFixed(7);el('cloudLng').value=longitude.toFixed(7);
+        el('cloudGpsState').textContent=(Number.isFinite(accuracy)?'GPS ±'+Math.ceil(accuracy)+' m. ':'')+
+          'Daraxt yonida ekaningizni va koordinatani tekshiring.';
+      } catch (error) {el('cloudGpsState').textContent=error.message;}
+    },failed,{enableHighAccuracy:true,maximumAge:0,timeout:15000}); }
+    catch (error) { failed(error); }
+  };
   el('cloudCancelEdit').onclick=clearEdit;
   el('cloudPlantsList').onclick = async e => {
     const btn = e.target.closest('button[data-plant]');
@@ -402,6 +594,16 @@
       el('cloudScientific').value=p.scientific_name;
       el('cloudUz').value=p.uzbek_name||'';
       el('cloudInv').value=p.inventory_code||'';
+      if (el('cloudLat')) el('cloudLat').value=p.latitude??'';
+      if (el('cloudLng')) el('cloudLng').value=p.longitude??'';
+      if (el('cloudFamily')) el('cloudFamily').value=p.family||'';
+      if (el('cloudDescription')) el('cloudDescription').value=p.description||'';
+      if (el('cloudKind')) {
+        const kind=p.plant_kind||'Daraxt',select=el('cloudKind');
+        if (![...select.options].some(o=>o.value===kind)) select.add(new Option(kind,kind));
+        select.value=kind;
+      }
+      ++gpsRequest;setPlantPhoto(p.photo_url||'');
       el('cloudEditTitle').textContent='Qoralamani tahrirlash';
       el('cloudNewPlant').textContent='O‘zgarishlarni saqlash';
       show('cloudCancelEdit',true);
@@ -413,7 +615,7 @@
       submitted:'Tekshiruvga yuborasizmi? Qaytarilmaguncha tahrirlash yopiladi.',
       draft:'Tahrirlash uchun muallifga qaytarasizmi?',
       approved:'Ushbu yozuvni tasdiqlaysizmi?',
-      published:'Yozuvga «E’lon qilingan» holatini berasizmi? Tashrifchilar xaritasi hozircha avtomatik yangilanmaydi.'
+      published:'Yozuvni tashrifchilar uchun e’lon qilasizmi? Pasport sayt va telefonda ko‘rinadi; koordinatasi bo‘lsa xaritaga ham chiqadi.'
     };
     if (!confirm(p.scientific_name+' · '+(p.inventory_code||p.id.slice(0,8))+'\n'+prompts[action])) return;
     await mutate(()=>updatePlant({status:action},p),async row=>{
@@ -550,8 +752,9 @@
   el('cloudReload').onclick=()=>refreshAccount();
   el('cloudProjectUrl').value=project;
   const stored=savedConfig();
-  if(stored.url===project && validPublicKey(stored.key)) {
-    el('cloudPublicKey').value=stored.key;
+  const startupKey=initialPublicKey(stored,window.GARDEN_PUBLIC_CONFIG);
+  if(startupKey) {
+    el('cloudPublicKey').value=startupKey;
     connect();
   } else if (setup && validPublicKey(setup) && !callback) {
     el('cloudPublicKey').value=setup;

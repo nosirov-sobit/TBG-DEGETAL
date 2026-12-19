@@ -10,10 +10,12 @@ const sampleData=[
 /* Tashkent Botanical Garden | 3.2 | walk demonstration and field recorder.
  * Local register points are projected read-only. Examples never become records.
  * Approximate path geometry © OpenStreetMap contributors, ODbL 1.0. */
-window.createGardenWalk = function(host,initialLanguage,openRegistry,onMap) {
+window.createGardenWalk = function(host,initialLanguage,openRegistry,onMap,options) {
  'use strict';
+ options=options||{};
  const root=host.attachShadow({mode:'open'});
- let GardenField,foot=null,voice=null,waterTimer=0;
+ const showSamples=options.showSamples!==false;
+ let GardenField,foot=null,voice=null,live=null,waterTimer=0,destinationPicking=false;
  root.innerHTML="<style>*{box-sizing:border-box}\n:host{--green:#104c39;--ink:#123e33;--border:#d7e2d9;--muted:#506d62;--soft:#f3f7f1;--white:#fff}\n:host{margin:0;font:15px/1.46 'Segoe UI',Arial,sans-serif;color:var(--ink);background:#fff}\nbutton,input,select{font:inherit;color:inherit}button,select,summary{cursor:pointer}\nbutton{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;background:transparent;border:0;border-radius:10px;transition:background .16s}\nsvg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}\nbutton:hover,summary:hover{background:#ecf3eb}button:focus-visible,canvas:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #278bce;outline-offset:-3px}button:disabled{opacity:.48;cursor:default}\n[hidden]{display:none!important}\nheader,nav,.brand,main,.floating,.metrics,.metrics div,.turn,.player,.twins,.readouts,.plant{display:flex;align-items:center}\nheader{padding:0 2.1vw;height:84px;justify-content:space-between;border-bottom:1px solid var(--border);background:#fff}\n.brand{gap:0}.brand img{margin-right:12px}.brand img{width:45px;height:54px;object-fit:contain}\n.title{font:600 26px/1.05 Georgia,serif;letter-spacing:-.7px}.sub{font-size:12px;letter-spacing:.05em;color:#44645a;margin-top:4px}\nnav{padding:4px;background:#edf3ed;border-radius:13px}\nnav button{padding:10px 18px}nav button[aria-pressed=true],.primary,.views button[aria-pressed=true]{background:var(--green);color:white}\nnav button span{margin-left:4px}nav button{gap:0}nav button svg{margin-right:6px}\nmain{align-items:stretch;height:calc(100vh - 84px);height:calc(100dvh - 84px);min-height:540px}\naside{order:-1;width:clamp(340px,29.5%,426px);padding:26px clamp(20px,2.1vw,36px);overflow:auto;scrollbar-width:thin;border-right:1px solid var(--border)}\nh1{font:600 clamp(28px,2.6vw,38px)/1.16 Georgia,serif;letter-spacing:-.9px;margin:6px 0 10px}\n.eyebrow{display:flex;align-items:center;gap:10px;font-weight:bold;font-size:11px;letter-spacing:2px;color:#37755c}\n.eyebrow:before{content:'';width:24px;height:2px;background:#c7994a}\n.notice{font-size:13px;margin:0 0 20px;color:#5e695d;line-height:1.45}\nlabel,.lbl{display:block;font-size:14px;font-weight:650;line-height:1.3}\nselect,input[type=text]{padding:11px 12px;border:1px solid #bccfc3;font-size:15px;border-radius:9px;margin:7px 0 17px;width:100%;background:white}\n#plants{margin:10px 0 0;display:grid;gap:7px}\nbutton.plant{width:100%;position:relative;text-align:left;justify-content:flex-start;gap:0;min-height:67px;border:1px solid var(--border);padding:5px 9px;border-radius:11px}\n.plant[aria-pressed=true]{background:#f0f7ee;border-color:#347b52;box-shadow:inset 0 0 0 .5px #347b52}\n.plant span.leaf{margin-right:9px;width:56px;height:56px;flex:none}\n.leaf svg{width:100%;height:100%;stroke:none;fill:initial}\n.plant strong{font-size:15px;display:block}\n.plant em{font:italic 14px Georgia,serif;color:var(--muted)}\n.plant:after{content:'';margin-left:auto;width:14px;height:14px;flex:none;background:white;border-radius:50%;border:1.5px solid #b5c7b7}\n.plant[aria-pressed=true]:after{box-shadow:inset 0 0 0 3px white;background:var(--green);border-color:var(--green)}\n.metrics{gap:0;margin:17px 2px 14px}.metrics div{gap:0;font-size:18px}.metrics div+div{border-left:1px solid var(--border);padding-left:16px;margin-left:16px}\n.metrics svg{margin-right:5px;color:#438366}\n.primary,.secondary,#reset,.twins button{padding:13px 8px;line-height:1.3;width:100%;min-height:46px}\n.primary{font-size:15px}.primary:hover{background:#156447}\n.player,.twins{gap:9px}\n#reset{border:1px solid var(--border);width:48px;flex:none;font-size:24px;padding:0}\n#progress{display:block;width:100%;accent-color:#216046;margin:9px 0 10px;cursor:pointer;height:19px}\n.turn{gap:13px;border-top:1px solid var(--border);padding:13px 0 0;font-size:15px}\n#arrow{font:normal 29px/1 Arial,sans-serif;min-width:38px;text-align:center;color:#186143}\n#desc,#last,details p,.message{font-size:13px;color:var(--muted)}\n#last{margin:12px 0 0}\ndetails{margin:14px 0 8px;padding:12px 0;border-top:1px solid var(--border)}\nsummary{font-size:13px;font-weight:bold;color:var(--green)}\n#visual{position:relative;isolation:isolate;flex:1;overflow:hidden;min-width:0;background:#e8efe4}\n#map{display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab}\n#map:active{cursor:grabbing}\n.floating,.flag{position:absolute;gap:3px;padding:5px;background:#fffffff7;border-radius:13px;box-shadow:0 3px 15px #163f3014,0 1px 2px #133f3014;border:1px solid #ffffff70}\n.floating button{min-height:38px;min-width:39px;line-height:1;border-radius:9px;gap:6px}\n.views{right:22px;top:22px}.views button{padding:8px 14px}.views svg{width:18px}\n.flag{left:22px;top:22px;font-size:13px;font-weight:600;padding:11px 15px;display:flex;align-items:center;gap:9px;color:#634b26;background:#fffbef;border:1px solid #efe5cb}\n.flag:before{content:'';height:8px;width:8px;border-radius:50%;background:#c18736}\n.tools{flex-direction:column;right:22px;top:50%;transform:translateY(-45%)}\n.tools button,#rot button{font-size:24px;font-weight:400}\n#needle{width:31px;height:31px}\n#rot{top:82px;right:22px}\n.seasons{bottom:28px;left:50%;transform:translateX(-50%);padding:5px 6px}\n.seasons button{font-size:14px;padding:0 14px}\n.seasons button i{display:block;border-radius:50% 5% 50% 5%;height:10px;width:10px;transform:rotate(-14deg);background:#8dbd47}\n.seasons button:nth-child(2) i{background:#208054}.seasons button:nth-child(3) i{background:#de813d}.seasons button:nth-child(4) i{background:#8ab8d6}\n.seasons button[aria-pressed=true]{background:#e7f1e6;box-shadow:inset 0 0 0 1px #bcd4bf}\n.attrib,#scaleBox{position:absolute;bottom:5px;font-size:11px;color:#3b5b54;background:#ffffffb5;padding:1px 5px}\n.attrib{right:5px}.attrib a{color:inherit;text-decoration:none}#scaleBox{left:9px;display:flex;align-items:center;text-align:center}\n#scale{display:inline-block;border:solid #365d53;border-width:0 1px 2px;line-height:15px}\n.secondary,.twins button{background:var(--soft);border:1px solid var(--border);margin:9px 0 0}\n#watch[aria-pressed=true],#trackBtn[aria-pressed=true]{background:#943f31}\n.message{padding:13px;border-radius:8px;background:#f1f6f0;overflow-wrap:anywhere}\n.readouts{justify-content:space-between;font-size:12px;margin:18px 0;color:var(--muted)}\n.readouts b{display:block;color:var(--ink);font-size:18px}\n@media(min-width:761px) and (max-height:845px){\n header{height:70px}main{height:calc(100vh - 70px)}.brand img{height:46px}\n aside{padding-top:16px}h1{font-size:30px;margin:2px 0 6px}.notice{margin-bottom:10px}select{padding:8px;margin-bottom:12px}\n .plant span.leaf{width:45px;height:45px}button.plant{min-height:54px}#plants{gap:5px;margin-top:7px}\n .metrics{margin:12px 0}.turn{padding-top:8px}#progress{margin:5px 0}\n}\n@media(max-width:950px){\n .seasons button{padding:0 9px}.title{font-size:22px}\n}\n@media(max-width:760px){\n header{height:63px;padding:0 12px;gap:6px}.brand{gap:0}.brand img{margin-right:6px}.brand img{width:29px;height:38px}.title{font-size:clamp(13px,3.8vw,20px);letter-spacing:-.4px}.sub{font-size:10px;margin-top:2px}\n nav button{padding:9px 10px;font-size:12px;gap:0}nav button svg{width:16px;height:16px}nav button span{display:none}\n main{display:block;height:auto;min-height:0}\n #visual{height:48vh;height:48svh;min-height:330px;max-height:520px;border-bottom:1px solid var(--border)}\n aside{width:100%;overflow:visible;padding:17px 16px 25px;border:none}.eyebrow{display:none}h1{font-size:26px;margin:0 0 5px}.notice{font-size:12px;margin-bottom:13px;max-width:500px}\n .views{right:10px;top:10px}.flag{top:10px;left:10px;padding:8px 10px;font-size:11px}\n .floating{padding:3px;gap:2px;border-radius:10px}.floating button{min-height:33px;min-width:31px;font-size:12px}.views button{padding:6px 9px}.views svg{width:15px}\n .tools{right:9px;top:51%}.tools button,#rot button{font-size:21px}#rot{top:56px;right:10px}\n .seasons{bottom:23px}.seasons button{padding:0 9px}.attrib,#scaleBox{font-size:10px;bottom:2px}\n .selectRow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 12px}\n .selectRow select{width:54%;margin:0;padding:9px;font-size:14px}\n #plants{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:7px}button.plant{flex-direction:column;justify-content:flex-start;text-align:center;gap:2px;padding:4px 3px 6px}\n .plant span.leaf{margin-right:0;width:43px;height:43px}.plant strong{font-size:12px;line-height:1.2}.plant em{display:none}.plant:after{position:absolute;right:6px;top:6px;width:10px;height:10px}.plant[aria-pressed=true]:after{box-shadow:inset 0 0 0 2px white}\n .metrics{margin:12px 0}.metrics div{font-size:17px}.turn{padding-top:9px}\n}\n@media(max-width:369px){nav button svg{display:none}.seasons button{padding:0 6px}.brand img{width:26px}.views svg{display:none}nav button{padding:9px 8px}}\n@media(prefers-reduced-motion:reduce){*{transition:none!important}}\n\n\n#arrow svg{width:28px;height:28px;stroke-width:2.3}\n#arrow{display:flex;align-items:center;justify-content:center}\n#detail{margin-top:10px;padding:6px 9px;background:#eef5ee;color:var(--green);font-size:13px}\n#detail:hover{background:#dfeddd}#detail svg{width:16px;height:16px}\n#liveTurn{display:none;bottom:22px;left:50%;transform:translateX(-50%);color:white;background:#124d3e;min-height:40px;padding:7px 14px;white-space:nowrap;font-size:13px}\n#liveTurn svg{width:16px;height:16px}\n#map.pick{cursor:crosshair}\n.flag,.eyebrow,.views button,.seasons button,.primary,#detail,#liveTurn,.player,.twins,.secondary{gap:0}\n.flag:before,.eyebrow:before,.views svg,.seasons i,.primary svg,#detail svg,#liveTurn svg,.secondary svg{margin-right:6px}\n#reset,.twins button+button{margin-left:8px}\n#progress{appearance:none;-webkit-appearance:none;border:0;background:linear-gradient(to right,#2b7656 0%,#2b7656 var(--played,0%),#d8e5db var(--played,0%),#d8e5db 100%) center/100% 5px no-repeat}\n#progress::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:17px;height:17px;border:2px solid #fff;box-shadow:0 0 0 1px #29704f;border-radius:50%;background:#29704f}\n#progress::-moz-range-thumb{width:14px;height:14px;border:2px solid #fff;box-shadow:0 0 0 1px #29704f;border-radius:50%;background:#29704f}\n@media(max-width:760px){#liveTurn:not([hidden]){display:flex}#liveTurn:not([hidden]) ~ .attrib{display:block}#visual.running .seasons{display:none}.seasons button{padding:0 7px}nav button svg{margin-right:3px}.metrics div+div{margin-left:12px;padding-left:12px}.metrics svg{margin-right:3px}.views svg{margin-right:4px}}\n@media(max-width:369px){.seasons button{padding:0 5px}.seasons i{margin-right:3px}#liveTurn{font-size:12px}.flag{max-width:58%}}\n\nheader{gap:0}\nnav{margin-left:auto}\nnav b{font-weight:600}\n.shortGPS{display:none}\n#languages{display:flex;padding:3px;border:1px solid #c8d9cf;background:#fff;border-radius:13px;margin-left:18px}\n#languages button{min-height:36px;padding:0 13px;font-size:13px;line-height:1}\n#languages [aria-pressed=\"true\"]{background:#154d3b;color:white}\n#languages button+button{margin-left:2px}\n.eyebrow{text-transform:uppercase}\n.views span{margin-right:4px}\n.views button{white-space:nowrap}\n#key{bottom:26px;left:50%;transform:translateX(-50%);padding:12px 16px;font-size:13px;line-height:1.4}\n#key div{display:flex;align-items:center;white-space:nowrap}\n#key div+div{margin-left:14px}\n#key i{display:inline-block;width:20px;height:4px;background:#1160c5;border-radius:4px;margin-right:6px;flex:none}\n#key div:nth-child(2) i{background:#087453}\n#key div:last-child i{background:#fffdf5;height:6px;border:1px solid #a1a588}\n#key.fieldKey div:first-child i,#key.closeKey div:not(:last-child) i{height:10px;width:10px;border-radius:50%}\n#key.fieldKey div:nth-child(2) i{background:#6439ab}\n#key.closeKey div:nth-child(2) i{background:#104c39}\n.plant strong{line-height:1.23}.plant em{font-size:13.5px}\n.plant span+span{padding:0 5px 0 0}\n.flag{max-width:calc(100% - 328px)}\n:host([lang=ru]) h1{font-size:clamp(24px,2.08vw,32px);letter-spacing:-.6px}\n@media(min-width:761px) and (max-width:1130px){\n .flag{left:12px;top:15px;padding:9px 10px;max-width:calc(100% - 246px);font-size:12px}\n .views{top:12px;right:12px}.views button{padding:7px;font-size:12px}\n #rot{right:12px;top:74px}.tools{right:12px}.views svg{display:none}\n .title{font-size:20px}nav button{padding:9px 11px}\n .plant strong{font-size:14px}.plant span.leaf{width:45px;height:45px}\n #languages{margin-left:10px}#languages button{padding:0 8px}\n #key{font-size:12px;padding:10px}#key div+div{margin-left:8px}\n}\n@media(max-width:880px){\n nav button svg{display:none}header{padding-left:12px;padding-right:12px}\n}\n@media(max-width:760px){\n header{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:55px 43px;height:101px;position:relative;z-index:2;padding:0 11px 3px}\n .title{font-size:clamp(13px,3.65vw,20px);line-height:1.04;letter-spacing:-.35px}\n .sub{font-size:10px;line-height:1.05;letter-spacing:0}\n #languages{grid-column:2;grid-row:1;margin-left:4px;padding:2px;border-radius:10px}\n #languages button{min-height:30px;padding:0 8px;font-size:12px;border-radius:7px}\n nav{grid-column:1/3;grid-row:2;margin:0;padding:2px;border-radius:10px}\n nav button{width:50%;padding:8px 3px;min-height:34px;border-radius:8px}\n nav button svg{display:block;margin-right:4px}\n .views svg{display:none}.views{right:7px;top:8px}.views button{padding:5px 7px;font-size:11.5px}\n .flag{top:9px;left:7px;font-size:10.5px;max-width:calc(100% - 207px);line-height:1.14;padding:8px 7px;}\n .flag:before{flex:none;width:6px;height:6px;margin-right:4px}\n .selectRow{gap:5px}.selectRow label{font-size:13px}.selectRow select{width:55%;font-size:13px;padding:9px 6px}\n #key{bottom:24px;font-size:11px;padding:9px 10px}#key div+div{margin-left:8px}#key i{width:13px;margin-right:4px}\n #visual.running #key{display:none}\n .plant span+span{padding:0}button.plant{overflow-wrap:anywhere}\n #visual{height:45vh;height:45svh;min-height:340px}\n .readouts{font-size:11.5px}\n .readouts div{max-width:35%}\n #liveTurn{max-width:97%;white-space:normal}\n}\n@media(max-width:370px){\n .views button{font-size:10.5px;padding:5px 6px}.flag{max-width:calc(100% - 182px)}\n #key{font-size:10px;padding:10px 6px}#key i{width:11px;margin-right:3px}#key div+div{margin-left:6px}\n .selectRow select{width:57%;font-size:12px}.plant strong{font-size:11.5px}.plant:after{right:4px}\n #languages button{padding:0 6px}.seasons button{font-size:11px}\n}\n\n\n.views .viewLabel{margin-right:0}\n#activeScientific{display:none}\n@media(max-width:760px){\n #activeScientific{display:block;font:italic 14px Georgia,serif;color:#45695d;line-height:1.3;margin-top:6px;text-align:center}\n .metrics{margin:7px 0}aside{padding-top:13px} .notice{margin-bottom:9px}\n}\n@media(max-width:380px){.brand .sub{letter-spacing:-.3px}}\n\n:host{display:block;overflow-wrap:normal;min-width:0;max-width:100%;border-radius:14px;overflow:hidden}\nheader{display:flex;padding:8px 15px;height:auto;justify-content:center;background:#fbfdf9}\n#seasons{width:max-content;max-width:calc(100% - 10px)}\n#seasons button{white-space:nowrap;flex-shrink:0}\n#seasons i{flex:none}\n@media(max-width:340px){#seasons button{padding:0 5px;font-size:11px}#seasons i{display:none}#key div+div{margin-left:5px}#key i{width:9px;margin-right:2px}}\nheader nav{margin:0}header nav b{display:block}\nmain{height:max(560px,calc(100vh - 255px));height:max(560px,calc(100dvh - 255px))}\n@media (max-width:760px){main{height:auto}header{padding:5px}header nav{width:100%}header nav button{line-height:1.18;font-size:12px;min-height:39px;padding:4px 6px}header nav button:nth-child(1){flex:0.8}header nav button:nth-child(2){flex:1}header nav button:nth-child(3){flex:1.3}}\n@media (max-width:400px){header nav button svg{display:none}header nav button{font-size:11.5px;padding-inline:3px}}\n/* Keep the visitor route and map controls together, including on phones. */\n:host{--focus:#126447}\n#visual{background:#eff4ed}\n#plan .eyebrow{display:none}\n#plan h1{font-size:clamp(24px,2.3vw,32px);margin:0 0 5px}\n#notice{font-size:13px;line-height:1.4;margin-bottom:14px}\n#plan .selectRow{display:block;margin:0}\n.origins{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;margin:6px 0 13px;align-items:stretch}\n#plan #from,#localSelect{min-width:0;width:100%;padding:10px 6px;font-size:14px;margin:0;height:42px}\n#here{border:1px solid #b5cebe;color:#116143;background:#eff6ee;font-size:13px;gap:5px;padding:8px 10px;line-height:1.2}\n#here:hover,#here:focus{background:#daeddd}\n#startStatus,#problem{color:#14534a;font-size:13px;line-height:1.45;padding:10px 12px;background:#eff6ee;border-radius:9px;margin:8px 0 13px}\n#startStatus.error,#problem{background:#fff1de;color:#764219}\n#localSelect{margin-top:6px}\n#localLabel,#last{overflow-wrap:anywhere;font-size:13px;line-height:1.4}\n#localLabel{color:#11543f;margin:9px 0}\n#samples{padding:0;border:none;margin:12px 0 10px}\n#samples summary{font-size:14px;color:#193e30}\n#samples.single summary{list-style:none;pointer-events:none}\n#samples.single summary::-webkit-details-marker{display:none}\n#samples.single summary::marker{content:''}\n#plan #plants{margin-top:7px;gap:5px}\n#plants .plant{padding:4px 9px;min-height:54px}\n#plants .leaf{width:46px;height:46px}\n#plants .plant strong{font-size:14px}\n#plants .plant em{font-size:13px}\n#results .metrics{font-variant-numeric:tabular-nums;justify-content:flex-start;margin:12px 0}\n#results .metrics div{font-size:18px}\n#results .turn{border:none;border-radius:10px;background:#edf3fc;padding:10px 9px;color:#153e72;font-size:14px}\n#arrow{color:#20579c}\n#results #desc{color:#325275}\n#results #last{margin-top:9px}\n#detail,#homeRoute{font-size:13px;min-height:38px;padding:7px 10px;border-radius:8px}\n#homeRoute{background:transparent;border:1px solid #c7d9cd;margin-top:8px}\n#detail:hover,#homeRoute:hover,#stepList button:hover{background:#e0f1e6}\n#stepList button{display:grid;width:100%;grid-template-columns:22px minmax(0,1fr) auto;text-align:left;font-weight:500;padding:10px 5px;border-bottom:1px solid #e4ede8;font-size:13px;gap:6px}\n#stepList button span:first-child{font-size:18px;line-height:1;color:#146242}\n#stepList button span:last-child{font-variant-numeric:tabular-nums;color:#365d51;font-weight:600}\n#plan details:not(#samples){margin:10px 0 0;padding:10px 0 0}\n#plan details p{margin:8px 0}\n#plan .primary{min-height:43px;padding:10px}\n#plan #reset{min-height:43px}\n@media(min-width:761px){aside{padding:18px clamp(16px,1.6vw,28px)}}\n@media(max-width:760px){\n #plan h1{font-size:23px}\n #notice{margin-bottom:9px;font-size:12px}\n #here{font-size:13px;max-width:140px;padding:8px}\n #plan #from,#localSelect{font-size:14px}\n #plants .plant{padding:4px 2px 8px}\n #plants .plant strong{font-size:12px}\n #plants .leaf{width:38px;height:38px}\n #plan #samples{margin:8px 0}\n #results .metrics{margin:8px 0}\n #plan .origins{margin-bottom:10px}\n .views button{font-size:12px}\n #visual{height:42svh;min-height:312px}\n #visual.running #liveTurn{display:flex;max-width:95%;text-align:left}\n}\n@media(max-width:370px){#here{max-width:110px}#here svg{display:none}.views button{font-size:11px}#plants .plant strong{font-size:11.5px}}\n\n</style>\n<svg width=\"0\" height=\"0\" style=\"position:absolute\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n<symbol id=\"walk\" viewBox=\"0 0 24 24\"><circle cx=\"14\" cy=\"4\" r=\"2\"/><path d=\"m6 12 2-4 4-1 3 5 4 1m-7-6-2 8 5 3 1 4m-6-7-1 3-4 3\"/></symbol>\n<symbol id=\"loc\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"2.7\"/><path d=\"M12 1v3m0 16v3M1 12h3m16 0h3\"/></symbol>\n<symbol id=\"time\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></symbol>\n<symbol id=\"fit\" viewBox=\"0 0 24 24\"><path d=\"M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5\"/></symbol>\n<symbol id=\"road\" viewBox=\"0 0 24 24\"><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"18\" cy=\"6\" r=\"3\"/><path d=\"M15 6H8c-5 0-5 6 0 6h8c5 0 5 6 0 6H9\"/></symbol>\n<symbol id=\"cube\" viewBox=\"0 0 24 24\"><path d=\"m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10\"/></symbol>\n<symbol id=\"save\" viewBox=\"0 0 24 24\"><path d=\"M3 16v5h18v-5M12 3v13m-5-5 5 5 5-5\"/></symbol>\n<symbol id=\"play\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M6 4v16l13-8z\"/></symbol>\n<symbol id=\"pause\" viewBox=\"0 0 24 24\"><path stroke-width=\"4\" d=\"M8 5v14m8-14v14\"/></symbol>\n<symbol id=\"slab\" viewBox=\"0 0 24 24\"><path d=\"M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zm6-2v14m6-12v14\"/></symbol>\n</svg>\n<header><nav data-a=\"section\"><button id=\"trip\" aria-pressed=\"true\"><svg><use href=\"#road\"/></svg><b data-t=\"trip\"></b></button>\n<button id=\"field\" aria-pressed=\"false\"><svg><use href=\"#loc\"/></svg><b data-t=\"field\"></b></button>\n<button id=\"registry\" type=\"button\"><svg><use href=\"#slab\"/></svg><b data-t=\"legacy\"></b></button></nav></header>\n<main>\n<section id=\"visual\" aria-label=\"Bog‘ ichki yo‘laklarining interaktiv sinov chizmasi\">\n<canvas id=\"map\" tabindex=\"0\" role=\"img\" aria-label=\"Sinov xaritasi. Surish uchun strelkalar, aylantirish uchun Q va E, kattalashtirish uchun +, kichraytirish uchun − tugmalarini bosing.\"></canvas>\n<div class=\"floating views\" role=\"group\" data-a=\"view\"><button id=\"flat\" aria-pressed=\"false\"><svg><use href=\"#slab\"/></svg><span class=\"viewLabel\">Xarita 2D</span></button><button id=\"deep\" aria-pressed=\"true\"><svg><use href=\"#cube\"/></svg><span class=\"viewLabel\">Manzara 4D</span></button></div>\n<div class=\"flag\" id=\"flag\">Sinov xaritasi</div>\n<div class=\"floating tools\"><button id=\"north\" title=\"Shimolni tepaga qaytarish\" aria-label=\"Shimolni tepaga qaytarish\"><svg viewBox=\"0 0 32 32\" id=\"needle\"><path d=\"M16 1l7 25-7-5-7 5z\" fill=\"#174636\" stroke=\"none\"/><path d=\"M16 1v20l-7 5z\" fill=\"#d38236\" stroke=\"none\"/></svg></button><button id=\"plus\" title=\"Yaqinlashtirish\" aria-label=\"Yaqinlashtirish\">+</button><button id=\"minus\" title=\"Uzoqlashtirish\" aria-label=\"Uzoqlashtirish\">−</button><button id=\"center\" title=\"Xaritani markazga qaytarish\" aria-label=\"Xaritani markazga qaytarish\"><svg><use href=\"#fit\"/></svg></button></div>\n<div id=\"rot\" class=\"floating\"><button id=\"left\" aria-label=\"Chapga aylantirish\" title=\"Chapga aylantirish\">↶</button><button id=\"right\" aria-label=\"O‘ngga aylantirish\" title=\"O‘ngga aylantirish\">↷</button></div>\n<div class=\"floating seasons\" aria-label=\"Fasl\" id=\"seasons\"><button data-n=\"0\"><i></i><span data-t=\"season0\">Bahor</span></button><button data-n=\"1\"><i></i><span data-t=\"season1\">Yoz</span></button><button data-n=\"2\"><i></i><span data-t=\"season2\">Kuz</span></button><button data-n=\"3\"><i></i><span data-t=\"season3\">Qish</span></button></div>\n<button id=\"liveTurn\" class=\"floating\" hidden aria-label=\"Sayrni to‘xtatib turish\"><svg><use href=\"#pause\"/></svg><span></span></button>\n<div id=\"key\" class=\"floating\"><div><i></i><span id=\"key1\"></span></div><div><i></i><span id=\"key2\"></span></div><div><i></i><span id=\"key3\"></span></div></div>\n<div class=\"attrib\"><a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener noreferrer\">© OpenStreetMap contributors · ODbL</a></div>\n<div id=\"scaleBox\"><span id=\"scale\"></span></div>\n</section>\n<aside>\n<div id=\"plan\">\n<div class=\"eyebrow\" data-t=\"top\">PIYODA SAYR</div>\n<h1 data-t=\"title\">Bog‘ navigatori</h1>\n<p class=\"notice\" id=\"notice\">Yo‘laklar taxminiy, daraxtlarning joyi shartli. Yo‘nalishlar dalada tekshirilmagan.</p>\n<div class=\"selectRow\"><label for=\"from\" data-t=\"from\">Boshlanish nuqtasi</label><div class=\"origins\"><select id=\"from\"></select>\n<button type=\"button\" id=\"here\" aria-describedby=\"startStatus\"><svg aria-hidden=\"true\"><use href=\"#loc\"/></svg><span id=\"hereText\"></span></button></div></div>\n<div id=\"startStatus\" role=\"status\" hidden></div>\n<div id=\"localChoice\" hidden><label data-t=\"regTitle\" for=\"localSelect\"></label><select id=\"localSelect\"></select><div id=\"localLabel\" hidden></div></div>\n<details id=\"samples\" open><summary data-t=\"demoTitle\"></summary>\n<div id=\"plants\"></div></details><div id=\"problem\" role=\"status\" hidden></div>\n<div id=\"results\"><em id=\"activeScientific\" lang=\"la\"></em>\n<div class=\"metrics\"><div><svg><use href=\"#walk\"/></svg><b id=\"distance\"></b></div><div><svg><use href=\"#time\"/></svg><b id=\"eta\"></b></div></div>\n<div class=\"player\">\n<button class=\"primary\" id=\"go\"><svg><use href=\"#play\"/></svg><span id=\"runText\">Sayrni boshlash</span></button>\n<button id=\"reset\" aria-label=\"Sayrni boshiga qaytarish\" title=\"Sayrni boshiga qaytarish\">↺</button></div>\n<input type=\"range\" id=\"progress\" min=\"0\" max=\"1000\" value=\"0\" aria-label=\"Yo‘l bo‘ylab siljish\">\n<div class=\"turn\"><span id=\"arrow\"></span><div><strong id=\"next\"></strong><div id=\"desc\"></div></div></div>\n<div id=\"last\"></div>\n<button id=\"detail\"><svg><use href=\"#fit\"/></svg><span>Manzilni yaqindan ko‘rish</span></button>\n<button type=\"button\" id=\"homeRoute\" data-t=\"homeRoute\"></button>\n<details id=\"steps\"><summary data-t=\"routeInfo\"></summary><p data-t=\"stepHint\"></p><div id=\"stepList\"></div></details></div>\n<details><summary data-t=\"method\"></summary><p data-t=\"locationInfo\"></p><p data-t=\"help1\"></p><p data-t=\"help2\"></p></details>\n</div>\n<div id=\"record\" hidden>\n<div class=\"eyebrow\">DALA ISHLARI</div>\n<h1>Yo‘lakni yozish</h1>\n<p class=\"notice\">GPS yo‘lakni yozish uchun ishlatiladi. Jonli yo‘l ko‘rsatish o‘chirilgan. Bu namuna joylashuvni serverga yubormaydi. Yozuvni alohida faylga saqlang.</p>\n<label for=\"pathName\">Yo‘lak nomi</label>\n<input type=\"text\" id=\"pathName\" maxlength=\"120\" value=\"Bog‘ yo‘lagi 01\">\n<button id=\"watch\" class=\"primary\"><svg><use href=\"#loc\"/></svg><span id=\"watchText\">GPS’ni yoqish</span></button>\n<p class=\"message\" role=\"status\" id=\"gpsHint\">Bog‘ ichida ochiq yo‘lakka chiqing. Aniqlik radiusi 20 metrdan katta bo‘lsa, nuqta qabul qilinmaydi.</p>\n<div class=\"readouts\"><div>GPS radiusi<b id=\"accuracy\">—</b></div><div>Nuqtalar<b id=\"points\">0</b></div><div>Yo‘l uzunligi<b id=\"walked\">0 m</b></div></div>\n<button id=\"trackBtn\" class=\"primary\" disabled>Yozishni boshlash</button>\n<button id=\"saveBtn\" class=\"secondary\" disabled><svg><use href=\"#save\"/></svg>GeoJSON saqlash</button>\n<div class=\"twins\"><button id=\"readBtn\">Faylni ochish</button><button id=\"clearBtn\" disabled>Tozalash</button></div><input type=\"file\" accept=\".geojson,.json,application/json,application/geo+json\" id=\"load\" hidden>\n<details open><summary>Dalada qanday ishlatiladi?</summary>\n<p>1. Joylashuvga ruxsat bering. Telefon GPS nuqtasini topgach, «Yozishni boshlash»ni bosing.</p>\n<p>2. Yo‘lak o‘rtasidan bir maromda yuring. Oynani ochiq tuting. Chorrahada yoki daraxtni ko‘rish mumkin bo‘lgan joyda yozuvni to‘xtating.</p>\n<p>3. Yo‘lakka nom bering va faylni saqlang. «Faylni ochish» orqali shu namunada yozilgan yo‘lni ko‘ring. Bu yozuv marshrutga avtomatik qo‘shilmaydi.</p>\n<p>Mahalliy faylda GPS bloklansa, HTTPS orqali ochish kerak. Nuqta olish imkoniyati brauzer va qurilmaga bog‘liq.</p></details>\n</div>\n</aside>\n</main>";
 /* Paths traced approximately on the supplied garden extract.
    © OpenStreetMap contributors, ODbL 1.0 https://www.openstreetmap.org/copyright
@@ -273,7 +275,7 @@ function deltaAngle(a,b,c){
 
 const gardenLeaf = window.createGardenWalk.leaf;
 const $=id=>root.getElementById(id);
-const cv=$('map'), main=cv.getContext('2d'), back=document.createElement('canvas'), ink=back.getContext('2d');
+const cv=$('map'), main=cv.getContext('2d',{willReadFrequently:true}), back=document.createElement('canvas'), ink=back.getContext('2d',{willReadFrequently:true});
 let c=main,W=0,H=0,dpr=1,angle=.24,tilt=.67,zoom=1,pan=[0,0],view4=true,season=1,scale=1,middle=[],cs,sn;
 let hit=[],trees=[],tabMode='trip',target=0,route,done=0,gps=null,track=[],recording=false,watchId=null;
 const palettes=[
@@ -436,7 +438,7 @@ function resize(){
  W=cv.clientWidth;H=cv.clientHeight;dpr=Math.min(2,devicePixelRatio||1);
  if(!W||!H)return;
  for(const buf of [cv,back]){buf.width=Math.round(W*dpr);buf.height=Math.round(H*dpr)}
- pan=[0,0];drawBase();if(tabMode==='field')focusGps();else if(tabMode==='book'&&book.points)notebookFocus(book.points);else if(closeView)frameStop();
+ pan=[0,0];drawBase();if(tabMode==='field')focusGps();else if(tabMode==='book'&&book.points)notebookFocus(book.points);else if(closeView)frameStop();else if(live?.wanted&&live.fix&&live.following)followLiveCamera(true);
 }
 function poly(points,fill,stroke,w=1,close=true){
  c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
@@ -568,6 +570,50 @@ function drawNotebook(){
   pin(pts.start,L('start'),'#1253a8',-1,-45);
  }
 }
+function selectPathDestination(key){
+ if(!Object.hasOwn(labels,key))return;
+ localStop={id:'path:'+key,name:L(key),latin:'',loc:pts[key],pathDestination:true,destinationKey:key};
+ target=-1;plan();
+}
+function drawRegistryMarkers(){
+ if(tabMode!=='trip'||!localList.length)return;
+ const selected=registryFocus||(target===-1&&!localStop?.pathDestination?localStop?.id:null);
+ const labels=[];
+ for(const record of localList){
+  if(!record.loc)continue;
+  const point=project(record.loc),[x,y]=point;
+  if(!point.every(Number.isFinite)||x<0||x>W||y<0||y>H)continue;
+  const active=record.id===selected;
+  dot(point,active?7:4.5,active?'#12654b':'#fffef5','#12654b',active?2.4:1.7);
+  hit.push({x:x-13,y:y-13,w:26,h:26,recordId:record.id});
+  // At wide zoom every tree remains a dot; only a small number of readable
+  // labels are shown. Real coordinates are never snapped to a path.
+  if((!active&&scale/PX<1.5)||labels.length>=20||(route&&target===-1&&localStop?.id===record.id))continue;
+  const text=shortName(record.name,W<600?23:36);
+  c.font=(active?'bold ':'')+(W<600?11:12)+'px Arial,sans-serif';
+  const width=Math.min(190,c.measureText(text).width+14),height=24;
+  const box={x:Math.min(W-width-5,Math.max(5,x-width/2)),y:y-34,w:width,h:height};
+  if(box.y<62||box.y+height>H-25||labels.some(b=>box.x<b.x+b.w+4&&box.x+box.w+4>b.x&&box.y<b.y+b.h+3&&box.y+box.h+3>b.y))continue;
+  capsule(box.x,box.y,width,height,6);c.fillStyle=active?'#12654b':'#fffef5';c.fill();
+  c.fillStyle=active?'white':'#164c39';c.textAlign='center';c.textBaseline='middle';
+  c.fillText(text,box.x+width/2,box.y+height/2,width-10);
+  hit.push({...box,recordId:record.id});labels.push(box);
+ }
+}
+function drawLiveMarker(){
+ const fix=live?.fix;
+ if(!fix||tabMode!=='trip')return;
+ const p=project(fix.point),fresh=live.active&&Date.now()-fix.timestamp<30000;
+ const approximate=fix.accuracy>35;
+ const color=fresh?(approximate?'#af6b17':'#087add'):'#718078',r=fix.accuracy*scale/PX;
+ dot(p,r,fresh?(approximate?'#d58e2828':'#147fd528'):'#71807822',color,1.2,tilt);
+ dot(p,12,'#ffffff',color,2);
+ const heading=live.result?.heading;
+ if(Number.isFinite(heading)){
+  c.save();c.translate(p[0],p[1]);c.rotate(heading*Math.PI/180+angle);
+  poly([[0,-10],[7,8],[0,4],[-7,8]],color,null,1,true);c.restore();
+ }else dot(p,7,color,'white',2);
+}
 function paint(){
  if(foot?.active&&route){hit=[];foot.draw({c:main,W,H,dpr});return}
  c=main;c.setTransform(1,0,0,1,0,0);c.drawImage(back,0,0);
@@ -593,7 +639,7 @@ function paint(){
   }
   return;
  }
- if(!route||picking)return;
+ if(!route||picking||destinationPicking){drawRegistryMarkers();drawLiveMarker();return;}
  const active=currentStop(),p=at(route,done),dive=route.line.filter((_,i)=>route.ds[i]<done).concat([p]);
  const width=W<600?4:5.5;
  line(route.line,'#09433275',width+5);
@@ -622,6 +668,7 @@ function paint(){
    dot(point,7,color,'white',2);
   }
   marker(treeAt,dy*66,shortName(active.name,W<600?19:36),'#104c39');marker(stopAt,-dy*66,L('watchPoint'),'#104faf');
+  drawRegistryMarkers();
   return;
  }
  if(!route.samples)route.samples=Array.from({length:81},(_,i)=>at(route,route.total*i/80));
@@ -632,16 +679,17 @@ function paint(){
  pin(dest,target===-1?shortName(active.name,W<600?15:30):W<600?L('short'+target):active.name,'#0d4434',target);
  if(!tight)pin(origin,active.recorded?book.T('gateStart'):$('from').value==='start'?L('enter'):L('origin'),'#1253a8',-1);
  else dot(a,6,'#1955b2','white',2);
- if(target!==-1)for(let i=0;i<3;i++)if(i!==target)pin(stops[i].loc,L('short'+i),'#ffffff',i);
- if(gpsStart&&previousFrom==='gpsHere'){
+ if(showSamples&&target!==-1)for(let i=0;i<3;i++)if(i!==target)pin(stops[i].loc,L('short'+i),'#ffffff',i);
+ if(gpsStart&&previousFrom==='gpsHere'&&!live?.fix){
   const center=project(gpsStart.point);
   dot(center,gpsStart.a*scale/PX,'#137ec426','#096dba',1.3,tilt);
   dot(center,7,'#0785d8','#fff',2.5);
  }
  const dotAt=project(p);
- if(done>0){
+ if(done>0&&!live?.wanted){
   dot(dotAt,13,'#187ad84a');dot(dotAt,7,'#2073dc','white',3);
  }
+ drawRegistryMarkers();drawLiveMarker();
 }
 
 
@@ -662,7 +710,7 @@ const naturalTree = (()=>{
   const random=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);
   const wiggle=r=>(random()*2-1)*r;
   const image=document.createElement('canvas');image.width=sx;image.height=sy;
-  const q=image.getContext('2d'),picture=q.createImageData(sx,sy),pixels=picture.data;
+  const q=image.getContext('2d',{willReadFrequently:true}),picture=q.createImageData(sx,sy),pixels=picture.data;
   const depth=new Float32Array(sx*sy),material=new Int8Array(depth.length);
   depth.fill(-500);
   function ball(x,y,z,r,tone){
@@ -761,7 +809,7 @@ const naturalTree = (()=>{
   for(let m=1;m<=3;m++){
    const reduced=document.createElement('canvas');
    reduced.width=Math.round(sx/2**m);reduced.height=Math.round(sy/2**m);
-   reduced.getContext('2d').drawImage(sizes[m-1],0,0,reduced.width,reduced.height);
+   reduced.getContext('2d',{willReadFrequently:true}).drawImage(sizes[m-1],0,0,reduced.width,reduced.height);
    sizes.push(reduced);
   }
   return sizes;
@@ -782,7 +830,7 @@ const naturalShadow=(()=>{
  const cast=new Map();
  function bakeShadow(conifer,snow){
   const canvas=document.createElement('canvas');canvas.width=128;canvas.height=84;
-  const g=canvas.getContext('2d'),col=snow?'52,79,112':'15,44,30';
+  const g=canvas.getContext('2d',{willReadFrequently:true}),col=snow?'52,79,112':'15,44,30';
   function soft(x,y,rx,ry,alpha){
    g.save();g.translate(x,y);g.rotate(.30);g.scale(rx,ry);
    const sh=g.createRadialGradient(0,0,0,0,0,1);
@@ -857,10 +905,14 @@ function drawPlan(){
 let lang='uz';
 lang=initialLanguage;
 const lex={
+ liveStop:['Navigatsiyani to‘xtatish','Остановить навигацию','Stop navigation'],
+ liveDone:['Manzilga yetdingiz','Вы достигли цели','You have arrived'],
+ pickDestination:['Manzilni yo‘lak ustidan tanlang','Выберите цель на дорожке','Choose a destination on a path'],
+ selectedDestination:['Tanlangan manzil','Выбранная цель','Selected destination'],
  originGPS:['Mening joyim','Моё место','My location'],
  gpsHere:['GPS nuqtasi','Точка GPS','GPS point'],
  gpsRefresh:['Yangilash','Обновить','Refresh'],
- noRoute:['Bu manzilga sinov yo‘laklari orqali yo‘l topilmadi. Boshqa manzilni tanlang.','До этой точки нет маршрута по пробным дорожкам. Выберите другую цель.','No trial path leads to this destination. Choose another.'],
+ noRoute:["Bu manzilga tutash yo‘lak orqali yo‘l topilmadi. Boshqa manzil tanlang.", "До цели нет связанной дорожки. Выберите другую цель.", "No connected path reaches this destination. Choose another."],
  noCoords:['Bu yozuvda yaroqli koordinata yo‘q.','У этой записи нет корректных координат.','This record has no valid coordinates.'],
  noLonger:['Yozuv o‘zgardi. Manzilni qayta tanlang.','Запись изменилась. Выберите цель заново.','The record changed. Select a destination again.'],
  outsideGPS:['Bog‘dagi yo‘lak yaqinida qayta urinib ko‘ring.','Попробуйте ещё раз у дорожки в саду.','Try again near a path inside the garden.'],
@@ -874,22 +926,24 @@ const lex={
  regTitle:['Mahalliy reyestr','Местный реестр','Local registry'],
  chooseLocal:['Reyestrdan manzil tanlang','Выберите цель из реестра','Select from registry'],
  demoTitle:['Namunaviy o‘simliklar','Примеры растений','Sample plants'],
- trialTitle:['Sinov yo‘nalishi','Пробный маршрут','Trial route'],
- sampleNotice:['O‘simlik joyi shartli. Yo‘laklar dalada tekshirilmagan.','Растения отмечены условно. Дорожки не проверены на местности.','Sample plant positions. Paths have not been field-checked.'],
- localNotice:['Mahalliy reyestrdagi nuqta. Yo‘laklar dalada tekshirilmagan.','Точка из местного реестра. Дорожки не проверены на местности.','Local registry location. Paths have not been field-checked.'],
+ trialTitle:["Piyoda yo‘nalishi", "Пеший маршрут", "Walking route"],
+ sampleNotice:["O‘simlik ma’lumotlari keyin kiritiladi. Hozir manzilni yo‘lakdan tanlashingiz mumkin.", "Данные растений будут добавлены позже. Пока выберите цель на дорожке.", "Plant data will be added later. Choose a destination on a path."],
+ registryNotice:['Reyestrdagi o‘simlikni xaritadan yoki ro‘yxatdan tanlang.','Выберите растение из реестра на карте или в списке.','Choose a registered plant on the map or from the list.'],
+ emptyRegistry:['Hozircha reyestrda o‘simliklar ko‘rinmayapti. Manzilni yo‘lakdan tanlashingiz mumkin.','Растения реестра пока не отображаются. Можно выбрать цель на дорожке.','No registry plants are shown yet. You can choose a destination on a path.'],
+ localNotice:["Manzilga bog‘ yo‘laklari bo‘ylab yo‘l ko‘rsatiladi.", "Маршрут к цели проходит по дорожкам сада.", "Directions follow the garden paths."],
  routeInfo:['Yo‘l tafsilotlari','Маршрут по шагам','Route steps'],
  homeRoute:['Bosh xaritada ko‘rish','На основной карте','View on main map'],
  toRight:['O‘ngga burilish','Поворот направо','Right turn'],
  toLeft:['Chapga burilish','Поворот налево','Left turn'],
  stepHint:['Masofa boshlanish nuqtasidan hisoblangan. Burilishni xaritada ko‘rish uchun qatorni bosing.','Расстояния указаны от старта. Нажмите на шаг, чтобы увидеть поворот на карте.','Distances are from the start. Tap a step to see it on the map.'],
- locationInfo:['GPS faqat tugmani bosganda joyingizni aniqlaydi. Yurganingizda «Yangilash»ni bosing.','GPS определяет место по нажатию. При перемещении нажмите «Обновить».','GPS takes a single fix on request. Tap Refresh after moving.'],
+ locationInfo:["«Navigatsiyani boshlash» GPS joylashuvingizni avtomatik yangilaydi. «Meni kuzatish» xaritani sizga qaytaradi.", "«Начать навигацию» включает автоматическое обновление GPS. Кнопка «Следовать за мной» возвращает карту к вашему положению.", "Start navigation enables automatic GPS updates. Follow me recentres the map on your position."],
 
  legacy:['Reyestr va tashriflar','Реестр и визиты','Registry & visits'],
  sub:['Toshkent Botanika bog‘i','Ташкентский ботанический сад','Visitor map'],
  trip:['Yo‘nalish','Маршрут','Route'],field:['GPS yozuvi','GPS-трек','GPS track'],
  fieldSmall:['GPS','GPS','GPS'],
  flat:['Xarita','Карта','Map'],deep:['Manzara','Пейзаж','Landscape'],
- flag:['Sinov xaritasi','Демо-карта','Demo map'],gpsFlag:['GPS · Dala sinovi','GPS · Тест','GPS · Field test'],
+ flag:["Bog‘ xaritasi", "Карта сада", "Garden map"],gpsFlag:['GPS · Dala sinovi','GPS · Тест','GPS · Field test'],
  closer:['Yo‘lakka yaqinroq bosing','Нажмите ближе к дорожке','Tap closer to a path'],
  pickFlag:['Yo‘lak ustiga bosing','Нажмите на дорожку','Tap a path'],
  stopFlag:['Sinov · Manzil','Демо · Цель','Demo · Arrival'],
@@ -897,7 +951,7 @@ const lex={
  all:['Butun yo‘lni ko‘rish','Весь маршрут','Show full route'],
  top:['Piyoda sayr','Пеший маршрут','Walking route'],
  title:['Bog‘ navigatori','Навигатор по саду','Garden navigator'],
- notice:['Yo‘laklar taxminiy, daraxtlarning joyi shartli. Yo‘nalishlar dalada tekshirilmagan.','Дорожки показаны приблизительно. Места деревьев условны. Маршруты не проверены на местности.','Paths are approximate and tree locations are illustrative. Routes have not been field-checked.'],
+ notice:["Bog‘ yo‘laklari bo‘ylab jonli navigatsiya. O‘simlik ma’lumotlari keyin kiritiladi.", "Навигация в реальном времени по дорожкам сада. Растения будут добавлены позже.", "Live navigation on garden paths. Plant data will be added later."],
  from:['Boshlanish nuqtasi','Откуда начать?','Starting point'],
  question:['Qaysi o‘simlikni ko‘rmoqchisiz?','Какое растение хотите увидеть?','Which plant would you like to see?'],
  plant0:['Oddiy eman','Дуб черешчатый','English oak'],
@@ -927,7 +981,7 @@ const lex={
  goal:['Manzil','Цель','Destination'],
  ahead:['oldinda','впереди','ahead'],behind:['orqada','позади','behind you'],leftSide:['chapda','слева','to your left'],rightSide:['o‘ngda','справа','to your right'],
  method:['Masofa va vaqt qanday hisoblandi?','Как рассчитаны расстояние и время?','How are distance and time calculated?'],
- help1:['Dastur chizmadagi tutash yo‘laklar bo‘ylab daraxtni ko‘rish mumkin bo‘lgan nuqtagacha eng qisqa yo‘lni hisoblaydi. Piyoda yurish tezligi soatiga 4 km deb olindi. Namoyish tezlashtirilgan.','Длина маршрута рассчитана по кратчайшему пути до точки обзора на схеме дорожек. Время указано для скорости ходьбы 4 км/ч. Движение на экране ускорено.','The route follows the shortest connected path on this map to a point where the tree can be seen. Walking time assumes 4 km/h. The animation is sped up.'],
+ help1:["Masofa tutash yo‘laklar bo‘ylab hisoblanadi. Jonli navigatsiyada qolgan masofa va vaqt GPS harakatiga qarab yangilanadi. Virtual sayr alohida namoyishdir.", "Расстояние рассчитано по связанным дорожкам. При навигации остаток пути и время обновляются по GPS. Виртуальная прогулка — отдельный просмотр.", "Distances follow connected paths. Live remaining distance and time update with GPS movement. The virtual walk is a separate preview."],
  help2:['2D xaritada yo‘laklar va burilishlarni ko‘ring. 4D manzarani sudrab aylantiring va faslni tanlang. Daraxtlar va fasllar tasvirlari shartli. Mahalliy reyestrdan tanlangan o‘simlik o‘z koordinatasida belgilanadi.','На карте 2D видны дорожки и повороты. В режиме 4D можно вращать сад и менять время года. Деревья и смена сезонов показаны условно. Растение из местного реестра отмечено по его координатам.','Use the 2D map for paths and turns. In the 4D landscape, drag to rotate the garden and choose a season. The seasonal scenery is illustrative. A plant selected from the local registry is marked at its recorded coordinates.'],
  season:['Fasl','Время года','Season'],
  season0:['Bahor','Весна','Spring'],season1:['Yoz','Лето','Summer'],season2:['Kuz','Осень','Autumn'],season3:['Qish','Зима','Winter'],
@@ -935,7 +989,7 @@ const lex={
  plus:['Yaqinlashtirish','Приблизить','Zoom in'],minus:['Uzoqlashtirish','Отдалить','Zoom out'],
  center:['Xaritani markazga qaytarish','Вернуть карту в центр','Recenter map'],
  left:['Chapga aylantirish','Повернуть влево','Rotate left'],right:['O‘ngga aylantirish','Повернуть вправо','Rotate right'],
- map:['Bog‘ yo‘laklarining sinov xaritasi. Strelkalar yordamida suring. Q va E bilan aylantiring, + va − bilan o‘lchamni o‘zgartiring.','Демонстрационная карта дорожек. Стрелки перемещают карту, Q и E поворачивают, + и − меняют масштаб.','Demo garden path map. Use arrows to pan, Q and E to rotate, + and − to zoom.'],
+ map:["Bog‘ yo‘laklari xaritasi. Strelkalar bilan suring, + va − bilan o‘lchamni o‘zgartiring.", "Карта дорожек сада. Стрелки перемещают карту, + и − меняют масштаб.", "Garden path map. Use arrows to pan, + and − to zoom."],
  lang:['Til','Язык','Language'],section:['Bo‘lim','Раздел','Section'],
  view:['Xarita ko‘rinishi','Вид карты','Map view'],
  remaining:['Qolgan yo‘l','Осталось','Remaining'],passed:['O‘tilgan yo‘l','Пройдено','Completed'],path:['Yo‘lak','Дорожка','Path'],
@@ -945,6 +999,7 @@ const lex={
 };
 function L(key){return lex[key][{uz:0,ru:1,en:2}[lang]]}
 function walkLabel(){
+ if(live?.wanted)return L('liveStop');
  return L(playing?'pause':route&&route.total<.1?'already':route&&done===route.total?'replay':done>0?'resume':'go');
 }
 function formatProgress(){
@@ -961,6 +1016,7 @@ function formatApproach(d){
 function arrival(){
  if(!route)return;
  const s=currentStop(), end=route.line[route.line.length-1],ang=deltaAngle(at(route,route.total-8),end,s.loc);
+ if(s.pathDestination){words('last',s.name);words('activeScientific','');return}
  if(s.record&&!s.record.demo){
   // An observed side refers to the approach from the entrance. Never guess
   // a different side from the last edge or a GPS fix inside its error radius.
@@ -995,6 +1051,7 @@ function setLanguage(code,save=true){
  $('visual').setAttribute('aria-label',L('map'));
  $('seasons').setAttribute('aria-label',L('season'));
  for(const k of Object.keys(labels))labels[k]=L(k);
+ if(target===-1&&localStop?.pathDestination)localStop.name=L(localStop.destinationKey==='custom'?'selectedDestination':localStop.destinationKey);
  for(const o of $('from').options)o.textContent=L(o.value);
  stops.forEach((s,i)=>{
   s.name=L('plant'+i);const el=$('plants').children[i];
@@ -1011,7 +1068,7 @@ function setLanguage(code,save=true){
  if($('localSelect').options.length)$('localSelect').options[0].textContent=L('chooseLocal');
  book?.translate();if(target===-1&&localStop?.record?.demo)localStop.name=book.T('demo');
  const expanded=$('samples').open;routeUI();$('samples').open=expanded;
- mapHint();arrival();words('runText',walkLabel());voice?.translate();foot?.translate();if(route)info();translateGPS();drawBase();
+ mapHint();arrival();words('runText',walkLabel());voice?.translate();foot?.translate();if(route)info();translateGPS();live?.translate();drawBase();
 }
 root.querySelectorAll('[data-lang]').forEach(el=>el.onclick=()=>setLanguage(el.dataset.lang));
 
@@ -1192,15 +1249,57 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const words=(id,t)=>{$(id).textContent=t},setOn=(id,on)=>$(id).setAttribute('aria-pressed',String(on));
 const metres=d=>Math.round(d)+' '+L('metre');
 let closeView=false,picking=false,customStart=null,previousFrom='start',oldCam=null;
+const liveCamera=window.GardenLiveCamera?.createCamera();
+let followPose=null,followFrame=0,followLastPaint=0;
+function cancelFollowAnimation(){
+ if(followFrame)cancelAnimationFrame(followFrame);
+ followFrame=0;
+}
+function applyFollowPose(pose){
+ angle=pose.angle;originAngle=angle;zoom=1;pan=[0,0];camera();
+ // camera() normally fits the entire garden. Convert an absolute walking
+ // scale into its fit-relative zoom, including on narrow phone screens.
+ zoom=Math.min(24,Math.max(.25,pose.pixelsPerMetre*PX/scale));camera();
+ const p=project(pose.point);
+ pan=[W/2-p[0],H*pose.anchorY-p[1]];
+ followPose=pose;drawBase();
+}
+function followLiveCamera(immediate=false){
+ const fix=live?.fix;
+ if(!fix||!W||!H)return;
+ if(!liveCamera){centerAt(fix.point);return}
+ const state=live.result;
+ const turn=route?.turns.find(t=>t.d>done+.05);
+ const target=liveCamera.frame({point:fix.point,accuracy:fix.accuracy,width:W,height:H,
+  speed:state?.speed,heading:state?.heading,routeHeading:state?.routeHeading,
+  nextTurnDistance:turn?turn.d-done:state?.remaining,
+  navigationConfident:live.guidance},immediate);
+ if(!target)return;
+ cancelFollowAnimation();
+ if(immediate||reduced||!followPose){applyFollowPose(target);return}
+ const from=followPose,start=performance.now();followLastPaint=0;
+ function tick(now){
+  followFrame=0;
+  if(!live?.wanted||!live.active||!live.following||document.hidden)return;
+  const t=Math.min(1,Math.max(0,(now-start)/280));
+  if(t===1||now-followLastPaint>=30){
+   applyFollowPose(window.GardenLiveCamera.mix(from,target,1-Math.pow(1-t,3)));
+   followLastPaint=now;
+  }
+  if(t<1)followFrame=requestAnimationFrame(tick);
+ }
+ followFrame=requestAnimationFrame(tick);
+}
 function mapHint(){
- cv.classList.toggle('pick',picking);foot?.sync();
+ cv.classList.toggle('pick',picking||destinationPicking);cv.classList.toggle('destination-pick',destinationPicking);foot?.sync();
  const f=tabMode==='field';
  $('key').hidden=view4||picking||tabMode==='book';
  $('key').className='floating '+(f?'fieldKey':closeView?'closeKey':'');
  words('key1',L(f?'gpsPos':closeView?'closeLegend':'remaining'));
  words('key2',L(f?'gpsPath':closeView?'plantLegend':'passed'));
  words('key3',L('path'));
- words('flag',tabMode==='book'?book.T('book'):tabMode==='field'?L('gpsFlag'):picking?L('pickFlag'):closeView?L('stopFlag'):L('flag'));
+ words('flag',tabMode==='book'?book.T('book'):tabMode==='field'?L('gpsFlag'):destinationPicking?L('pickDestination'):picking?L('pickFlag'):closeView?L('stopFlag'):L('flag'));
+ live?.render();
  $('detail').querySelector('span').textContent=L(closeView?'all':'close');
 }
 function leaveDetail(){
@@ -1219,6 +1318,7 @@ function frameStop(){
  centerAt([(b[0]+s.loc[0])/2,(b[1]+s.loc[1])/2]);
 }
 $('detail').onclick=()=>{
+ if(live?.wanted)live.setFollow(false);
  pause();picking=false;$('from').value=previousFrom;
  if(closeView){leaveDetail();mode(oldCam.v);angle=oldCam.a;zoom=oldCam.z;pan=oldCam.p;drawBase();return}
  oldCam={a:angle,v:view4,z:zoom,p:pan.slice()};mode(false);closeView=true;mapHint();frameStop();
@@ -1234,30 +1334,46 @@ stops.forEach((s,i)=>{
  b.onclick=()=>{if(i!==target){target=i;plan()}};
  $('plants').appendChild(b);
 });
-// Only the selected record is projected. Never write a sample to the registry.
-let localStop=null,localList=[],gpsStart=null,requestNo=0,placeStatus='',routeIssue='';
+// Registry markers retain their true coordinates; routing uses a nearby path.
+let localStop=null,localList=[],registryFocus=null,gpsStart=null,requestNo=0,placeStatus='',routeIssue='';
 const currentStop=()=>target===-1?localStop:stops[target];
 const shortName=(s,max)=>s.length>max?s.slice(0,max-1)+'…':s;
 const clock=t=>new Date(t).toTimeString().slice(0,5);
 function chooseRegistry(id){
- const rec=localList.find(r=>r.id===id);
+ const rec=localList.find(r=>r.id===String(id));
  if(!rec)return;
  showTab('trip');
- localStop=rec;target=-1;plan();
+ registryFocus=rec.id;localStop=rec;target=-1;plan();
+}
+function focusRegistry(id){
+ const rec=localList.find(r=>r.id===String(id));
+ if(!rec?.loc)return false;
+ showTab('trip');live?.setFollow(false);registryFocus=rec.id;
+ if(view4)mode(false);
+ zoom=1;pan=[0,0];camera();zoom=Math.min(24,Math.max(1,3.2*PX/scale));
+ centerAt(rec.loc);return true;
 }
 function refreshRegistry(rows){
- localList=rows.map(({id,name,uzName,point,inv,photo,kind})=>{
-  const label=String(uzName||name||'').trim(),latin=String(name||'').trim();
-  return {id,name:label||latin,latin:label!==latin?latin:'',loc:point?xy(point):null,inv,photo,kind};
+ const seen=new Set();
+ localList=(Array.isArray(rows)?rows:[]).flatMap(row=>{
+  if(!row||typeof row!=='object'||(typeof row.id!=='string'&&typeof row.id!=='number'))return [];
+  const id=String(row.id).trim(),label=String(row.uzName||row.name||'').trim().slice(0,160),latin=String(row.name||'').trim().slice(0,160);
+  if(!id||seen.has(id)||(!label&&!latin))return [];seen.add(id);
+  const point=Array.isArray(row.point)?row.point:[row.lng,row.lat];
+  const valid=point.length===2&&point.every(Number.isFinite)&&Math.abs(point[0])<=180&&Math.abs(point[1])<90;
+  const loc=valid?xy(point):null;
+  return [{id,name:label||latin,latin:label!==latin?latin:'',loc:loc?.every(Number.isFinite)?loc:null,
+   inv:row.inv,photo:row.photo,kind:row.kind,family:row.family,description:row.description}];
  });
+ if(registryFocus&&!localList.some(r=>r.id===registryFocus))registryFocus=null;
  $('localSelect').replaceChildren(new Option(L('chooseLocal'),''));
  localList.forEach((item,i)=>{
   const text=[item.name,item.latin].filter(Boolean).join(' · ');
   $('localSelect').add(new Option((i+1)+'. '+text,String(i)));
  });
  $('localChoice').hidden=!localList.length;
- if(target===-1&&!localStop?.record){
-  const rec=localList.find(r=>r.id===localStop.id);
+ if(target===-1&&!localStop?.record&&!localStop?.pathDestination){
+  const rec=localList.find(r=>r.id===localStop?.id);
   if(!rec){
    localStop={name:'',latin:'',loc:null,removed:true};
    plan();
@@ -1265,13 +1381,16 @@ function refreshRegistry(rows){
    localStop=rec;plan();
   }else {localStop=rec;$('localSelect').value=String(localList.indexOf(rec))}
  }
+ $('notice').textContent=L(localList.length?'registryNotice':showSamples?'sampleNotice':'emptyRegistry');
+ drawBase();
 }
 $('localSelect').onchange=()=>{
  const val=$('localSelect').value;
- if(val===''){target=0;plan();return}
- chooseRegistry(localList[+val].id);
+ if(val===''){if(showSamples){target=0;plan()}else selectPathDestination('before');return}
+ if(localList[+val])chooseRegistry(localList[+val].id);
 };
 function statusStart(){
+ if(live?.wanted){live.render();return}
  const msg=$('startStatus'), saved=previousFrom==='gpsHere'&&gpsStart;
  const text=placeStatus?L(placeStatus)+(placeStatus==='gpsWait'?'':' '+L('unchanged')):'';
  const reading=saved?[L('gpsSnap')+' '+clock(saved.t),'±'+metres(Math.ceil(saved.a)),L('gpsGap')+' '+metres(saved.gap)].join(' · '):'';
@@ -1297,6 +1416,7 @@ function forgetFix(){
  }else statusStart();
 }
 $('here').onclick=()=>{
+ if(live){if(live.wanted)live.recenter();else live.start();return}
  const now=++requestNo;
  if(picking){picking=false;$('from').value=previousFrom;mapHint();drawBase()}
  pause();
@@ -1347,7 +1467,7 @@ function syncBook(rows){
 function routeUI(){
  const local=target===-1;
  const s=currentStop();
- $('notice').textContent=L(local?'localNotice':'sampleNotice');
+ $('notice').textContent=L(localList.length?(local&&!s.pathDestination?'localNotice':'registryNotice'):showSamples?(local?'localNotice':'sampleNotice'):'emptyRegistry');
  $('localSelect').value=local&&!s.removed&&!s.record?String(localList.indexOf(s)):'';
  $('localLabel').textContent=local?[s.name,s.latin].filter(Boolean).join(' · '):'';
  $('localLabel').hidden=!local||s.removed||!!s.record;
@@ -1371,6 +1491,7 @@ function routeUI(){
 }
 function selectStep(d){
  if(!route)return;
+ if(live?.wanted){live.setFollow(false);zoom=2.5;centerAt(at(route,d));return}
  pause();
  if(picking){picking=false;$('from').value=previousFrom;mapHint()}
  leaveDetail();done=d;info();pause();
@@ -1402,34 +1523,39 @@ $('homeRoute').onclick=()=>{
  onMap({line:route.line.map(geo),name:currentStop().name,loc:geo(currentStop().loc),total:Math.round(route.total),sample:target});
 };
 function plan(){
+ destinationPicking=false;live?.finishPicking();
  cancelFix();pause();voice?.reset();foot?.reset();leaveDetail();picking=false;
  if($('from').value==='pick')$('from').value=previousFrom;else previousFrom=$('from').value;
  if(previousFrom!=='gpsHere'&&gpsStart){gpsStart=null;$('from').querySelector('[value="gpsHere"]')?.remove()}
  done=0;
  const s=currentStop();
- const from=previousFrom==='selected'?customStart:previousFrom==='gpsHere'?gpsStart.anchor:previousFrom;
+ const waitingForGPS=previousFrom==='gpsHere'&&!gpsStart;
+ const from=previousFrom==='selected'?customStart:previousFrom==='gpsHere'?gpsStart?.anchor:previousFrom;
  notebookPlan=null;
- if(s.record){
+ if(waitingForGPS){route=null;}
+ else if(s.record){
   if(previousFrom!=='start'||s.recorded!==track)s.recorded=null;
   notebookPlan=!trialInside(s.loc)?{error:"outside"}:s.recorded?planRecorded(track,s.view):
    trialLocation(s.view,12)?planToPoint(from,s.view):null;
   route=notebookPlan?.route||null;
  }else route=target===-1?(s.loc?planToPoint(from,s.loc)?.route:null):shortest(from,s.key,trialEdges);
- routeIssue=s.removed?'noLonger':!s.loc?'noCoords':!route?'noRoute':'';
+ routeIssue=s.removed?'noLonger':!s.loc?'noCoords':waitingForGPS?'gpsWait':!route?'noRoute':'';
  [...$('plants').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===target)));
  routeUI();mapHint();
  if(route){arrival();words('runText',walkLabel());info()}
- pan=[0,0];zoom=1;drawBase();
+ if(live?.wanted){live.destinationChanged();return}
+ live?.syncDestination();pan=[0,0];zoom=1;drawBase();
 }
 function info(){
  const remain=Math.max(0,route.total-done);
- words('distance',metres(remain));words('eta',(remain<.1?'0':'≈ '+Math.ceil(remain/4000*60))+' '+L('minute'));
+ const speed=live?.wanted&&live.result?.speed>.45?Math.min(2.2,live.result.speed):4000/3600;
+ words('distance',metres(remain));words('eta',(remain<.1?'0':'≈ '+Math.ceil(remain/speed/60))+' '+L('minute'));
  $('progress').value=Math.round(done/route.total*1000)||0;
  $('progress').style.setProperty('--played',($('progress').value/10)+'%');
  $('progress').setAttribute('aria-valuetext',formatProgress());
  const turn=route.turns.find(t=>t.d>done+.05);
  let arrow='↑',title,sub;
- if(remain<=.1){arrow='✓';title=L('done');sub=L('watchPoint')+' · '+currentStop().name}
+ if(remain<=.1){arrow='✓';title=L(live?.wanted?'liveDone':'done');sub=L('watchPoint')+' · '+currentStop().name}
  else if(turn){
   const right=turn.ang>0;
   arrow=right?'↱':'↰';
@@ -1462,6 +1588,7 @@ function step(t){
  if(done>=route.total)pause(true);else frame=requestAnimationFrame(step);
 }
 $('go').onclick=()=>{
+ if(live?.wanted){live.stop();return}
  if(playing){pause();return}
  if(closeView){leaveDetail();mode(oldCam.v)}
  if(picking){picking=false;$('from').value=previousFrom;mapHint()}
@@ -1476,11 +1603,12 @@ $('go').onclick=()=>{
 $('reset').onclick=()=>{plan()};
 $('liveTurn').onclick=pause;
 $('from').onchange=()=>{
+ if(live?.wanted)live.stop();
  cancelFix();if($('from').value!=='pick'){plan();return}
  pause();leaveDetail();picking=true;mapHint();mode(false);
  if(innerWidth<=760)$('visual').scrollIntoView({block:'start'});
 };
-$('progress').oninput=()=>{if(closeView){leaveDetail();mode(oldCam.v)}done=(+$('progress').value/1000)*route.total;pause();info();paint()};
+$('progress').oninput=()=>{if(live?.wanted)return;if(closeView){leaveDetail();mode(oldCam.v)}done=(+$('progress').value/1000)*route.total;pause();info();paint()};
 function seasons(n){
  season=n;
  [...$('seasons').children].forEach((el,i)=>el.setAttribute('aria-pressed',String(i===n)));
@@ -1494,24 +1622,31 @@ function mode(d){
  setOn('deep',d);setOn('flat',!d);$('rot').hidden=!d;$('seasons').hidden=!d;originAngle=angle;mapHint();
  if(wasWalking&&(W!==cv.clientWidth||H!==cv.clientHeight))resize();else drawBase();if(tabMode==='field')focusGps();
 }
-$('flat').onclick=()=>mode(false);$('deep').onclick=()=>mode(true);
-function rotate(a){if(!view4)return;angle+=a;originAngle=angle;drawBase()}
+$('flat').onclick=()=>{live?.setFollow(false);mode(false)};$('deep').onclick=()=>{live?.setFollow(false);mode(true)};
+function rotate(a){if(!view4)return;live?.setFollow(false);angle+=a;originAngle=angle;drawBase()}
 function move(dx,dy){
+ live?.setFollow(false);
  if(closeView){closeView=false;mapHint()}
  pan=[Math.max(-W*zoom*.57,Math.min(W*zoom*.57,pan[0]+dx)),Math.max(-H*zoom*.57,Math.min(H*zoom*.57,pan[1]+dy))];drawBase();
 }
 function adjust(f){
+ live?.setFollow(false);
  if(closeView){closeView=false;mapHint()}
- const old=zoom;zoom=Math.min(10,Math.max(.72,zoom*f));
+ const old=zoom;zoom=Math.min(24,Math.max(.25,zoom*f));
  pan=pan.map(v=>v*zoom/old);drawBase();
 }
 $('left').onclick=()=>rotate(-Math.PI/9);$('right').onclick=()=>rotate(Math.PI/9);
-$('north').onclick=()=>{angle=0;originAngle=0;drawBase()};
+$('north').onclick=()=>{
+ live?.setFollow(false);
+ const u=(W/2-middle[0])/scale,v=(H/2-middle[1])/scale/tilt;
+ applyFollowPose({point:[582+u*cs+v*sn,381-u*sn+v*cs],angle:0,
+  pixelsPerMetre:scale/PX,anchorY:.5});
+};
 $('plus').onclick=()=>adjust(1.28);$('minus').onclick=()=>adjust(1/1.28);
-$('center').onclick=()=>mode(view4);
+$('center').onclick=()=>{if(live?.fix)live.recenter();else mode(view4)};
 cv.onwheel=e=>{e.preventDefault();adjust(e.deltaY<0?1.12:1/1.12)};
 cv.onkeydown=e=>{
- const fn={ArrowLeft:()=>move(24,0),ArrowRight:()=>move(-24,0),ArrowUp:()=>move(0,24),ArrowDown:()=>move(0,-24),q:()=>rotate(-.18),e:()=>rotate(.18),'+':()=>adjust(1.2),'-':()=>adjust(.83),'0':()=>mode(view4)}[e.key];
+ const fn={ArrowLeft:()=>move(24,0),ArrowRight:()=>move(-24,0),ArrowUp:()=>move(0,24),ArrowDown:()=>move(0,-24),q:()=>rotate(-.18),e:()=>rotate(.18),'+':()=>adjust(1.2),'-':()=>adjust(.83),'0':()=>{live?.setFollow(false);mode(view4)}}[e.key];
  if(fn){e.preventDefault();fn()}
 };
 cv.onpointerdown=e=>{
@@ -1532,6 +1667,13 @@ cv.onpointerup=e=>{
  }
  if(drag&&drag.moved<4&&tabMode==='trip'){
   const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
+  if(destinationPicking){
+   drag=null;const u=(x-middle[0])/scale,v=(y-middle[1])/scale/tilt;
+   const found=nearest([582+u*cs+v*sn,381-u*sn+v*cs],trialEdges);
+   if(!found.e||found.d>Math.min(35,Math.max(18,14*PX/scale))){words('flag',L('closer'));return}
+   destinationPicking=false;live?.finishPicking();
+   localStop={id:'path:custom',name:L('selectedDestination'),latin:'',loc:found.pt,pathDestination:true,destinationKey:'custom'};target=-1;plan();return;
+  }
   if(picking){
    drag=null;
    const u=(x-middle[0])/scale,v=(y-middle[1])/scale/tilt;
@@ -1543,6 +1685,11 @@ cv.onpointerup=e=>{
    $('from').value='selected';plan();return;
   }
   const k=hit.slice().reverse().find(h=>x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h);
+  if(k?.recordId){
+   drag=null;registryFocus=k.recordId;
+   if(typeof options.onRegistrySelect==='function')options.onRegistrySelect(k.recordId);else chooseRegistry(k.recordId);
+   return;
+  }
   if(k&&k.index>=0&&k.index!==target){target=k.index;plan()}
  }
  drag=null;
@@ -1550,6 +1697,7 @@ cv.onpointerup=e=>{
 cv.onpointercancel=cv.onlostpointercapture=()=>{drag=null};
 function showTab(name){
  if(tabMode===name)return;
+ if(name!=='trip')live?.suspend();
  foot?.close();
  cancelFix();
  if(tabMode==='trip')lastView=closeView?oldCam.v:view4;
@@ -1563,13 +1711,14 @@ function showTab(name){
  root.querySelector('aside').scrollTop=0;
  mode(trip?lastView:false);mapHint();
  if(name==='book'&&book.points)notebookFocus(book.points);
+ if(trip)live?.resume();
  if(trip&&currentStop().record){
   if(currentStop().recorded&&currentStop().recorded!==track)plan();else routeUI();
  }
 }
 $('trip').onclick=()=>showTab('trip');$('field').onclick=()=>showTab('field');
-document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelFix();pause();if(watchId!==null)stopGps('hidden')}else if(host.clientWidth)drawBase()});
-window.addEventListener('pagehide',()=>{pause();cancelFix();if(watchId!==null)stopGps()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){live?.suspend();cancelFix();pause();if(watchId!==null)stopGps('hidden')}else if(host.clientWidth){live?.resume();drawBase()}});
+window.addEventListener('pagehide',()=>{live?.suspend();pause();cancelFix();if(watchId!==null)stopGps()});
 window.addEventListener('beforeunload',e=>{if(changed){e.preventDefault();e.returnValue=''}});
 window.addEventListener('resize',()=>{if(host.clientWidth)resize()});
 let lastView=false;
@@ -1583,11 +1732,12 @@ const book=window.createFieldBook&&window.GardenNotebook?window.createFieldBook(
 }):null;
 plantGrove();
 if(window.createPedestrian&&window.makeTrailScene&&window.walkFlora){
- const state=()=>({lang,playing,done,route,season,view4,mapLabel:L('map'),stop:currentStop(),target,trip:tabMode==='trip',available:tabMode==='trip'&&!!route&&!picking,rate:route?pace():0});
+ const state=()=>({lang,playing:live?.wanted?!!live.guidance:playing,live:!!live?.wanted,liveActive:!!live?.active,liveArrived:!!live?.result?.arrived,done,route,season,view4,mapLabel:L('map'),stop:currentStop(),target,trip:tabMode==='trip',available:tabMode==='trip'&&!!route&&!picking&&!destinationPicking,rate:live?.wanted?(live.result?.speed||1.11):route?pace():0});
  const changeSpeed=()=>{opening=done;begin=0};
  foot=window.createPedestrian(root,{
   get:state,world:{PX,trialEdges,buildings,trees,lake,nearest,trialInside,at,reduced},changeSpeed,
   toggle(b){
+   live?.setFollow(false);
    if(closeView){leaveDetail();mode(oldCam.v)}
    foot.set(b);changeSpeed();resize();
   }
@@ -1595,17 +1745,81 @@ if(window.createPedestrian&&window.makeTrailScene&&window.walkFlora){
  voice=window.makeWalkVoice?.(root,state);
  if(!voice)$('soundArea').hidden=$('eyeAudio').hidden=true;
 }
+
+if(window.createLiveGardenNav&&window.GardenLiveNavigation){
+ live=window.createLiveGardenNav(root,{
+  PX,xy,
+  get:()=>({lang,route,done,stop:currentStop(),view4}),
+  visible:()=>!document.hidden&&!host.hidden&&host.clientWidth>0&&tabMode==='trip',
+  quiet:()=>voice?.stop(),syncFoot:()=>foot?.update(),
+  cancelFollow:cancelFollowAnimation,
+  resumeFollow(){if(view4||foot?.active)mode(false);followPose=null},
+  layoutChanged(){requestAnimationFrame(()=>{if(host.clientWidth)resize()})},
+  prepare(){
+   cancelFollowAnimation();liveCamera?.reset();followPose=null;
+   pause();cancelFix();if(watchId!==null)stopGps();
+   destinationPicking=false;picking=false;leaveDetail();mode(false);zoom=3;
+   voice?.reset();foot?.reset();
+  },
+  pendingLocation(){
+   gpsStart=null;
+   if(!$('from').querySelector('[value="gpsHere"]'))$('from').add(new Option(L('originGPS'),'gpsHere'));
+   $('from').querySelector('[value="gpsHere"]').textContent=L('originGPS');
+   $('from').value=previousFrom='gpsHere';
+  },
+  buildRoute(fix){
+   const n=nearest(fix.point,trialEdges),s=currentStop();
+   if(!n.e||n.d>60)return {reason:'outside'};
+   let next;
+   if(target===-1)next=(s.view||s.loc)?planToPoint(n.pt,s.view||s.loc)?.route:null;
+   else next=shortest(n.pt,s.key,trialEdges);
+   if(!next)return {reason:'noRoute'};
+   return {route:next,anchor:n.pt,gap:n.d};
+  },
+  applyRoute(plan,fix){
+   route=plan.route;done=0;routeIssue='';
+   gpsStart={point:fix.point,anchor:plan.anchor,gap:plan.gap,a:fix.accuracy,t:fix.timestamp};
+   if(!$('from').querySelector('[value="gpsHere"]'))$('from').add(new Option(L('gpsHere'),'gpsHere'));
+   $('from').value=previousFrom='gpsHere';
+   routeUI();arrival();voice?.reset();foot?.reset();info();mapHint();
+  },
+  clearRoute(reason='noRoute'){route=null;done=0;routeIssue=reason;routeUI();mapHint()},
+  progress(state,fix){
+   if(!route)return;
+   done=state.arrived?route.total:Math.min(state.progress,Math.max(0,route.total-.2));
+   if(gpsStart){gpsStart.point=fix.point;gpsStart.a=fix.accuracy;gpsStart.t=fix.timestamp}
+   info();words('runText',walkLabel());
+  },
+  draw(follow,immediate=false){
+   if(follow&&live?.fix&&!foot?.active){
+    followLiveCamera(immediate);
+   }else {cancelFollowAnimation();paint()}
+  },
+  selectDestination:selectPathDestination,
+  pickDestination(){
+   pause();leaveDetail();picking=false;destinationPicking=true;mode(false);mapHint();
+   if(innerWidth<=760)$('visual').scrollIntoView({block:'start'});
+  }
+ });
+ selectPathDestination('before');
+}
+if(typeof ResizeObserver==='function'){
+ new ResizeObserver(()=>{if(host.clientWidth&&(cv.clientWidth!==W||cv.clientHeight!==H))resize()}).observe($('visual'));
+}
+if(!showSamples&&target>=0)selectPathDestination('before');
 plan();mode(false);seasons(season);resize();setLanguage(lang,false);
+
 
 
  book?.refresh();
  $('registry').onclick=openRegistry;
  return Object.freeze({
-  refreshRegistry,chooseRegistry,openNotebook(active){if(book)showTab(active?'book':'trip')},
-  selectPlant(index){if(index>=0&&index<stops.length){showTab('trip');target=index;plan()}},
+  refreshRegistry,chooseRegistry,focusRegistry,openNotebook(active){if(book)showTab(active?'book':'trip')},
+  selectPlant(index){if(showSamples&&index>=0&&index<stops.length){showTab('trip');target=index;plan()}},
   setLanguage:code=>setLanguage(code,false),
-  show(){if(cv.clientWidth!==W||cv.clientHeight!==H)resize();else drawBase()},
-  hide(preserve=false){book?.stop();pause();drag=null;if(preserve)cancelFix();else forgetFix();if(watchId!==null)stopGps('hidden')}
+  show(){if(cv.clientWidth!==W||cv.clientHeight!==H)resize();else drawBase();live?.resume();if(live?.wanted&&live.fix&&live.following)live.recenter()},
+  suspend(){live?.suspend();pause()},
+  hide(preserve=false){live?.suspend();book?.stop();pause();drag=null;cancelFix();if(watchId!==null)stopGps('hidden')}
  });
 };
 
